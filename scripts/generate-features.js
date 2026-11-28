@@ -239,6 +239,15 @@ function checkFeature(id, feature, file) {
     }
   });
   const events = feature.events || {};
+  const eventNames = new Set(Object.keys(events));
+  for (const [wire, event] of Object.entries(events)) {
+    if (!event || event.publicName === undefined) continue;
+    const publicName = event.publicName;
+    if (publicName !== camelCase(wire) || publicName === wire || eventNames.has(publicName) || RESERVED_ACTIONS.has(publicName)) {
+      fail(where + ':' + wire, 'invalid or conflicting public event name');
+    }
+    eventNames.add(publicName);
+  }
   Object.keys(events).forEach((name) => {
     if (!EVENT_NAME.test(name)) fail(where, 'invalid event name "' + name + '"');
     if (events[name] && events[name].data) checkSchema(events[name].data, where + ':' + name, SCHEMA_KINDS);
@@ -433,7 +442,7 @@ function featureTypes(id, feature) {
     } else {
       type = spec.data ? tsType(spec.data, '      ') : 'Record<string, unknown>';
     }
-    out += '      ' + key(name) + ': ' + type + ';\n';
+    out += '      ' + key(spec.publicName || name) + ': ' + type + ';\n';
   });
   out += '    };\n  };\n';
   return out;
@@ -477,6 +486,12 @@ function runtimeFeature(id, feature) {
     actions[name] = out;
   });
   const runtime = { actions, events: Object.keys(feature.events || {}) };
+  for (const [wire, event] of Object.entries(feature.events || {})) {
+    if (event && event.publicName) {
+      if (!runtime.eventNames) runtime.eventNames = {};
+      runtime.eventNames[event.publicName] = wire;
+    }
+  }
   const publicName = camelCase(id);
   if (publicName !== id) runtime.name = publicName;
   return runtime;

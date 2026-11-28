@@ -220,3 +220,20 @@ test('generator: action spellings that shadow Object.prototype members are refus
   ['to_string', 'value_of', 'has_own_property', 'is_prototype_of', 'property_is_enumerable', 'to_locale_string']
     .forEach((name) => assert.throws(run(name), /reserved/, name));
 });
+
+test('an explicitly named SDK event subscribes to its existing wire event', () => {
+  const feature = { actions:{}, events:{ off_route:{ publicName:'offRoute', data:{type:'object'} } } };
+  const source = [{file:'events',catalog:{features:{directions:feature}}}];
+  const {runtime,dts} = generate(source);
+  assert.deepEqual(runtime.directions.eventNames,{offRoute:'off_route'});
+  assert.match(dts,/offRoute:/);
+  assert.doesNotMatch(dts,/off_route:/);
+  const observed = [];
+  const bridge = {track:(feature,event) => {observed.push(event); return () => observed.push('stop '+event);}};
+  const hub = {on:() => () => {}};
+  const api = require('../src/api').createApi({catalog:runtime,bridge,hub});
+  for (const name of ['offRoute','off_route']) api.features.directions.on(name,()=>{})();
+  assert.deepEqual(observed,['off_route','stop off_route','off_route','stop off_route']);
+  feature.events.offRoute = {};
+  assert.throws(()=>generate(source),/conflicting public event name/);
+});

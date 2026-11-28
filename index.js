@@ -236,7 +236,8 @@
           names.forEach((name) => { ns[name] = method; });
         });
         ns.on = function (event, fn, opts) {
-          return listen(feature, event, fn, opts);
+          const wire = spec.eventNames && Object.prototype.hasOwnProperty.call(spec.eventNames, event) ? spec.eventNames[event] : event;
+          return listen(feature, wire, fn, opts);
         };
         return Object.freeze(ns);
       }
