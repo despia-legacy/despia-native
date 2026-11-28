@@ -171,6 +171,31 @@ function defaultStatus(returns) {
   return returns.default !== undefined ? returns.default : 'success';
 }
 
+function checkPageAdapter(adapter, feature, where) {
+  if (adapter === undefined) return;
+  if (!adapter || typeof adapter !== 'object' || Array.isArray(adapter) ||
+      Object.keys(adapter).some((key) => !['actions', 'entry', 'event', 'platform'].includes(key)) ||
+      !['ios', 'android'].includes(adapter.platform) ||
+      typeof adapter.entry !== 'string' || !/^__despia[A-Za-z][A-Za-z0-9]*PageAdapter$/.test(adapter.entry) ||
+      !Array.isArray(adapter.actions) || !adapter.actions.length ||
+      new Set(adapter.actions).size !== adapter.actions.length) {
+    fail(where, 'invalid page adapter declaration');
+  }
+  const actions = feature.actions || {};
+  for (const name of adapter.actions) {
+    if (typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(actions, name) || actions[name].kind !== 'request') {
+      fail(where, 'page adapter action must name a declared request');
+    }
+  }
+  const event = adapter.event;
+  if (event !== undefined) {
+    const events = feature.events || {};
+    if (typeof event !== 'string' || !Object.prototype.hasOwnProperty.call(events, event) || events[event].scope !== 'document') {
+      fail(where, 'page adapter event must be declared and document-scoped');
+    }
+  }
+}
+
 function checkFeature(id, feature, file) {
   const where = (file ? file + ': ' : '') + id;
   if (!FEATURE_ID.test(id) || id.length < 2 || id.length > 32) fail(where, 'invalid feature id');
@@ -180,6 +205,7 @@ function checkFeature(id, feature, file) {
   }
   if (!feature || typeof feature !== 'object') fail(where, 'feature must be an object');
   checkAssets(feature.assets, where);
+  checkPageAdapter(feature.pageAdapter, feature, where);
   const actions = feature.actions || {};
   const exposed = new Map(); // spelling -> action that owns it
   Object.keys(actions).forEach((name) => {
@@ -491,6 +517,10 @@ function runtimeFeature(id, feature) {
       if (!runtime.eventNames) runtime.eventNames = {};
       runtime.eventNames[event.publicName] = wire;
     }
+  }
+  if (feature.pageAdapter) {
+    const { actions: adapterActions, entry, event, platform } = feature.pageAdapter;
+    runtime.pageAdapter = { actions: adapterActions, entry, event, platform };
   }
   const publicName = camelCase(id);
   if (publicName !== id) runtime.name = publicName;

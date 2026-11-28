@@ -149,6 +149,51 @@
         });
       }
 
+      function request(state, feature, action, spec, args, signal) {
+        const adapter = catalog[feature].pageAdapter;
+        if (!adapter || adapter.platform !== state.hello.platform || !adapter.actions.includes(action)) {
+          return bridge.request(state, feature, action, args, spec.timeoutMs, signal);
+        }
+        const where = feature + '.' + action;
+        let requestArgs;
+        try {
+          requestArgs = JSON.parse(JSON.stringify(args));
+        } catch (error) {
+          return badArgs(where, 'args must be JSON');
+        }
+        const started = Date.now();
+        return bridge.request(state, feature, action, requestArgs, spec.timeoutMs, signal).catch((error) => {
+          if (error.code !== 'page_adapter' || typeof window === 'undefined') throw error;
+          const entry = Object.getOwnPropertyDescriptor(window, adapter.entry);
+          if (!entry || entry.configurable || entry.writable || typeof entry.value !== 'function') throw error;
+          if (signal && signal.aborted) throw new DespiaError(ErrorCodes.ABORTED, where + ' was aborted');
+          const remaining = (spec.timeoutMs ?? 10000) - (Date.now() - started);
+          const timeoutError = () => new DespiaError(ErrorCodes.TIMEOUT, where + ': page adapter timed out');
+          if (remaining <= 0) throw timeoutError();
+
+          let allowed = true;
+          const emit = adapter.event && function (data) {
+            if (allowed && !(signal && signal.aborted)) hub.intake({ feature, event: adapter.event, data });
+          };
+          const apply = Promise.resolve().then(() => {
+            if (signal && signal.aborted) throw new DespiaError(ErrorCodes.ABORTED, where + ' was aborted');
+            return entry.value(action, requestArgs, emit);
+          });
+          let timer;
+          const deadline = new Promise((resolve, reject) => {
+            timer = setTimeout(() => {
+              allowed = false;
+              reject(timeoutError());
+            }, remaining);
+          });
+          return raceAbort(Promise.race([apply, deadline]), signal, where).catch((cause) => {
+            allowed = false;
+            if (cause instanceof DespiaError) throw cause;
+            throw new DespiaError(ErrorCodes.BAD_ARGS, cause && cause.message ? String(cause.message) : 'Page adapter rejected the request');
+          }).finally(() => clearTimeout(timer));
+        });
+      }
+
       function invoke(feature, action, spec, args, callbacks, signal) {
         const where = feature + '.' + action;
         if (args === undefined || args === null) args = {};
@@ -162,7 +207,7 @@
           if (listed(state.hello, feature, action)) {
             return isJob
               ? startJob(state, feature, action, spec, args, callbacks, signal)
-              : bridge.request(state, feature, action, args, spec.timeoutMs, signal).then((value) =>
+              : request(state, feature, action, spec, args, signal).then((value) =>
                 (spec.returns ? toOutcome(value, spec.returns.default) : value));
           }
           if (!isJob && spec.legacy) {
