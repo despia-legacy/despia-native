@@ -7,7 +7,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, FIXTURE_CATALOG } = require('./helpers');
+const vm = require('node:vm');
+const { ROOT, FIXTURE_CATALOG, DESPIA_UA } = require('./helpers');
 const { build } = require('../scripts/build');
 const { generate, readCatalogs, RESERVED_FEATURES } = require('../scripts/generate-features');
 
@@ -25,6 +26,35 @@ const simple = (extra) => Object.assign({
 
 test('index.js is the current build of src/', () => {
   assert.equal(fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8'), build());
+});
+
+test('the iOS URL setter keeps typed SDK methods and accepts legacy commands', () => {
+  const page = { navigator: { userAgent: DESPIA_UA }, location: { href: 'https://example.com/' } };
+  page.self = page;
+  page.window = page;
+  const context = vm.createContext(page);
+  // The accessor used in the iOS Runtime's WebView/custom.js.
+  vm.runInContext(`
+    Object.defineProperty(window, 'despia', {
+        set: function(value) {
+            if (value) {
+                window.location.href = value;
+            }
+        },
+        get: function() {
+            return window._despia;
+        }
+    });
+  `, context);
+
+  vm.runInContext(build({ features: fixture().js }), context);
+
+  assert.equal(typeof page.despia.ready, 'function');
+  assert.equal(typeof page.despia.preventSleep.state, 'function');
+  assert.equal(page.location.href, 'https://example.com/');
+  page.despia = 'getappversion://';
+  assert.equal(page.location.href, 'getappversion://');
+  assert.equal(typeof page.despia.preventSleep.state, 'function');
 });
 
 test('features.d.ts and src/features.js are the current output of bridge-catalog.json', () => {
