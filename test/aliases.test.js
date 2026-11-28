@@ -1,8 +1,5 @@
 'use strict';
 
-// Actions are snake_case on the wire; the SDK exposes each one in camelCase
-// as well as under its wire spelling.
-
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadSdk, ok, DESPIA_UA } = require('./helpers');
@@ -20,38 +17,49 @@ test('camelCase: the segment after each underscore is capitalised', () => {
   assert.equal(camelCase('app_version'), 'appVersion');
 });
 
-test('both spellings reach the same wire call, which carries the snake_case name', async () => {
-  const env = loadSdk({ fixture: true, userAgent: DESPIA_UA, bridge: () => ok({}) });
+test('public feature and action names use camelCase without changing the request', async () => {
+  const env = loadSdk({ fixture: true, userAgent: DESPIA_UA, bridge: () => ok({ enabled: true }) });
+  assert.equal((await env.despia.preventSleep.state()).enabled, true);
   await env.despia.notes.setExpiry({ id: '1', seconds: 5 });
-  await env.despia.notes.set_expiry({ id: '1', seconds: 5 });
   await env.despia.media.embeddedHide({ animated: true });
-  await env.despia.media.embedded_hide({ animated: true });
   assert.deepStrictEqual(nativeCalls(env).map((c) => [c.feature, c.action, c.args]), [
+    ['prevent_sleep', 'state', {}],
     ['notes', 'set_expiry', { id: '1', seconds: 5 }],
-    ['notes', 'set_expiry', { id: '1', seconds: 5 }],
-    ['media', 'embedded_hide', { animated: true }],
     ['media', 'embedded_hide', { animated: true }]
   ]);
-  assert.equal(env.despia.notes.setExpiry, env.despia.notes.set_expiry, 'one function behind both names');
+  assert.equal('prevent_sleep' in env.despia, false);
+  assert.equal('set_expiry' in env.despia.notes, false);
+  assert.equal('embedded_hide' in env.despia.media, false);
 });
 
-test('both spellings use the same legacy URL when the bridge is not there', async () => {
+test('camelCase actions use the original legacy routes when the bridge is absent', async () => {
   const env = loadSdk({ fixture: true, userAgent: DESPIA_UA });
   await env.despia.notes.setExpiry({ id: '1', seconds: 5 });
-  await env.despia.notes.set_expiry({ id: '1', seconds: 5 });
   await env.clock.tick(5);
-  assert.deepStrictEqual(env.commands, [
-    'extension://notes/set_expiry?id=1&seconds=5',
-    'extension://notes/set_expiry?id=1&seconds=5'
-  ]);
+  assert.deepStrictEqual(env.commands, ['extension://notes/set_expiry?id=1&seconds=5']);
 });
 
-test('a single-word action is unchanged and gets no alias', async () => {
+test('existing Device methods keep their snake_case aliases', async () => {
+  const hello = { v: 1, platform: 'ios', features: {
+    device: { version: '1.0.0', actions: ['app_version', 'store_location'], events: [] }
+  } };
+  const env = loadSdk({ userAgent: DESPIA_UA, hello, bridge: () => ok({}) });
+  await env.despia.device.appVersion();
+  await env.despia.device.app_version();
+  await env.despia.device.storeLocation();
+  await env.despia.device.store_location();
+  assert.deepStrictEqual(nativeCalls(env).map((c) => c.action), [
+    'app_version', 'app_version', 'store_location', 'store_location'
+  ]);
+  assert.equal(env.despia.device.appVersion, env.despia.device.app_version);
+  assert.equal(env.despia.device.storeLocation, env.despia.device.store_location);
+});
+
+test('a single-word action has no alternate name', () => {
   const { runtime } = generate(catalogWith({ get: req(), set_expiry: req() }));
   assert.equal('alias' in runtime.feat.actions.get, false);
-  assert.equal(runtime.feat.actions.set_expiry.alias, 'setExpiry');
-  const env = loadSdk({ fixture: true, userAgent: DESPIA_UA, bridge: () => ok({}) });
-  assert.deepStrictEqual(Object.keys(env.despia.notes).sort(), ['get', 'on', 'search', 'setExpiry', 'set_expiry']);
+  assert.equal('name' in runtime.feat.actions.get, false);
+  assert.equal(runtime.feat.actions.set_expiry.name, 'setExpiry');
 });
 
 test('SDK words still win: a feature namespace keeps its own on()', () => {
@@ -78,8 +86,15 @@ test('generator: an action that would take over on() is refused', () => {
   assert.throws(() => generate(catalogWith({ then: req() })), /reserved/);
 });
 
-test('types: both spellings are typed and documented once in camelCase', () => {
+test('generator: conflicting feature namespaces and inherited JavaScript names are refused', () => {
+  const features = { flag_1x: { actions: {} }, flag1x: { actions: {} } };
+  assert.throws(() => generate([{ catalog: { features } }]), /flag_1x.*flag1x/);
+  assert.throws(() => generate([{ catalog: { features: { to_string: { actions: {} } } } }]),
+    /toString.*reserved feature id/);
+});
+
+test('types: new public names are camelCase', () => {
   const { dts } = generate(catalogWith({ set_expiry: req({ description: 'Set it.' }) }));
   assert.match(dts, /\/\*\*\n\s+\* Set it\.\n\s+\* Wire name: `set_expiry`\.\n\s+\*\/\n\s+setExpiry: \{/);
-  assert.match(dts, /\/\*\* Same as `setExpiry`\. \*\/\n\s+set_expiry: \{/);
+  assert.doesNotMatch(dts, /\n\s+set_expiry:/);
 });

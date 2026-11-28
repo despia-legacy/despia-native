@@ -47,7 +47,8 @@ const ROOT = path.join(__dirname, '..');
 // the function object itself. A feature may not use any of them.
 const RESERVED_FEATURES = new Set([
   'bridge', 'legacy', 'jobs', 'on', 'off', 'ready', 'version', 'call',
-  'then', 'apply', 'bind', 'length', 'name', 'prototype', 'arguments', 'caller', 'constructor'
+  'then', 'apply', 'bind', 'length', 'name', 'prototype', 'arguments', 'caller',
+  ...Object.getOwnPropertyNames(Object.prototype)
 ]);
 // Words an action may not be called, in either spelling: the SDK's own
 // per-feature words and the words every JavaScript object already has.
@@ -66,8 +67,10 @@ const SCHEMA_KINDS = new Set([...ARG_KINDS, 'null']);
 const JSON_KINDS = new Set(['array', 'object', 'fileRef', 'json']);
 const ANSWERS = new Set(['envelope', 'variable', 'none']);
 
-// Wire action names are snake_case; the SDK also exposes the camelCase
-// spelling: the segment after each "_" is capitalised.
+// Preserve the wire spellings that were already exposed as SDK methods.
+const LEGACY_ACTION_NAMES = new Set(['device.app_version', 'device.store_location']);
+
+// Feature and action IDs stay in snake_case on the wire.
 function camelCase(name) {
   return name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 }
@@ -171,7 +174,10 @@ function defaultStatus(returns) {
 function checkFeature(id, feature, file) {
   const where = (file ? file + ': ' : '') + id;
   if (!FEATURE_ID.test(id) || id.length < 2 || id.length > 32) fail(where, 'invalid feature id');
-  if (RESERVED_FEATURES.has(id)) fail(where, '"' + id + '" is a reserved feature id');
+  const publicName = camelCase(id);
+  if (RESERVED_FEATURES.has(publicName)) {
+    fail(where, '"' + publicName + '" is a reserved feature id');
+  }
   if (!feature || typeof feature !== 'object') fail(where, 'feature must be an object');
   checkAssets(feature.assets, where);
   const actions = feature.actions || {};
@@ -400,19 +406,18 @@ function featureTypes(id, feature) {
   });
 
   let out = doc([feature.description], '  ');
-  out += '  ' + key(id) + ': {\n    actions: {\n';
+  out += '  ' + key(camelCase(id)) + ': {\n    actions: {\n';
   Object.keys(actions).forEach((name) => {
     const action = actions[name];
     const camel = camelCase(name);
     const body = actionType(action, events, '      ');
-    if (camel !== name) {
-      out += doc([action.description, 'Wire name: `' + name + '`.'], '      ');
-      out += '      ' + key(camel) + ': ' + body + ';\n';
+    const wireName = camel === name ? undefined : 'Wire name: `' + name + '`.';
+    out += doc([action.description, wireName], '      ');
+    out += '      ' + key(camel) + ': ' + body + ';\n';
+    if (LEGACY_ACTION_NAMES.has(id + '.' + name)) {
       out += doc(['Same as `' + camel + '`.'], '      ');
-    } else {
-      out += doc([action.description], '      ');
+      out += '      ' + key(name) + ': ' + body + ';\n';
     }
-    out += '      ' + key(name) + ': ' + body + ';\n';
   });
   out += '    };\n';
   if (!Object.keys(events).length) return out + '    events: {};\n  };\n';
@@ -457,26 +462,31 @@ function runtimeLegacy(action) {
   return out;
 }
 
-function runtimeFeature(feature) {
+function runtimeFeature(id, feature) {
   const actions = {};
   Object.keys(feature.actions || {}).forEach((name) => {
     const action = feature.actions[name];
     const out = { kind: action.kind };
-    if (camelCase(name) !== name) out.alias = camelCase(name);
+    const publicName = camelCase(name);
+    if (LEGACY_ACTION_NAMES.has(id + '.' + name)) out.alias = publicName;
+    else if (publicName !== name) out.name = publicName;
     if (action.timeoutMs !== undefined) out.timeoutMs = action.timeoutMs;
     if (action.kind === 'job') out.events = jobEvents(action);
     if (action.returns) out.returns = { default: defaultStatus(action.returns) };
     if (action.legacy) out.legacy = runtimeLegacy(action);
     actions[name] = out;
   });
-  return { actions, events: Object.keys(feature.events || {}) };
+  const runtime = { actions, events: Object.keys(feature.events || {}) };
+  const publicName = camelCase(id);
+  if (publicName !== id) runtime.name = publicName;
+  return runtime;
 }
 
 // ---- generate --------------------------------------------------------------
 
 // sources: [{ file, catalog }]. Returns { dts, js, runtime }.
 function generate(sources) {
-  const seen = new Set();
+  const seen = new Map();
   const runtime = {};
   let types = '';
   let usesFileRef = false;
@@ -488,9 +498,14 @@ function generate(sources) {
     Object.keys(catalog.features).forEach((id) => {
       const feature = catalog.features[id];
       checkFeature(id, feature, file);
-      if (seen.has(id)) fail(file || 'catalog', 'feature "' + id + '" defined twice');
-      seen.add(id);
-      runtime[id] = runtimeFeature(feature);
+      const publicName = camelCase(id);
+      const existing = seen.get(publicName);
+      if (existing === id) fail(file || 'catalog', 'feature "' + id + '" defined twice');
+      if (existing !== undefined) {
+        fail(file || 'catalog', 'features "' + existing + '" and "' + id + '" both expose "' + publicName + '"');
+      }
+      seen.set(publicName, id);
+      runtime[id] = runtimeFeature(id, feature);
       types += featureTypes(id, feature);
     });
   });

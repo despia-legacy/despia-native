@@ -213,8 +213,7 @@
         const ns = {};
         Object.keys(spec.actions).forEach((action) => {
           const actionSpec = spec.actions[action];
-          // The wire name is `action`; `alias` is its camelCase spelling.
-          const names = actionSpec.alias ? [actionSpec.alias, action] : [action];
+          const names = actionSpec.alias ? [actionSpec.alias, action] : [actionSpec.name || action];
           const method = actionSpec.kind === 'job'
             ? function (args, callbacks, opts) {
               const problem = checkCallbacks(callbacks);
@@ -234,7 +233,8 @@
 
       const features = {};
       Object.keys(catalog).forEach((feature) => {
-        if (SDK_WORDS.indexOf(feature) === -1) features[feature] = createFeature(feature);
+        const publicName = catalog[feature].name || feature;
+        if (SDK_WORDS.indexOf(publicName) === -1) features[publicName] = createFeature(feature);
       });
 
       // despia.bridge: the built-in actions, plus the bridge's own events.

@@ -302,10 +302,12 @@ test('decision: a refused hello means legacy only, for every later call too', as
 test('not_in_app: every typed action rejects outside the app, in the shipped and the fixture catalog', async () => {
   for (const [options, catalog] of [[{}, shipped], [{ fixture: true }, fixtureCatalog]]) {
     const env = loadSdk(Object.assign({ userAgent: BROWSER_UA }, options));
-    for (const feature of Object.keys(catalog)) {
-      for (const action of Object.keys(catalog[feature].actions)) {
-        await assert.rejects(env.despia[feature][action]({}), (err) => {
-          assert.ok(err instanceof env.despia.DespiaError, feature + '.' + action);
+    for (const [feature, featureSpec] of Object.entries(catalog)) {
+      const publicFeature = featureSpec.name || feature;
+      for (const [action, actionSpec] of Object.entries(featureSpec.actions)) {
+        const method = actionSpec.name || actionSpec.alias || action;
+        await assert.rejects(env.despia[publicFeature][method]({}), (err) => {
+          assert.ok(err instanceof env.despia.DespiaError, publicFeature + '.' + method);
           assert.equal(err.code, 'not_in_app');
           return true;
         });

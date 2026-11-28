@@ -1,5 +1,17 @@
 {
   "features": {
+    "prevent_sleep": {
+      "actions": {
+        "state": {
+          "kind": "request",
+          "args": {},
+          "result": {
+            "type": "object",
+            "properties": { "enabled": { "type": "bool", "required": true } }
+          }
+        }
+      }
+    },
     "vault": {
       "actions": {
         "set": {

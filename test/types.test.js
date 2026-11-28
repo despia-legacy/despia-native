@@ -31,7 +31,7 @@ function compile(source) {
 
 test('types: job actions, callbacks, Job handle and file refs', () => {
   const diagnostics = compile(`
-    import despia, { FileRef, Job, JobDone, Outcome } from './index';
+    import despia, { DespiaFeatureName, FileRef, Job, JobDone, Outcome } from './index';
     type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
     function assertType<T extends true>(): void {}
 
@@ -80,16 +80,17 @@ test('types: job actions, callbacks, Job handle and file refs', () => {
     }
 
     export async function spellings(): Promise<void> {
+      const enabled: boolean = (await despia.preventSleep.state()).enabled;
+      void enabled;
       await despia.notes.setExpiry({ id: '1', seconds: 5 });
+      await despia.media.embeddedHide({ animated: false });
+      // @ts-expect-error: there is no typed feature with the wire spelling
+      const wireName: DespiaFeatureName = 'prevent_sleep';
+      void wireName;
+      // @ts-expect-error: public method names are camelCase
       await despia.notes.set_expiry({ id: '1', seconds: 5 });
-      await despia.media.embeddedHide();
-      await despia.media.embedded_hide({ animated: false });
-      type Same = Equal<Parameters<typeof despia.notes.setExpiry>, Parameters<typeof despia.notes.set_expiry>>;
-      assertType<Same>();
-      // @ts-expect-error: seconds is required under either spelling
+      // @ts-expect-error: seconds is required
       await despia.notes.setExpiry({ id: '1' });
-      // @ts-expect-error: seconds is required under either spelling
-      await despia.notes.set_expiry({ id: '1' });
     }
 
     export function events(): void {
