@@ -1544,7 +1544,7 @@
       'removeEventListener', 'dispatchEvent', 'alert', 'confirm', 'prompt', 'open', 'close', 'atob', 'btoa',
       'queueMicrotask', 'structuredClone', 'WebAssembly', 'webkit', 'chrome',
       // other objects the apps put on the page, which the prefix rule does not cover
-      'virtual', 'nativeext', 'blob', 'NativeSpeechRecognition',
+      'virtual', 'nativeext', 'blob',
       // handler slots the apps' lists name (others are caught by the value check at call time)
       'onerror', 'onmessage', 'onload', 'onunload', 'onbeforeunload', 'onpopstate', 'onhashchange',
       // Object.prototype members: replacing one changes every object on the page

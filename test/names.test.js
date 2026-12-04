@@ -9,9 +9,13 @@ const { jsNameOK } = require('../src/names');
 const { loadSdk, outcome, DESPIA_UA } = require('./helpers');
 const lists = require('./fixtures/reserved-names.json');
 
+// Not listed in the SDK, which ships publicly: the value check at call time covers it (tested below).
+const BY_VALUE_ONLY = ['NativeSpeechRecognition'];
+
 test('names: every reserved name of both apps is refused', () => {
   const all = [].concat(lists.ios, lists.android, lists.objects).filter((n) => typeof n === 'string');
-  all.forEach((name) => assert.equal(jsNameOK(name), false, name + ' must be refused'));
+  all.filter((name) => !BY_VALUE_ONLY.includes(name))
+    .forEach((name) => assert.equal(jsNameOK(name), false, name + ' must be refused'));
 });
 
 test('names: Object.prototype members are refused; ordinary keys are not', () => {
@@ -60,6 +64,17 @@ test('names: a key that already holds a function or an object on the page is ref
   assert.deepStrictEqual(env.commands, []);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(env.win.someHostObject)), { live: true });
   assert.equal(typeof env.win.someHelper, 'function');
+});
+
+test('names: an app object that is not listed is still never deleted', async () => {
+  for (const key of BY_VALUE_ONLY) {
+    for (const value of [{ live: true }, function helper() {}]) {
+      const env = legacyApp((win) => { win[key] = value; });
+      await assert.rejects(env.despia.vault.get({ key }), { code: 'bad_args', path: 'args.key' }, key);
+      assert.deepStrictEqual(env.commands, []);
+      assert.equal(env.win[key], value);
+    }
+  }
 });
 
 test('names: keys that merely start with "on" read like any other key', async () => {

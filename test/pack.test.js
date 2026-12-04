@@ -14,7 +14,8 @@ const lists = require('./fixtures/reserved-names.json');
 const PUBLIC = ['Android', 'despia', 'despiaBridge', '__proto__'];
 
 const names = [...new Set([].concat(lists.ios, lists.android, lists.objects, ['AndroidKeyStore', 'AndroidBridge']))]
-  .filter((n) => /^(?:Despia|despia|Android|__)/.test(n) && !PUBLIC.includes(n) && !(n in Object.prototype));
+  .filter((n) => /^(?:Despia|despia|Android|__)/.test(n) && !PUBLIC.includes(n) && !(n in Object.prototype))
+  .concat(['NativeSpeechRecognition']);
 
 test('pack: the published files name none of the replaced interfaces, and no test file is published', () => {
   const report = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' }));
