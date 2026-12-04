@@ -398,6 +398,59 @@ type DespiaCommand =
   | string; // Allow any string for future protocol extensions
 
 /**
+ * Where the app draws a surface. The app currently answers `drawer` and `slot` with `unsupported`.
+ */
+export type DespiaSurfaceHost = 'sheet' | 'drawer' | 'slot';
+
+export interface DespiaSurfaceOptions {
+  host: DespiaSurfaceHost;
+  /** Sheet only: `'full'` for a full-height sheet; otherwise the app's half height. */
+  detent?: string;
+  /** Drawer only. */
+  edge?: 'start' | 'end';
+  /** Slot only, and required there: the native element that hosts the surface. */
+  target?: Element;
+}
+
+export interface DespiaSurface extends EventTarget {
+  readonly id: string;
+  readonly host: DespiaSurfaceHost;
+  readonly window: Window;
+  /** The surface's own document. It starts empty; the page draws into it. */
+  readonly document: Document;
+  /** Fires `close` once. A close by the native host fires the same event. */
+  close(): void;
+}
+
+export type DespiaSurfaceErrorCode =
+  | 'bad_options'
+  | 'unsupported'
+  | 'forbidden_frame'
+  | 'forbidden_origin'
+  | 'claim_failed';
+
+/** What `despia.surface.open` rejects with. */
+export interface DespiaSurfaceError extends Error {
+  code: DespiaSurfaceErrorCode;
+}
+
+export interface DespiaSurfaceApi {
+  /**
+   * Open a surface of this page in a native host. Opens are queued, one at a time.
+   * Rejects with a {@link DespiaSurfaceError}; outside the app the code is `unsupported`.
+   *
+   * @example
+   * ```typescript
+   * const sheet = await despia.surface.open({ host: 'sheet', detent: 'half' });
+   * sheet.document.body.textContent = 'Hello';
+   * sheet.addEventListener('close', () => {});
+   * sheet.close();
+   * ```
+   */
+  open(options: DespiaSurfaceOptions): Promise<DespiaSurface>;
+}
+
+/**
  * Main Despia SDK function interface
  */
 interface DespiaFunction extends DespiaFeatures {
@@ -469,6 +522,14 @@ interface DespiaFunction extends DespiaFeatures {
 
   /** The old window-variable channel and scheme calls. */
   readonly legacy: DespiaLegacy;
+
+  /**
+   * Extra surfaces of this page in native hosts, sharing its JavaScript state.
+   *
+   * Deprecated use: when the page has its own `window.surface`, reading `despia.surface` still returns that
+   * value (hence the open index signature). Read `window.surface` instead.
+   */
+  surface: DespiaSurfaceApi & { [key: string]: any };
 
   /** Error class for rejections of the typed API. */
   readonly DespiaError: typeof DespiaError;

@@ -252,6 +252,32 @@ const { baseUrl } = await despia.bridge.assets({ feature: 'ffmpeg' });
 const { installed, active, permissions } = await despia.bridge.status({ feature: 'vault' });
 ```
 
+### `despia.surface.open(options)`
+
+Opens a surface: a second area of the same page, shown in a native host. It shares the page's JavaScript runtime and state, so there is nothing to sync. It needs an app build that supports surfaces.
+
+```js
+try {
+  const sheet = await despia.surface.open({ host: 'sheet', detent: 'half' });
+  sheet.document.body.textContent = 'Hello';       // draw into it from the page
+  sheet.addEventListener('close', () => {});       // fires once, however it closes
+  sheet.close();
+} catch (error) {
+  if (error.code !== 'unsupported') throw error;   // for example: not in the app
+}
+```
+
+| Option   | Type                  | Description                                  |
+| -------- | --------------------- | -------------------------------------------- |
+| `host`   | `'sheet'`             | `'drawer'` and `'slot'` are typed but answer `unsupported` for now |
+| `detent` | `string`              | `'full'` for full height; otherwise half     |
+
+The surface has `id`, `host`, `window`, `document` and `close()`. Its document starts empty: styles are not copied. Do not load scripts into it, and do not navigate it. A reload of the page closes every surface.
+
+Rejections carry `error.code`: `bad_options`, `unsupported`, `forbidden_frame` (not the top frame), `forbidden_origin` (not an https page of your own domain, so Local Server pages are refused) or `claim_failed`.
+
+**If your page already has a `window.surface`:** up to 1.1, `despia.surface` read that variable, and it still does (deprecated, with one console notice). Read `window.surface` or `despia.legacy.variable('surface')` instead. When the variable is an object or function without an `open` of its own, the SDK adds a hidden `open` to it, so `despia.surface.open` works too. When it is a string, number, boolean, `null`, has its own `open` (a `<dialog id="surface">`, for example) or cannot take a property, `despia.surface.open` is not available on that page until the variable is renamed. A page element with `id="surface"` counts as `window.surface`.
+
 ### `despia.legacy`
 
 ```ts
@@ -262,7 +288,7 @@ await despia.legacy.call('getappversion://', ['versionNumber']);         // same
 
 `name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`.
 
-`despia.<name>` resolves in this order: the SDK's own words (`legacy`, `on`, `jobs`, `bridge`, `ready`), then a feature, then a window variable the app injected.
+`despia.<name>` resolves in this order: the SDK's own words (`legacy`, `on`, `jobs`, `bridge`, `ready`, and [`surface`](#despiasurfaceopenoptions)), then a feature, then a window variable the app injected.
 
 ### Errors
 

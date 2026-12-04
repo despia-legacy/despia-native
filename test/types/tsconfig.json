@@ -10,5 +10,5 @@
     "skipLibCheck": false,
     "types": []
   },
-  "files": ["usage.ts"]
+  "files": ["usage.ts", "surface.ts"]
 }
