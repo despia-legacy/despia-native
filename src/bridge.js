@@ -122,6 +122,7 @@ function guardedCall(native, feature, action, args, timeoutMs, signal, onLate) {
 
 function createBridge(hub) {
   let memo = null;
+  let retried = false;
   const refs = new Map(); // subscription key -> listener count
 
   function probe(win) {
@@ -155,8 +156,27 @@ function createBridge(hub) {
   function detect() {
     const win = getWindow();
     if (!win) return Promise.resolve({ inApp: false, native: null, hello: null });
-    if (!memo) memo = probe(win);
+    if (!memo) memo = first(win);
     return memo;
+  }
+
+  // A hello that timed out is not an answer: the next call asks once more.
+  function first(win) {
+    return probe(win).then((state) => {
+      if (!retried && state.refusal && state.refusal.code === ErrorCodes.TIMEOUT) {
+        retried = true;
+        memo = null;
+      } else if (retried && state.hello) {
+        // Listeners added before the bridge answered never reached the app.
+        refs.forEach((count, key) => send('subscribe', subscription(key)));
+      }
+      return state;
+    });
+  }
+
+  function subscription(key) {
+    const parts = key.split('\u0000');
+    return parts[1] ? { feature: parts[0], events: [parts[1]] } : { feature: parts[0] };
   }
 
   function ready() {
@@ -202,7 +222,7 @@ function createBridge(hub) {
   // `feature` may be '*'; `event` may be null for the whole feature.
   function track(feature, event) {
     const key = feature + '\u0000' + (event || '');
-    const args = event ? { feature, events: [event] } : { feature };
+    const args = subscription(key);
     const count = (refs.get(key) || 0) + 1;
     refs.set(key, count);
     if (count === 1) send('subscribe', args);

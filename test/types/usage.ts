@@ -3,6 +3,7 @@
 
 import despia, {
   DespiaArgs,
+  DespiaBridgeNative,
   DespiaError,
   DespiaOff,
   DespiaResult,
@@ -133,7 +134,7 @@ async function bridgeWords(): Promise<void> {
   const max: 4194304 = despia.LIMITS.maxMessageBytes;
   const noop: Job | undefined = undefined;
   const cb: Callbacks = { progress: () => {}, done: () => {}, error: (e) => void e.jobId };
-  const native: Window['despiaBridge'] = window.despiaBridge;
+  const native: DespiaBridgeNative | undefined = undefined;
   void bridge; void list; void one; void cancelled; void dep; void hello; void offJob; void max; void noop; void cb; void native;
 
   // @ts-expect-error: not a documented Hello field

@@ -172,11 +172,6 @@ export interface DespiaBridgeNative {
   /** Every event packet this document receives. Returns an off function. */
   listen(fn: (packet: EventPacket) => void): () => void;
 }
-declare global {
-  interface Window {
-    readonly despiaBridge?: DespiaBridgeNative;
-  }
-}
 
 // ---- errors -----------------------------------------------------------------
 

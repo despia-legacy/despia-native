@@ -99,7 +99,7 @@ function createClock() {
 // opts:
 //   file        SDK file to load (default: index.js)
 //   userAgent   navigator.userAgent (default: plain browser)
-//   mode        'cjs' (module.exports) or 'global' (script tag)
+//   mode        'cjs' (module.exports), 'global' (script tag) or 'amd'
 //   onCommand   (command, win) => void, called for each legacy window.despia assignment
 //   source      SDK source text to run instead of a file
 //   fixture     true: bundle the SDK with test/fixtures/bridge-catalog.json
@@ -202,15 +202,21 @@ function loadSdk(opts = {}) {
   }
 
   const module = { exports: {} };
-  if (opts.mode !== 'global') {
+  let amd;
+  if (opts.mode === 'amd') {
+    env.win.define = Object.assign((deps, factory) => { amd = factory(); }, { amd: true });
+  }
+  if (opts.mode !== 'global' && opts.mode !== 'amd') {
     env.win.module = module;
   } else {
     delete env.win.module;
   }
   vm.runInContext(source, env.context, { filename: path.basename(file) });
   delete env.win.module;
+  delete env.win.define;
 
-  env.despia = opts.mode === 'global' ? env.commands[env.commands.length - 1] : module.exports;
+  if (opts.mode === 'global') env.despia = env.commands[env.commands.length - 1];
+  else env.despia = opts.mode === 'amd' ? amd : module.exports;
   return env;
 }
 

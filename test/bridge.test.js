@@ -201,6 +201,31 @@ test('ready: a hello that never answers falls back to legacy after the guard', a
   assert.deepStrictEqual(plain(state.value), { bridge: false });
 });
 
+test('ready: a hello that timed out is asked once more by the next call, and listeners are subscribed then', async () => {
+  let hellos = 0;
+  const env = app(() => ok({}), { hello: () => (++hellos === 1 ? new Promise(() => {}) : ok(HELLO)) });
+  env.despia.notes.on('changed', () => {});
+  const first = outcome(env.despia.ready());
+  await env.clock.tick(15001);
+  assert.deepStrictEqual(plain(first.value), { bridge: false });
+  const subscribes = () => env.calls.filter((c) => c.action === 'subscribe');
+  assert.equal(subscribes().length, 0);
+  assert.equal((await env.despia.ready()).bridge, true);
+  await env.clock.tick(5);
+  assert.equal(hellos, 2);
+  assert.deepStrictEqual(subscribes().map((c) => c.args), [{ feature: 'notes', events: ['changed'] }]);
+});
+
+test('ready: hello is asked at most twice', async () => {
+  const env = app(() => ok(1), { hello: () => new Promise(() => {}) });
+  for (let i = 0; i < 3; i++) {
+    const state = outcome(env.despia.ready());
+    await env.clock.tick(15001);
+    assert.deepStrictEqual(plain(state.value), { bridge: false });
+  }
+  assert.equal(env.calls.filter((c) => c.action === 'hello').length, 2);
+});
+
 test('ready: no window (server side) is not in the app', async () => {
   const env = loadSdk({ fixture: true, noWindow: true });
   assert.deepStrictEqual(plain(await env.despia.ready()), { bridge: false });

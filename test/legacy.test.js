@@ -136,6 +136,19 @@ test('legacy despia() is identical to 1.0.28 in a plain browser', async () => {
   assert.deepStrictEqual(after.transcript, before.transcript);
 });
 
+for (const mode of ['global', 'amd']) {
+  test('legacy despia() is identical to 1.0.28 loaded as ' + mode, async () => {
+    const before = await runAgainst(RELEASE_1_0_28, { userAgent: DESPIA_UA, mode });
+    const after = await runAgainst(CURRENT, { userAgent: DESPIA_UA, mode });
+    assert.deepStrictEqual(after.transcript, before.transcript);
+    // A script tag first assigns the export itself to window.despia; the commands follow.
+    const sent = (env) => env.commands.filter((c) => typeof c !== 'function');
+    assert.deepStrictEqual(sent(after.env), sent(before.env));
+    assert.equal(after.env.commands.length, before.env.commands.length);
+    assert.ok(sent(before.env).length > TRICKY.length);
+  });
+}
+
 test('legacy despia() ignores the new JSON bridge even when it is present', async () => {
   const bridges = {
     userAgent: DESPIA_UA,

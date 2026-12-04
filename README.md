@@ -260,9 +260,11 @@ await despia.legacy.variable('pushToken', { wait: true, timeoutMs: 5000 }); // w
 await despia.legacy.call('getappversion://', ['versionNumber']);         // same as despia(command, watch)
 ```
 
-`name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`.
+`name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`. Names the browser or the app uses are refused too, including every name that begins with `despia`, `Despia`, `Android` or `__`.
 
 `despia.<name>` resolves in this order: the SDK's own words (`legacy`, `on`, `jobs`, `bridge`, `ready`), then a feature, then a window variable the app injected.
+
+**Upgrading from 1.0.28:** `despia.legacy`, `despia.on`, `despia.jobs`, `despia.bridge`, `despia.ready`, `despia.DespiaError`, `despia.LIMITS` and every feature name (`despia.vault`, `despia.gps` and so on) used to read a window variable of that name. They are now members of the SDK. Feature names added later will shadow a window variable the same way. Read your own variables as `window.<name>`.
 
 ### Errors
 
@@ -387,6 +389,8 @@ const sessionToken = await despia.vault.get({ key: 'sessionToken' });
 ```
 
 `vault.get` rejects if the key doesn't exist. Wrap in try/catch.
+
+Without the JSON bridge the app answers in `window[key]`, and the SDK deletes that variable before it waits, as `despia(command, [key])` always has. If your page keeps its own plain value under the same name (for example `window.userId`), that value is lost. Use vault keys your page does not use as global variables.
 
 [Docs](https://setup.despia.com/native-features/storage-vault)
 

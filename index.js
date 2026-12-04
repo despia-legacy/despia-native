@@ -432,6 +432,7 @@
 
     function createBridge(hub) {
       let memo = null;
+      let retried = false;
       const refs = new Map(); // subscription key -> listener count
 
       function probe(win) {
@@ -465,8 +466,27 @@
       function detect() {
         const win = getWindow();
         if (!win) return Promise.resolve({ inApp: false, native: null, hello: null });
-        if (!memo) memo = probe(win);
+        if (!memo) memo = first(win);
         return memo;
+      }
+
+      // A hello that timed out is not an answer: the next call asks once more.
+      function first(win) {
+        return probe(win).then((state) => {
+          if (!retried && state.refusal && state.refusal.code === ErrorCodes.TIMEOUT) {
+            retried = true;
+            memo = null;
+          } else if (retried && state.hello) {
+            // Listeners added before the bridge answered never reached the app.
+            refs.forEach((count, key) => send('subscribe', subscription(key)));
+          }
+          return state;
+        });
+      }
+
+      function subscription(key) {
+        const parts = key.split('\u0000');
+        return parts[1] ? { feature: parts[0], events: [parts[1]] } : { feature: parts[0] };
       }
 
       function ready() {
@@ -512,7 +532,7 @@
       // `feature` may be '*'; `event` may be null for the whole feature.
       function track(feature, event) {
         const key = feature + '\u0000' + (event || '');
-        const args = event ? { feature, events: [event] } : { feature };
+        const args = subscription(key);
         const count = (refs.get(key) || 0) + 1;
         refs.set(key, count);
         if (count === 1) send('subscribe', args);
@@ -754,9 +774,9 @@
       }
 
       function hold(jobId, packet) {
+        if (earlyCount >= MAX_EARLY && packet.event !== 'done') return; // a terminal event is never dropped
         let list = early.get(jobId);
         if (!list) early.set(jobId, (list = []));
-        if (earlyCount >= MAX_EARLY && packet.event !== 'done') return; // a terminal event is never dropped
         list.push(packet);
         earlyCount++;
       }
@@ -1503,9 +1523,12 @@
     // before it waits for the app to write it, so a name that is a browser
     // global or one the runtime itself uses must never get that far.
 
+    // The app's own objects: refused by prefix, so ones added later are covered too.
+    const RESERVED_PREFIX = /^(?:Despia|despia|Android|__)/;
+
     const RESERVED = [
       // the runtime's own
-      'despia', '_despia', 'despiaBridge',
+      '_despia',
       // object model
       '__proto__', 'constructor', 'prototype', 'Object', 'Function', 'Array', 'String', 'Number', 'Boolean',
       'Symbol', 'BigInt', 'Promise', 'Proxy', 'Reflect', 'JSON', 'Math', 'Date', 'RegExp', 'Error', 'Map',
@@ -1519,12 +1542,9 @@
       'cookieStore', 'crypto', 'performance', 'console', 'setTimeout', 'setInterval', 'clearTimeout',
       'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'postMessage', 'addEventListener',
       'removeEventListener', 'dispatchEvent', 'alert', 'confirm', 'prompt', 'open', 'close', 'atob', 'btoa',
-      'queueMicrotask', 'structuredClone', 'WebAssembly', 'webkit', 'chrome', 'Android', 'AndroidBridge',
-      // objects the apps put on the page themselves (the names they register as script interfaces)
-      'virtual', 'AndroidVirtual', 'nativeext', 'blob', 'DespiaSecure', 'DespiaNavigation', 'DespiaVisionBridge',
-      'DespiaWSAck', 'AndroidRefresh', 'AndroidClerk', 'NativeSpeechRecognition', '__despiaBridgeDeliver',
-      'DespiaKeyboard', 'DespiaViewportTheme', 'DespiaPasskeyBridge', 'DespiaPasskeys', 'DespiaShortcuts',
-      'Despia', 'AndroidKeyStore',
+      'queueMicrotask', 'structuredClone', 'WebAssembly', 'webkit', 'chrome',
+      // other objects the apps put on the page, which the prefix rule does not cover
+      'virtual', 'nativeext', 'blob', 'NativeSpeechRecognition',
       // handler slots the apps' lists name (others are caught by the value check at call time)
       'onerror', 'onmessage', 'onload', 'onunload', 'onbeforeunload', 'onpopstate', 'onhashchange',
       // Object.prototype members: replacing one changes every object on the page
@@ -1535,7 +1555,7 @@
     function jsNameOK(name) {
       return typeof name === 'string' &&
         /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(name) &&
-        name.indexOf('__') !== 0 &&
+        !RESERVED_PREFIX.test(name) &&
         RESERVED.indexOf(name) === -1;
     }
 

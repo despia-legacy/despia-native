@@ -23,6 +23,12 @@ test('names: Object.prototype members are refused; ordinary keys are not', () =>
   });
 });
 
+test("names: the app's prefixes are refused, including names no list has", () => {
+  ['DespiaAddedLater', 'despiaAddedLater', 'AndroidAddedLater', '__addedLater', 'AndroidKeyStore', 'AndroidBridge', 'Despia', 'despia']
+    .forEach((name) => assert.equal(jsNameOK(name), false, name + ' must be refused'));
+  ['android', 'myAndroid', 'userDespia', '_mine', 'DESPIA'].forEach((name) => assert.equal(jsNameOK(name), true, name));
+});
+
 function legacyApp(setup, onCommand) {
   const env = loadSdk({ file: undefined, fixture: true, userAgent: DESPIA_UA, onCommand });
   setup(env.win);

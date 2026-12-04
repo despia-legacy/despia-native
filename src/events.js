@@ -166,9 +166,9 @@ function createEventHub() {
   }
 
   function hold(jobId, packet) {
+    if (earlyCount >= MAX_EARLY && packet.event !== 'done') return; // a terminal event is never dropped
     let list = early.get(jobId);
     if (!list) early.set(jobId, (list = []));
-    if (earlyCount >= MAX_EARLY && packet.event !== 'done') return; // a terminal event is never dropped
     list.push(packet);
     earlyCount++;
   }
