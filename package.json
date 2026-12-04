@@ -11,6 +11,46 @@
             "import": "./index.js",
             "require": "./index.js",
             "default": "./index.js"
+        },
+        "./vanilla": {
+            "types": "./adapters/vanilla.d.mts",
+            "default": "./adapters/vanilla.mjs"
+        },
+        "./react": {
+            "types": "./adapters/react.d.mts",
+            "default": "./adapters/react.mjs"
+        },
+        "./preact": {
+            "types": "./adapters/preact.d.mts",
+            "default": "./adapters/preact.mjs"
+        },
+        "./vue": {
+            "types": "./adapters/vue.d.mts",
+            "default": "./adapters/vue.mjs"
+        },
+        "./svelte": {
+            "types": "./adapters/svelte.d.mts",
+            "default": "./adapters/svelte.mjs"
+        },
+        "./solid": {
+            "types": "./adapters/solid.d.mts",
+            "default": "./adapters/solid.mjs"
+        },
+        "./alpine": {
+            "types": "./adapters/alpine.d.mts",
+            "default": "./adapters/alpine.mjs"
+        },
+        "./angular": {
+            "types": "./adapters/angular.d.mts",
+            "default": "./adapters/angular.mjs"
+        },
+        "./lit": {
+            "types": "./adapters/lit.d.mts",
+            "default": "./adapters/lit.mjs"
+        },
+        "./qwik": {
+            "types": "./adapters/qwik.qwik.d.mts",
+            "default": "./adapters/qwik.qwik.mjs"
         }
     },
     "keywords": [
@@ -36,16 +76,77 @@
     "scripts": {
         "build": "node scripts/build.js",
         "generate": "node scripts/generate-features.js",
-        "test": "node scripts/generate-features.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types",
-        "prepublishOnly": "npm test"
+        "test": "node scripts/generate-features.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types && tsc -p test/types/adapters",
+        "prepublishOnly": "npm test",
+        "test:browser": "node test/browser/surface-styles.browser.js && node test/browser/adapters.browser.js"
     },
     "files": [
         "index.js",
         "index.d.ts",
         "features.d.ts",
-        "README.md"
+        "README.md",
+        "adapters"
     ],
     "devDependencies": {
-        "typescript": "^5.9.3"
+        "@angular/common": "21.2.25",
+        "@angular/compiler": "21.2.25",
+        "@angular/compiler-cli": "21.2.25",
+        "@angular/core": "21.2.25",
+        "@angular/platform-browser": "21.2.25",
+        "@babel/core": "7.29.7",
+        "@builder.io/qwik": "1.20.4",
+        "alpinejs": "3.17.5",
+        "babel-preset-solid": "1.9.12",
+        "esbuild": "0.28.2",
+        "lit": "3.3.3",
+        "playwright-core": "1.65.1",
+        "preact": "10.29.8",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "rxjs": "7.8.2",
+        "solid-js": "1.9.19",
+        "svelte": "5.59.1",
+        "typescript": "^5.9.3",
+        "vue": "3.5.46"
+    },
+    "peerDependencies": {
+        "@angular/core": "*",
+        "@builder.io/qwik": "*",
+        "alpinejs": "*",
+        "lit": "*",
+        "preact": "*",
+        "react": "*",
+        "solid-js": "*",
+        "svelte": "*",
+        "vue": "*"
+    },
+    "peerDependenciesMeta": {
+        "@angular/core": {
+            "optional": true
+        },
+        "@builder.io/qwik": {
+            "optional": true
+        },
+        "alpinejs": {
+            "optional": true
+        },
+        "lit": {
+            "optional": true
+        },
+        "preact": {
+            "optional": true
+        },
+        "react": {
+            "optional": true
+        },
+        "solid-js": {
+            "optional": true
+        },
+        "svelte": {
+            "optional": true
+        },
+        "vue": {
+            "optional": true
+        }
     }
 }

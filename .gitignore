@@ -98,3 +98,6 @@ test.js
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Built by the adapter browser tests
+test/browser/.consumer/
