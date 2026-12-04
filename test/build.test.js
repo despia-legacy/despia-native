@@ -87,7 +87,7 @@ test('generator: emitted files never mention an internal field of the injected o
 });
 
 test('generator: refuses the reserved feature ids', () => {
-  for (const id of ['bridge', 'legacy', 'jobs', 'on', 'off', 'ready', 'version', 'call']) {
+  for (const id of ['bridge', 'legacy', 'jobs', 'on', 'off', 'ready', 'version', 'call', 'surface']) {
     assert.ok(RESERVED_FEATURES.has(id), id);
     assert.throws(() => generate(catalogWith({ [id]: simple() })), /reserved feature id/, id);
   }

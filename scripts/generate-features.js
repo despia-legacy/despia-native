@@ -46,7 +46,7 @@ const ROOT = path.join(__dirname, '..');
 // Words the SDK keeps on `despia.<word>`, and names that would collide with
 // the function object itself. A feature may not use any of them.
 const RESERVED_FEATURES = new Set([
-  'bridge', 'legacy', 'jobs', 'on', 'off', 'ready', 'version', 'call',
+  'bridge', 'legacy', 'jobs', 'on', 'off', 'ready', 'version', 'call', 'surface',
   'then', 'apply', 'bind', 'length', 'name', 'prototype', 'arguments', 'caller', 'constructor'
 ]);
 // Words an action may not be called, in either spelling: the SDK's own

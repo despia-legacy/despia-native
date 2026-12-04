@@ -1,6 +1,6 @@
 {
     "name": "despia-native",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Web-native iOS and Android SDK. Biometrics, GPS, in-app purchases, push notifications, and 50+ native APIs - no Swift, no Kotlin.",
     "main": "index.js",
     "module": "index.js",
@@ -36,7 +36,7 @@
     "scripts": {
         "build": "node scripts/build.js",
         "generate": "node scripts/generate-features.js",
-        "test": "node scripts/generate-features.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && tsc -p test/types",
+        "test": "node scripts/generate-features.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types",
         "prepublishOnly": "npm test"
     },
     "files": [
