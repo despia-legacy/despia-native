@@ -1750,14 +1750,17 @@
   __modules['./surfacestyles'] = function (module, exports, require) {
     // Style mirroring for portal surfaces (HP9). A surface document starts empty; this keeps the page's styling
     // in it, in order and in sync:
-    //   - every <style> and <link rel="stylesheet"> of the page, wherever it sits, including ones added later;
+    //   - every <style> and stylesheet <link> of the page, wherever it sits, including ones added later, with the
+    //     same rel, title, media and disabled state (an alternate or disabled sheet stays off in the surface);
     //   - rules inserted through the CSSOM (insertRule, deleteRule, replace, replaceSync), which is how
     //     CSS-in-JS libraries (emotion, styled-components, goober) write in production and which leaves no DOM trace;
-    //   - document.adoptedStyleSheets (Lit, constructable sheets);
+    //   - document.adoptedStyleSheets (Lit, constructable sheets), including sheets adopted or dropped on their own;
     //   - the attributes of <html> (Tailwind's `class="dark"`, `data-theme`, CSS variables in `style`, `dir`, `lang`).
+    //     Attributes the surface sets on its own <html>, and its data-despia-surface marker, are never touched.
     // Mirrored nodes carry data-despia-mirror and sit at the start of the surface <head>, before anything the page
     // adds there itself, so a surface's own styles win over the page's at equal specificity.
-    // Changes are batched into one sync per microtask: a change on the page shows in the surface before the next frame.
+    // Changes are batched into one sync per microtask, so they show before the next frame. A push onto
+    // document.adoptedStyleSheets, which no hook can see, is picked up at the next animation frame.
 
     const MIRROR_ATTR = 'data-despia-mirror';
     const KEEP_HTML_ATTRS = ['data-despia-surface']; // the surface's own marker is never overwritten or removed
@@ -1777,45 +1780,59 @@
     function isStyleNode(node) {
         if (!node || node.nodeType !== 1) return false;
         const name = node.localName;
-        if (name === 'style') return true;
+        if (name === 'style') {
+            const type = (node.getAttribute('type') || '').trim().toLowerCase();
+            return type === '' || type === 'text/css'; // a <style type="text/x-template"> is not CSS
+        }
         return name === 'link' && /(^|\s)stylesheet(\s|$)/i.test(node.getAttribute('rel') || '');
     }
 
-    // One page-wide hook on the CSSOM, shared by every mirror of that window.
-    const cssomHooks = new WeakMap(); // window -> { listeners: Set, restore() }
+    // One page-wide hook on the CSSOM and on document.adoptedStyleSheets, shared by every mirror of that window.
+    // Each wrapper calls through to whatever was there before it, so a page that wraps these methods itself, before
+    // or after, keeps its wrapper. When the last mirror stops, a wrapper is put back only if it is still the one
+    // installed; otherwise it stays as a pass-through with no listeners.
+    const pageHooks = new WeakMap(); // window -> { listeners: Set, restore() }
 
-    function hookCssom(win, listener) {
-        let hook = cssomHooks.get(win);
+    function hookPage(win, listener) {
+        let hook = pageHooks.get(win);
         if (!hook) {
-            const proto = win.CSSStyleSheet && win.CSSStyleSheet.prototype;
             const listeners = new Set();
-            const originals = {};
-            const names = ['insertRule', 'deleteRule', 'replace', 'replaceSync', 'addRule', 'removeRule'];
+            const notify = () => listeners.forEach((fn) => fn());
+            const undo = [];
+            const proto = win.CSSStyleSheet && win.CSSStyleSheet.prototype;
             if (proto) {
-                names.forEach((name) => {
+                ['insertRule', 'deleteRule', 'replace', 'replaceSync', 'addRule', 'removeRule'].forEach((name) => {
                     const original = proto[name];
                     if (typeof original !== 'function') return;
-                    originals[name] = original;
-                    proto[name] = function () {
+                    const wrapper = function () {
                         const result = original.apply(this, arguments);
-                        listeners.forEach((fn) => fn());
-                        if (result && typeof result.then === 'function') result.then(() => listeners.forEach((fn) => fn()), () => {});
+                        notify();
+                        if (result && typeof result.then === 'function') result.then(notify, () => {});
                         return result;
                     };
+                    proto[name] = wrapper;
+                    undo.push(() => { if (proto[name] === wrapper) proto[name] = original; });
                 });
             }
-            hook = {
-                listeners: listeners,
-                restore: () => { Object.keys(originals).forEach((name) => { proto[name] = originals[name]; }); }
-            };
-            cssomHooks.set(win, hook);
+            const docProto = win.Document && win.Document.prototype;
+            const desc = docProto && Object.getOwnPropertyDescriptor(docProto, 'adoptedStyleSheets');
+            if (desc && desc.set && desc.configurable) {
+                const set = function (value) { desc.set.call(this, value); notify(); };
+                Object.defineProperty(docProto, 'adoptedStyleSheets', Object.assign({}, desc, { set: set }));
+                undo.push(() => {
+                    const now = Object.getOwnPropertyDescriptor(docProto, 'adoptedStyleSheets');
+                    if (now && now.set === set) Object.defineProperty(docProto, 'adoptedStyleSheets', desc);
+                });
+            }
+            hook = { listeners: listeners, restore: () => undo.forEach((fn) => fn()) };
+            pageHooks.set(win, hook);
         }
         hook.listeners.add(listener);
         return () => {
             hook.listeners.delete(listener);
             if (hook.listeners.size === 0) {
                 hook.restore();
-                cssomHooks.delete(win);
+                pageHooks.delete(win);
             }
         };
     }
@@ -1823,29 +1840,48 @@
     function mirrorStyles(srcWin, dstWin) {
         const src = srcWin.document;
         const dst = dstWin.document;
-        const clones = new Map(); // page node -> mirrored node
-        let adopted = [];         // [page sheet, text, surface sheet]
+        const clones = new Map();      // page node -> mirrored node
+        let adopted = [];              // [page sheet, text, surface sheet]
+        const mine = new Set();        // surface sheets this mirror made
+        const setAttrs = new Set();    // <html> attribute names this mirror set on the surface
         let scheduled = false;
         let stopped = false;
+        let frame = 0;
+
+        function sameLink(clone, node) {
+            return clone && clone.localName === 'link' &&
+                clone.getAttribute('href') === node.href &&
+                clone.getAttribute('rel') === node.getAttribute('rel') &&
+                clone.getAttribute('media') === node.getAttribute('media') &&
+                clone.getAttribute('title') === node.getAttribute('title');
+        }
 
         function cloneFor(node) {
             let clone = clones.get(node);
             if (node.localName === 'link') {
-                const href = node.href;
-                if (!clone || clone.localName !== 'link' || clone.getAttribute('href') !== href ||
-                    clone.media !== node.media) {
+                if (!sameLink(clone, node)) {
                     clone = dst.createElement('link');
-                    clone.setAttribute('rel', 'stylesheet');
-                    clone.setAttribute('href', href); // absolute, so it resolves the same in the surface
-                    if (node.media) clone.setAttribute('media', node.media);
-                    if (node.crossOrigin) clone.crossOrigin = node.crossOrigin;
+                    clone.setAttribute('rel', node.getAttribute('rel'));
+                    ['media', 'title', 'crossorigin', 'referrerpolicy'].forEach((name) => {
+                        if (node.hasAttribute(name)) clone.setAttribute(name, node.getAttribute(name));
+                    });
+                    clone.setAttribute('href', node.href); // absolute, so it resolves the same in the surface
                 }
+                if (clone.disabled !== node.disabled) clone.disabled = node.disabled;
             } else {
                 const text = sheetText(node.sheet, node.textContent);
-                if (!clone || clone.localName !== 'style') clone = dst.createElement('style');
+                if (!clone || clone.localName !== 'style') {
+                    clone = dst.createElement('style');
+                    if (node.nonce) clone.nonce = node.nonce; // a page under a nonce CSP keeps its styles
+                }
                 if (clone.textContent !== text) clone.textContent = text;
-                if (node.media && clone.getAttribute('media') !== node.media) clone.setAttribute('media', node.media);
-                else if (!node.media && clone.hasAttribute('media')) clone.removeAttribute('media');
+                ['media', 'title'].forEach((name) => {
+                    const v = node.getAttribute(name);
+                    if (v === null) { if (clone.hasAttribute(name)) clone.removeAttribute(name); }
+                    else if (clone.getAttribute(name) !== v) clone.setAttribute(name, v);
+                });
+                const off = !!(node.sheet && node.sheet.disabled);
+                if (clone.sheet && clone.sheet.disabled !== off) clone.sheet.disabled = off;
             }
             clone.setAttribute(MIRROR_ATTR, '');
             clones.set(node, clone);
@@ -1856,18 +1892,18 @@
             const from = src.documentElement;
             const to = dst.documentElement;
             if (!from || !to) return;
-            for (let i = to.attributes.length - 1; i >= 0; i--) {
-                const name = to.attributes[i].name;
-                if (KEEP_HTML_ATTRS.indexOf(name) < 0 && !from.hasAttribute(name)) to.removeAttribute(name);
-            }
+            setAttrs.forEach((name) => {
+                if (!from.hasAttribute(name)) { to.removeAttribute(name); setAttrs.delete(name); }
+            });
             for (let i = 0; i < from.attributes.length; i++) {
                 const a = from.attributes[i];
                 if (KEEP_HTML_ATTRS.indexOf(a.name) >= 0) continue;
+                if (!setAttrs.has(a.name) && to.hasAttribute(a.name)) continue; // the surface's own value wins
                 if (to.getAttribute(a.name) !== a.value) to.setAttribute(a.name, a.value);
+                setAttrs.add(a.name);
             }
         }
 
-        const mine = new Set(); // surface sheets this mirror made
         function syncAdopted() {
             let pageSheets;
             try { pageSheets = src.adoptedStyleSheets; } catch (e) { return; }
@@ -1890,16 +1926,18 @@
                 changed = true;
             }
             if (!changed) return;
+            // The surface's own adopted sheets are the ones this mirror never made: worked out before `mine` is pruned.
+            const own = Array.prototype.filter.call(dst.adoptedStyleSheets, (s) => !mine.has(s));
             adopted = next;
             const kept = new Set(next.map((entry) => entry[2]));
             mine.forEach((copy) => { if (!kept.has(copy)) mine.delete(copy); });
-            const own = Array.prototype.filter.call(dst.adoptedStyleSheets, (s) => !mine.has(s) && !kept.has(s));
             dst.adoptedStyleSheets = next.map((entry) => entry[2]).concat(own);
         }
 
         function sync() {
             scheduled = false;
-            if (stopped || !dst.documentElement) return;
+            if (stopped) return;
+            if (dstWin.closed || !dst.documentElement) { stop(); return; } // the host closed the window first
             let head = dst.head;
             if (!head) {
                 head = dst.createElement('head');
@@ -1915,13 +1953,18 @@
             });
             // Place the mirrored nodes, in page order, at the start of the surface head. Nodes already in place are
             // not moved, so a <link> does not reload.
+            const wantedSet = new Set(wanted);
             let anchor = head.firstChild;
             wanted.forEach((clone) => {
+                while (anchor && anchor.nodeType === 1 && anchor.hasAttribute(MIRROR_ATTR) && !wantedSet.has(anchor)) {
+                    const stale = anchor;
+                    anchor = anchor.nextSibling;
+                    head.removeChild(stale);
+                }
                 if (clone === anchor) { anchor = anchor.nextSibling; return; }
                 head.insertBefore(clone, anchor);
             });
-            // Any mirrored node left after the run is stale (from a node the page removed).
-            while (anchor && anchor.nodeType === 1 && anchor.hasAttribute(MIRROR_ATTR) && wanted.indexOf(anchor) < 0) {
+            while (anchor && anchor.nodeType === 1 && anchor.hasAttribute(MIRROR_ATTR) && !wantedSet.has(anchor)) {
                 const stale = anchor;
                 anchor = anchor.nextSibling;
                 head.removeChild(stale);
@@ -1936,22 +1979,37 @@
             Promise.resolve().then(sync);
         }
 
+        // A push or splice on document.adoptedStyleSheets changes the array in place and calls no setter: a cheap
+        // identity check each frame catches it.
+        function watchAdopted() {
+            if (stopped || typeof srcWin.requestAnimationFrame !== 'function') return;
+            frame = srcWin.requestAnimationFrame(() => {
+                let pageSheets = null;
+                try { pageSheets = src.adoptedStyleSheets; } catch (e) { /* not supported */ }
+                if (pageSheets && (pageSheets.length !== adopted.length ||
+                    pageSheets.some((s, i) => !adopted[i] || adopted[i][0] !== s))) schedule();
+                watchAdopted();
+            });
+        }
+
         function relevant(records) {
             for (let i = 0; i < records.length; i++) {
                 const r = records[i];
                 if (r.type === 'attributes') {
-                    if (isStyleNode(r.target) || (r.target.localName === 'link' && r.attributeName === 'rel')) return true;
+                    const t = r.target;
+                    if (t.localName === 'style' || t.localName === 'link') return true;
                     continue;
                 }
                 let t = r.target;
                 if (t && t.nodeType !== 1) t = t.parentNode; // text inside a <style>
-                if (isStyleNode(t)) return true;
+                if (t && t.localName === 'style') return true;
                 const lists = [r.addedNodes, r.removedNodes];
                 for (let l = 0; l < 2; l++) {
                     for (let n = 0; n < lists[l].length; n++) {
                         const node = lists[l][n];
-                        if (isStyleNode(node)) return true;
-                        if (node.nodeType === 1 && node.querySelector && node.querySelector('style, link')) return true;
+                        if (node.nodeType !== 1) continue;
+                        if (node.localName === 'style' || node.localName === 'link') return true;
+                        if (node.querySelector && node.querySelector('style, link')) return true;
                     }
                 }
             }
@@ -1959,30 +2017,38 @@
         }
 
         // Two observers keep the cost low on busy pages: every attribute of <html>, and below it only the
-        // structure, text and the few attributes that change what a stylesheet node applies.
+        // structure, text and the attributes that change what a stylesheet node applies.
         const observer = new srcWin.MutationObserver((records) => { if (relevant(records)) schedule(); });
-        observer.observe(src.documentElement, {
-            subtree: true, childList: true, characterData: true,
-            attributes: true, attributeFilter: ['media', 'href', 'rel', 'disabled']
-        });
         const htmlObserver = new srcWin.MutationObserver(schedule);
-        htmlObserver.observe(src.documentElement, { attributes: true });
-        // A <link> that finishes loading changes nothing in the DOM, but a <style> that @imports does; load events
-        // bubble through capture on the document.
-        const onLoad = (event) => { if (isStyleNode(event.target)) schedule(); };
-        src.addEventListener('load', onLoad, true);
-        const unhook = hookCssom(srcWin, schedule);
+        const onLoad = (event) => { const t = event.target; if (t && t.localName === 'link') schedule(); };
+        let unhook = () => {};
 
-        sync();
-
-        return function stop() {
+        function stop() {
             if (stopped) return;
             stopped = true;
             observer.disconnect();
             htmlObserver.disconnect();
             src.removeEventListener('load', onLoad, true);
+            if (frame && typeof srcWin.cancelAnimationFrame === 'function') srcWin.cancelAnimationFrame(frame);
             unhook();
-        };
+        }
+
+        try {
+            observer.observe(src.documentElement, {
+                subtree: true, childList: true, characterData: true,
+                attributes: true, attributeFilter: ['media', 'href', 'rel', 'disabled', 'title', 'type']
+            });
+            htmlObserver.observe(src.documentElement, { attributes: true });
+            // A <link> that finishes loading changes nothing in the DOM; load events reach the document in capture.
+            src.addEventListener('load', onLoad, true);
+            unhook = hookPage(srcWin, schedule);
+            sync();
+            watchAdopted();
+        } catch (e) {
+            stop(); // never leave observers or hooks behind when the first sync fails
+            throw e;
+        }
+        return stop;
     }
 
     module.exports = { mirrorStyles, MIRROR_ATTR };
