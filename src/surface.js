@@ -1,5 +1,7 @@
 'use strict';
 
+const { mirrorStyles } = require('./surfacestyles');
+
 // Portal surfaces: despia.surface.open(options) -> Promise<DespiaSurface>.
 // A surface is a same-origin blank child window that the app shows in a native host. The page keeps all
 // state and draws into surface.document. The app provides only the message channel used here:
@@ -21,6 +23,7 @@ function badSurfaceOptions(o) {
     if (o.host !== 'sheet' && o.host !== 'drawer' && o.host !== 'slot') return true;
     if (o.host === 'slot' && !o.target) return true;
     if (o.detent !== undefined && typeof o.detent !== 'string') return true;
+    if (o.styles !== undefined && typeof o.styles !== 'boolean') return true;
     return o.edge !== undefined && o.edge !== 'start' && o.edge !== 'end';
 }
 
@@ -50,6 +53,7 @@ function surfaceChannel(w) {
     }
     return {
         platform: ios ? 'ios' : android ? 'android' : 'web',
+        page: w.document ? w : null,
         send: send,
         openWindow: (url, target) => w.open(url, target),
         // Whether a window opened now would carry a tap; undefined where the engine cannot tell.
@@ -63,12 +67,18 @@ function surfaceChannel(w) {
     };
 }
 
-function makeSurface(env, id, host, win) {
+function makeSurface(env, id, host, win, styles) {
     const surface = new EventTarget();
     let closed = false;
+    // The page's styles follow it into the surface unless the page opts out with styles: false (HP9).
+    let stopStyles = () => {};
+    if (styles !== false && env.page) {
+        try { stopStyles = mirrorStyles(env.page, win); } catch (e) { /* a surface without the page's styles still works */ }
+    }
     function gone(tellNative) {
         if (closed) return;
         closed = true;
+        stopStyles();
         if (tellNative) env.send('surface.close', { id: id }).catch(() => {});
         try { win.close(); } catch (e) { /* the window is already gone */ }
         surface.dispatchEvent(new Event('close'));
@@ -116,7 +126,7 @@ async function openOneSurface(env, options) {
         }
         throw surfaceError(e && e.code, e);
     }
-    return makeSurface(env, id, options.host, win);
+    return makeSurface(env, id, options.host, win, options.styles);
 }
 
 // The channel is looked up at the first open, so importing the package touches nothing (server rendering).
