@@ -6,7 +6,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { jsNameOK } = require('../src/names');
-const { loadSdk, outcome, DESPIA_UA } = require('./helpers');
+const { legacyCall } = require('../src/legacycall');
+const { loadSdk, outcome, DESPIA_UA, RELEASE_1_0_28 } = require('./helpers');
 const lists = require('./fixtures/reserved-names.json');
 
 // Not listed in the SDK, which ships publicly: the value check at call time covers it (tested below).
@@ -27,7 +28,7 @@ test('names: Object.prototype members are refused; ordinary keys are not', () =>
   });
 });
 
-test("names: the app's prefixes are refused, including names no list has", () => {
+test("names: for the SDK's own variables the app's prefixes are refused, including names no list has", () => {
   ['DespiaAddedLater', 'despiaAddedLater', 'AndroidAddedLater', '__addedLater', 'AndroidKeyStore', 'AndroidBridge', 'Despia', 'despia']
     .forEach((name) => assert.equal(jsNameOK(name), false, name + ' must be refused'));
   ['android', 'myAndroid', 'userDespia', '_mine', 'DESPIA'].forEach((name) => assert.equal(jsNameOK(name), true, name));
@@ -66,14 +67,75 @@ test('names: a key that already holds a function or an object on the page is ref
   assert.equal(typeof env.win.someHelper, 'function');
 });
 
-test('names: an app object that is not listed is still never deleted', async () => {
-  for (const key of BY_VALUE_ONLY) {
+// Keys a customer may well use, which start like the app's own object names.
+const OWN_KEYS = ['despiaToken', 'despia_user', 'Despia', 'DespiaToken', 'Android', 'AndroidToken'];
+
+// The fake app writes the key's value 50 ms after the command; the page already holds an earlier answer.
+async function readWith(options, key, read) {
+  let sentAt;
+  const env = loadSdk(Object.assign({ userAgent: DESPIA_UA }, options, {
+    onCommand: (command, win) => {
+      sentAt = win[key]; // the earlier value is gone by now, or it is not
+      win.setTimeout(() => { win[key] = 'fresh'; }, 50);
+    }
+  }));
+  env.win[key] = 'earlier';
+  const result = outcome(read(env.despia));
+  await env.clock.tick(2000);
+  assert.equal(result.error, undefined, key);
+  return { env, result, seen: { commands: env.commands.slice(), clearedAtSend: sentAt === undefined, left: env.win[key] } };
+}
+
+test("names: a customer's vault key that starts like an app object reads exactly as in 1.0.28", async () => {
+  for (const key of OWN_KEYS) {
+    const before = await readWith({ file: RELEASE_1_0_28 }, key, (despia) => despia('readvault://?key=' + key, [key]));
+    const after = await readWith({}, key, (despia) => despia.vault.get({ key }));
+    assert.deepStrictEqual(after.seen, before.seen, key);
+    assert.equal(after.result.value, before.result.value[key], key);
+    assert.equal(after.result.value, 'fresh', key);
+    assert.equal(after.env.despia.legacy.variable(key), before.env.despia[key], key);
+  }
+});
+
+test('names: such a key can be written, and waited for through despia.legacy.variable', async () => {
+  for (const key of OWN_KEYS) {
+    const env = legacyApp(() => {});
+    const written = outcome(env.despia.vault.set({ key, value: 'v' }));
+    await env.clock.tick(50);
+    assert.equal(written.error, undefined, key);
+    assert.deepStrictEqual(env.commands, ['setvault://?key=' + key + '&value=v'], key);
+    const waited = outcome(env.despia.legacy.variable(key, { wait: true }));
+    env.win.setTimeout(() => { env.win[key] = 'here'; }, 50);
+    await env.clock.tick(2000);
+    assert.equal(waited.value, 'here', key);
+  }
+});
+
+test("names: an app object on the page is never deleted, whatever key asks for it", async () => {
+  for (const key of lists.objects) {
     for (const value of [{ live: true }, function helper() {}]) {
       const env = legacyApp((win) => { win[key] = value; });
       await assert.rejects(env.despia.vault.get({ key }), { code: 'bad_args', path: 'args.key' }, key);
-      assert.deepStrictEqual(env.commands, []);
-      assert.equal(env.win[key], value);
+      assert.deepStrictEqual(env.commands, [], key);
+      assert.equal(env.win[key], value, key);
     }
+  }
+});
+
+test("names: the command channel and the bridge are refused as keys even when the page holds nothing there", async () => {
+  for (const key of ['despia', '_despia', 'despiaBridge']) {
+    const env = legacyApp(() => {});
+    await assert.rejects(env.despia.vault.get({ key }), { code: 'bad_args', path: 'args.key' }, key);
+    assert.throws(() => env.despia.legacy.variable(key), { name: 'TypeError' }, key);
+    assert.deepStrictEqual(env.commands, [], key);
+  }
+});
+
+test("names: a variable the SDK itself binds may not start like an app object", () => {
+  const sent = () => assert.fail('a command was sent');
+  for (const variable of ['DespiaAddedLater', 'despiaAddedLater', 'AndroidAddedLater']) {
+    const legacy = { scheme: 'x', variable, answer: 'variable' };
+    assert.throws(() => legacyCall(sent, 'tool', 'get', legacy, {}), { code: 'bad_args' }, variable);
   }
 });
 

@@ -13,7 +13,7 @@
 // `variable` may be a name, a list of names, and may hold {argName} templates.
 
 const { DespiaError, ErrorCodes } = require('./errors');
-const { jsNameOK } = require('./names');
+const { jsNameOK, keyNameOK } = require('./names');
 
 function fillTemplate(template, args) {
   return template.replace(/\{([^}]+)\}/g, (_, name) => String(args[name]));
@@ -71,7 +71,9 @@ function watchList(feature, action, legacy, args) {
       feature + '.' + action + ': "' + name + '" ' + why,
       arg ? 'args.' + arg : undefined
     );
-    if (!jsNameOK(name)) throw refuse('cannot be used as a window variable name');
+    // A name taken from an argument is the page's own; a literal one is the SDK's.
+    const allowed = arg === undefined ? jsNameOK(name) : keyNameOK(name);
+    if (!allowed) throw refuse('cannot be used as a window variable name');
     // A name built from an argument is deleted before the app answers, so it
     // may only be one that is free, or one an earlier answer left as a plain
     // value. Browser properties, getters and anything holding an object or

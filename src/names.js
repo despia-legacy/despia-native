@@ -5,12 +5,13 @@
 // before it waits for the app to write it, so a name that is a browser
 // global or one the runtime itself uses must never get that far.
 
-// The app's own objects: refused by prefix, so ones added later are covered too.
-const RESERVED_PREFIX = /^(?:Despia|despia|Android|__)/;
+// The app's own objects. The SDK never binds a name of its own to one, including ones added later. A name the
+// page chose (a vault key, say) is not held to this: the value check at call time protects an object that exists.
+const RESERVED_PREFIX = /^(?:Despia|despia|Android)/;
 
 const RESERVED = [
   // the runtime's own
-  '_despia',
+  'despia', '_despia', 'despiaBridge',
   // object model
   '__proto__', 'constructor', 'prototype', 'Object', 'Function', 'Array', 'String', 'Number', 'Boolean',
   'Symbol', 'BigInt', 'Promise', 'Proxy', 'Reflect', 'JSON', 'Math', 'Date', 'RegExp', 'Error', 'Map',
@@ -34,11 +35,17 @@ const RESERVED = [
   'toJSON', '__defineGetter__', '__defineSetter__', '__lookupGetter__', '__lookupSetter__'
 ];
 
-function jsNameOK(name) {
+// A name the page chose: a vault key, or a variable it asks to read.
+function keyNameOK(name) {
   return typeof name === 'string' &&
     /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(name) &&
-    !RESERVED_PREFIX.test(name) &&
+    name.indexOf('__') !== 0 &&
     RESERVED.indexOf(name) === -1;
 }
 
-module.exports = { jsNameOK, RESERVED };
+// A name the SDK itself binds: one written into the feature catalog.
+function jsNameOK(name) {
+  return keyNameOK(name) && !RESERVED_PREFIX.test(name);
+}
+
+module.exports = { jsNameOK, keyNameOK, RESERVED };
