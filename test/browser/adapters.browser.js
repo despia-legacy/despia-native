@@ -266,6 +266,18 @@ async function scenario(page, stack, step) {
   assert.strictEqual((await expects(page)).length, 3, 'three opens, none twice');
 }
 
+async function mountedOpen(page) {
+  await page.evaluate(() => window.__mountOpen());
+  const live = () => page.evaluate(() => window.__windows.filter((w) => w && !w.closed).length);
+  await until('surface drawn', () => page.evaluate(() => window.__windows.some((w) =>
+    w && !w.closed && !!w.document.querySelector('.ready'))), true);
+  await new Promise((r) => setTimeout(r, 250)); // time for a second open to settle
+  assert.strictEqual((await expects(page)).length, 1, 'one open is sent');
+  assert.strictEqual(await live(), 1, 'one live window');
+  await page.evaluate(() => window.__unmount());
+  await until('no live window', live, 0);
+}
+
 async function lifecycle(page) {
   const got = await page.evaluate(() => window.__lifecycle());
   assert.deepStrictEqual(got, {
@@ -301,6 +313,11 @@ async function lifecycle(page) {
         try {
           await page.goto(base + name + '.html');
           await scenario(page, STACKS[name], (s) => { at = s; });
+          if (STACKS[name].version) {
+            at = 'mounted open';
+            await page.reload();
+            await mountedOpen(page);
+          }
           if (name === 'vanilla') {
             at = 'lifecycle';
             await page.reload();

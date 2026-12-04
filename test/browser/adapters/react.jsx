@@ -49,3 +49,15 @@ const root = createRoot(document.getElementById('root'));
 root.render(<StrictMode><App /></StrictMode>);
 window.__unmount = () => root.unmount();
 window.__version = React.version;
+
+// Mounted with the surface already wanted: StrictMode's mount, unmount, mount must still open only once.
+function AlreadyOpen() {
+  const surface = useSurface({ host: 'sheet', open: true });
+  return surface && createPortal(<span className="ready">ready</span>, surface.document.body);
+}
+window.__mountOpen = () => {
+  root.unmount();
+  const again = createRoot(document.getElementById('root'));
+  again.render(<StrictMode><AlreadyOpen /></StrictMode>);
+  window.__unmount = () => again.unmount();
+};
