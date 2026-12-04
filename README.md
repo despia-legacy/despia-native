@@ -146,6 +146,32 @@ Returns a `Promise` that resolves when all watched variables are set, with a 30-
 
 Protocol format: `feature://action?param1=value1&param2=value2`
 
+### `despia.surface.open(options)`
+
+Opens a surface: a second area of the same page, shown in a native host. It shares the page's JavaScript runtime and state, so there is nothing to sync. It needs an app build that supports surfaces.
+
+```js
+try {
+  const sheet = await despia.surface.open({ host: 'sheet', detent: 'half' });
+  sheet.document.body.textContent = 'Hello';       // draw into it from the page
+  sheet.addEventListener('close', () => {});       // fires once, however it closes
+  sheet.close();
+} catch (error) {
+  if (error.code !== 'unsupported') throw error;   // for example: not in the app
+}
+```
+
+| Option   | Type                  | Description                                  |
+| -------- | --------------------- | -------------------------------------------- |
+| `host`   | `'sheet'`             | `'drawer'` and `'slot'` are typed but answer `unsupported` for now |
+| `detent` | `string`              | `'full'` for full height; otherwise half     |
+
+The surface has `id`, `host`, `window`, `document` and `close()`. Its document starts empty: styles are not copied. Do not load scripts into it, and do not navigate it. A reload of the page closes every surface.
+
+Rejections carry `error.code`: `bad_options`, `unsupported`, `forbidden_frame` (not the top frame), `forbidden_origin` (not an https page of your own domain, so Local Server pages are refused) or `claim_failed`.
+
+**Upgrading from 1.x:** `despia.surface` is now this API. Before, it read `window.surface`; if your page has such a variable, read `window.surface` directly.
+
 ---
 
 ## Deployment Models

@@ -1,0 +1,33 @@
+// Compile check of the public types.
+import despia, { DespiaSurface, DespiaSurfaceError, DespiaSurfaceErrorCode, DespiaSurfaceOptions } from 'despia-native';
+
+export async function check(target: Element): Promise<void> {
+  const options: DespiaSurfaceOptions = { host: 'sheet', detent: 'half' };
+  const surface: DespiaSurface = await despia.surface.open(options);
+  await despia.surface.open({ host: 'drawer', edge: 'end' });
+  await despia.surface.open({ host: 'slot', target });
+  surface.addEventListener('close', () => {});
+  const body: HTMLElement = surface.document.body;
+  const child: Window = surface.window;
+  surface.close();
+
+  const code: DespiaSurfaceErrorCode = ({} as DespiaSurfaceError).code;
+
+  // @ts-expect-error unknown host
+  await despia.surface.open({ host: 'popup' });
+  // @ts-expect-error host is required
+  await despia.surface.open({});
+  // @ts-expect-error unknown edge
+  await despia.surface.open({ host: 'drawer', edge: 'left' });
+  // @ts-expect-error id is read-only
+  surface.id = 'x';
+  // @ts-expect-error unknown code
+  const bad: DespiaSurfaceErrorCode = 'other';
+
+  // the earlier signatures are unchanged
+  await despia('lighthaptic://');
+  const result = await despia<{ uuid: string }>('get-uuid://', ['uuid']);
+  const uuid: string = result.uuid;
+  const info = despia.deviceInfo;
+  void [body, child, code, bad, uuid, info];
+}
