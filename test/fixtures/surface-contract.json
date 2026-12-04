@@ -1,0 +1,1107 @@
+{
+ "source": {
+  "file": "tools/ui-components/surface/surface-open.js",
+  "commit": "d137fa045"
+ },
+ "cases": [
+  {
+   "name": "android, no userActivation: open",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android, no userActivation: claim_failed at confirm",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet"
+   },
+   "refuse": {
+    "surface.confirm": "claim_failed"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [
+     "despia.surface: claim failed. On Android a window.open from another script or frame that runs between surface.open and its own window takes the claim; that window is destroyed, never shown."
+    ],
+    "windowClosed": true,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android, userActivation active: open",
+   "platform": "android",
+   "userActivation": true,
+   "options": {
+    "host": "sheet"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "gesture": true,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android, userActivation active: claim_failed at confirm",
+   "platform": "android",
+   "userActivation": true,
+   "options": {
+    "host": "sheet"
+   },
+   "refuse": {
+    "surface.confirm": "claim_failed"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "gesture": true,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [
+     "despia.surface: claim failed. On Android a window.open from another script or frame that runs between surface.open and its own window takes the claim; that window is destroyed, never shown."
+    ],
+    "windowClosed": true,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android, userActivation inactive: open",
+   "platform": "android",
+   "userActivation": false,
+   "options": {
+    "host": "sheet"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "gesture": false,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android, userActivation inactive: claim_failed at confirm",
+   "platform": "android",
+   "userActivation": false,
+   "options": {
+    "host": "sheet"
+   },
+   "refuse": {
+    "surface.confirm": "claim_failed"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "gesture": false,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [
+     "despia.surface: claim failed. On Android a window.open from another script or frame that runs between surface.open and its own window takes the claim; that window is destroyed, never shown."
+    ],
+    "windowClosed": true,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: claim_failed at expect",
+   "platform": "android",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "refuse": {
+    "surface.expect": "claim_failed"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half",
+       "gesture": true,
+       "call": "1"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: no window",
+   "platform": "android",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "noWindow": true,
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half",
+       "gesture": true,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [
+     "despia.surface: claim failed. On Android a window.open from another script or frame that runs between surface.open and its own window takes the claim; that window is destroyed, never shown."
+    ],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: forbidden_origin",
+   "platform": "android",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "refuse": {
+    "surface.expect": "forbidden_origin"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half",
+       "gesture": true,
+       "call": "1"
+      }
+     }
+    ],
+    "result": "forbidden_origin",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: closed by the page",
+   "platform": "android",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "then": "close",
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half",
+       "gesture": true,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101",
+       "call": "4"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 1
+   }
+  },
+  {
+   "name": "android: closed by the host",
+   "platform": "android",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "then": "host-close",
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half",
+       "gesture": true,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 1
+   }
+  },
+  {
+   "name": "android: drawer with an edge",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "drawer",
+    "edge": "end"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "drawer",
+       "edge": "end",
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios, no userActivation: open",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios, no userActivation: claim_failed at confirm",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet"
+   },
+   "refuse": {
+    "surface.confirm": "claim_failed"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios, userActivation active: open",
+   "platform": "ios",
+   "userActivation": true,
+   "options": {
+    "host": "sheet"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios, userActivation active: claim_failed at confirm",
+   "platform": "ios",
+   "userActivation": true,
+   "options": {
+    "host": "sheet"
+   },
+   "refuse": {
+    "surface.confirm": "claim_failed"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios, userActivation inactive: open",
+   "platform": "ios",
+   "userActivation": false,
+   "options": {
+    "host": "sheet"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios, userActivation inactive: claim_failed at confirm",
+   "platform": "ios",
+   "userActivation": false,
+   "options": {
+    "host": "sheet"
+   },
+   "refuse": {
+    "surface.confirm": "claim_failed"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: claim_failed at expect",
+   "platform": "ios",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "refuse": {
+    "surface.expect": "claim_failed"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: no window",
+   "platform": "ios",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "noWindow": true,
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "claim_failed",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: forbidden_origin",
+   "platform": "ios",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "refuse": {
+    "surface.expect": "forbidden_origin"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half"
+      }
+     }
+    ],
+    "result": "forbidden_origin",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: closed by the page",
+   "platform": "ios",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "then": "close",
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.close",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 1
+   }
+  },
+  {
+   "name": "ios: closed by the host",
+   "platform": "ios",
+   "userActivation": true,
+   "options": {
+    "host": "sheet",
+    "detent": "half"
+   },
+   "then": "host-close",
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "half"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 1
+   }
+  },
+  {
+   "name": "ios: drawer with an edge",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "drawer",
+    "edge": "end"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "drawer",
+       "edge": "end"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  }
+ ]
+}
