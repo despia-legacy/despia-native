@@ -1,4 +1,4 @@
-import type { DespiaSurface, DespiaSurfaceError, DespiaSurfaceOptions } from '../index';
+import type { DespiaSurface, DespiaSurfaceError, DespiaSurfaceOptions } from '../index.js';
 
 export type { DespiaSurface, DespiaSurfaceError, DespiaSurfaceOptions };
 

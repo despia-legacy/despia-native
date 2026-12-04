@@ -232,8 +232,8 @@ async function scenario(page, stack, step) {
   step('surface to page');
   await popup.click('.add');
   await both(page, popup, 2);
-  await popup.locator('.name').pressSequentially('Ada');
-  await until('typed in the surface', text(page, '#name'), 'Ada');
+  await popup.locator('.name').pressSequentially('Latte');
+  await until('typed in the surface', text(page, '#name'), 'Latte');
 
   step('close from the app');
   await page.click('#toggle');
@@ -246,7 +246,7 @@ async function scenario(page, stack, step) {
   step('reopen');
   popup = await open(page);
   await both(page, popup, 3);
-  await until('name kept', () => popup.inputValue('.name'), 'Ada');
+  await until('name kept', () => popup.inputValue('.name'), 'Latte');
   await popup.click('.add');
   await both(page, popup, 4);
 
