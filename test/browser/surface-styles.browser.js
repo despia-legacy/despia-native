@@ -44,7 +44,8 @@ const FILES = {
     ' [data-theme="contrast"] .themed { color: rgb(7, 7, 7); }'],
   '/late.css': ['text/css', '.late { color: rgb(0, 128, 0); }'],
   '/off.css': ['text/css', '.off { color: rgb(33, 33, 33); }'],
-  '/alt.css': ['text/css', '.alt { color: rgb(55, 55, 55); }']
+  '/alt.css': ['text/css', '.alt { color: rgb(55, 55, 55); }'],
+  '/loff.css': ['text/css', '.loff { color: rgb(88, 88, 88); }']
 };
 
 function serve() {
@@ -217,6 +218,33 @@ async function regressions() {
   out.reenabled = probe('off');
   dis.remove(); alt.remove(); tpl.remove();
 
+  // A sheet switched off from script: a <style> already off at open time would need a new surface, so this
+  // checks a live toggle on a <style> and on a loaded <link>.
+  const sty = document.createElement('style'); sty.textContent = '.soff { color: rgb(77, 77, 77); }';
+  const lnk = document.createElement('link'); lnk.rel = 'stylesheet'; lnk.href = '/loff.css';
+  document.head.append(sty, lnk);
+  for (let i = 0; i < 60 && probe('loff') !== 'rgb(88, 88, 88)'; i++) await frame();
+  out.styleOn = probe('soff');
+  sty.sheet.disabled = true;
+  lnk.sheet.disabled = true;
+  await tick();
+  out.styleSheetOff = probe('soff');
+  out.linkSheetOff = probe('loff');
+  sty.sheet.disabled = false;
+  await tick();
+  out.styleSheetBack = probe('soff');
+  sty.remove(); lnk.remove();
+  await tick();
+  // Already off when the surface opens.
+  const pre = document.createElement('style'); pre.textContent = '.pre { color: rgb(99, 99, 99); }';
+  document.head.append(pre);
+  pre.sheet.disabled = true;
+  const s2 = await window.despia.surface.open({ host: 'sheet' });
+  const el2 = s2.document.createElement('div'); el2.className = 'pre'; s2.document.body.appendChild(el2);
+  out.preOff = s2.window.getComputedStyle(el2).color;
+  s2.close();
+  pre.remove();
+
   // The surface's own <html> attribute stays; a page attribute the surface already had is not forced on it.
   d.documentElement.setAttribute('data-surface-own', 'x');
   d.documentElement.setAttribute('dir', 'rtl');
@@ -252,6 +280,11 @@ const EXPECT_REGRESSIONS = {
   templateStyle: 'rgb(0, 0, 0)',
   altRel: 'alternate stylesheet',
   reenabled: 'rgb(33, 33, 33)',
+  styleOn: 'rgb(77, 77, 77)',
+  styleSheetOff: 'rgb(0, 0, 0)',
+  linkSheetOff: 'rgb(0, 0, 0)',
+  styleSheetBack: 'rgb(77, 77, 77)',
+  preOff: 'rgb(0, 0, 0)',
   ownAttr: 'x',
   ownDir: 'rtl',
   pageWrapperKept: true

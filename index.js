@@ -1824,6 +1824,17 @@
                     if (now && now.set === set) Object.defineProperty(docProto, 'adoptedStyleSheets', desc);
                 });
             }
+            // sheet.disabled = true switches a sheet off with no DOM change.
+            const sheetProto = win.StyleSheet && win.StyleSheet.prototype;
+            const dis = sheetProto && Object.getOwnPropertyDescriptor(sheetProto, 'disabled');
+            if (dis && dis.set && dis.configurable) {
+                const setDisabled = function (value) { dis.set.call(this, value); notify(); };
+                Object.defineProperty(sheetProto, 'disabled', Object.assign({}, dis, { set: setDisabled }));
+                undo.push(() => {
+                    const now = Object.getOwnPropertyDescriptor(sheetProto, 'disabled');
+                    if (now && now.set === setDisabled) Object.defineProperty(sheetProto, 'disabled', dis);
+                });
+            }
             hook = { listeners: listeners, restore: () => undo.forEach((fn) => fn()) };
             pageHooks.set(win, hook);
         }
@@ -1866,6 +1877,7 @@
                         if (node.hasAttribute(name)) clone.setAttribute(name, node.getAttribute(name));
                     });
                     clone.setAttribute('href', node.href); // absolute, so it resolves the same in the surface
+                    clone.addEventListener('load', schedule); // its sheet exists only once loaded
                 }
                 if (clone.disabled !== node.disabled) clone.disabled = node.disabled;
             } else {
@@ -1880,8 +1892,6 @@
                     if (v === null) { if (clone.hasAttribute(name)) clone.removeAttribute(name); }
                     else if (clone.getAttribute(name) !== v) clone.setAttribute(name, v);
                 });
-                const off = !!(node.sheet && node.sheet.disabled);
-                if (clone.sheet && clone.sheet.disabled !== off) clone.sheet.disabled = off;
             }
             clone.setAttribute(MIRROR_ATTR, '');
             clones.set(node, clone);
@@ -1969,6 +1979,13 @@
                 anchor = anchor.nextSibling;
                 head.removeChild(stale);
             }
+            // A sheet switched off from script (sheet.disabled) stays off in the surface. Done after placement,
+            // because a sheet exists only once its node is in the document (and, for a <link>, loaded).
+            nodes.forEach((node, i) => {
+                const clone = wanted[i];
+                const off = !!(node.sheet && node.sheet.disabled);
+                if (clone.sheet && clone.sheet.disabled !== off) clone.sheet.disabled = off;
+            });
             syncHtmlAttributes();
             syncAdopted();
         }
