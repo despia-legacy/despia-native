@@ -1,4 +1,4 @@
-// index.js - despia-native 1.1.0
+// index.js - despia-native 1.2.0
 // Generated from src/ by scripts/build.js. Edit src/, then run `npm run build`.
 (function (root, factory) {
     if (typeof define === 'function' && define.amd) {
@@ -1562,6 +1562,183 @@
     module.exports = { jsNameOK, RESERVED };
   };
 
+  // ---- src/surface.js ----
+  __modules['./surface'] = function (module, exports, require) {
+    // Portal surfaces: despia.surface.open(options) -> Promise<DespiaSurface>.
+    // A surface is a same-origin blank child window that the app shows in a native host. The page keeps all
+    // state and draws into surface.document. The app provides only the message channel used here:
+    //   iOS:     window.webkit.messageHandlers.despiaSurface (postMessage returns a Promise)
+    //   Android: window.__despiaSurfaceNative (JSON strings, replies matched by `call`)
+    // Without either channel, open rejects with code "unsupported".
+    const SURFACE_CODES = ['bad_options', 'unsupported', 'forbidden_frame', 'forbidden_origin', 'claim_failed'];
+
+    function surfaceError(code, cause) {
+        const known = SURFACE_CODES.indexOf(code) >= 0 ? code : 'claim_failed';
+        const error = new Error('despia.surface: ' + known);
+        error.code = known;
+        if (cause) error.cause = cause;
+        return error;
+    }
+
+    function badSurfaceOptions(o) {
+        if (!o || typeof o !== 'object') return true;
+        if (o.host !== 'sheet' && o.host !== 'drawer' && o.host !== 'slot') return true;
+        if (o.host === 'slot' && !o.target) return true;
+        if (o.detent !== undefined && typeof o.detent !== 'string') return true;
+        return o.edge !== undefined && o.edge !== 'start' && o.edge !== 'end';
+    }
+
+    function surfaceChannel(w) {
+        const ios = w.webkit && w.webkit.messageHandlers && w.webkit.messageHandlers.despiaSurface;
+        const android = w.__despiaSurfaceNative;
+        const calls = {};
+        let next = 0;
+        if (!ios && android) {
+            android.onmessage = (event) => {
+                const reply = JSON.parse(event.data);
+                const call = calls[reply.call];
+                if (!call) return;
+                delete calls[reply.call];
+                if (reply.ok) call.resolve({});
+                else call.reject(surfaceError(reply.code));
+            };
+        }
+        function send(action, args) {
+            const message = Object.assign({ action: action }, args);
+            if (ios) return ios.postMessage(message).catch((e) => { throw surfaceError(e && e.message, e); });
+            return new Promise((resolve, reject) => {
+                message.call = String(++next);
+                calls[message.call] = { resolve: resolve, reject: reject };
+                android.postMessage(JSON.stringify(message));
+            });
+        }
+        return {
+            platform: ios ? 'ios' : android ? 'android' : 'web',
+            send: send,
+            openWindow: (url, target) => w.open(url, target),
+            // Whether a window opened now would carry a tap; undefined where the engine cannot tell.
+            userActivation: () => {
+                const activation = w.navigator && w.navigator.userActivation;
+                return activation ? !!activation.isActive : undefined;
+            },
+            random: () => Array.from(w.crypto.getRandomValues(new Uint8Array(16)),
+                (b) => (256 + b).toString(16).slice(1)).join(''),
+            whenClosed: (id) => send('surface.watch', { id: id })
+        };
+    }
+
+    function makeSurface(env, id, host, win) {
+        const surface = new EventTarget();
+        let closed = false;
+        function gone(tellNative) {
+            if (closed) return;
+            closed = true;
+            if (tellNative) env.send('surface.close', { id: id }).catch(() => {});
+            try { win.close(); } catch (e) { /* the window is already gone */ }
+            surface.dispatchEvent(new Event('close'));
+        }
+        Object.defineProperties(surface, {
+            id: { value: id, enumerable: true },
+            host: { value: host, enumerable: true },
+            window: { value: win, enumerable: true },
+            document: { value: win.document, enumerable: true },
+            close: { value: () => gone(true) }
+        });
+        env.whenClosed(id).then(() => gone(false), () => {});
+        return surface;
+    }
+
+    async function openOneSurface(env, options) {
+        const id = env.random();
+        const token = env.random();
+        const args = { id: id, token: token, host: options.host };
+        if (options.detent !== undefined) args.detent = options.detent;
+        if (options.edge !== undefined) args.edge = options.edge;
+        // Android: the app only learns whether a window carries a tap, so it is told what this open will carry.
+        // Left out where the engine has no navigator.userActivation: the app then takes the next window.
+        const tap = env.platform === 'android' ? env.userActivation() : undefined;
+        if (typeof tap === 'boolean') args.gesture = tap;
+        try {
+            await env.send('surface.expect', args);
+        } catch (e) {
+            throw surfaceError(e && e.code, e); // nothing is armed: window.open is never called
+        }
+        let win = null;
+        try {
+            // Nothing may be awaited between the reply above and this call. On iOS the app has already opened the
+            // window and this finds it by name; on Android this call opens it.
+            win = env.openWindow('', env.platform === 'ios' ? 'despia-surface-' + id : '_blank');
+            if (!win) throw surfaceError('claim_failed');
+            win.document.documentElement.dataset.despiaSurface = token;
+            await env.send('surface.confirm', { id: id });
+        } catch (e) {
+            try { if (win) win.close(); } catch (ignored) { /* refused windows may already be closed */ }
+            env.send('surface.close', { id: id }).catch(() => {}); // disarm
+            if (env.platform === 'android' && surfaceError(e && e.code).code === 'claim_failed') {
+                console.warn('despia.surface: claim failed. On Android a window.open from another script or frame that runs ' +
+                    'between surface.open and its own window takes the claim; that window is destroyed, never shown.');
+            }
+            throw surfaceError(e && e.code, e);
+        }
+        return makeSurface(env, id, options.host, win);
+    }
+
+    // The channel is looked up at the first open, so importing the package touches nothing (server rendering).
+    let surfaceEnv = null;
+    let surfaceQueue = Promise.resolve(); // at most one open is pending at a time
+
+    function open(options) {
+        if (badSurfaceOptions(options)) return Promise.reject(surfaceError('bad_options'));
+        if (!surfaceEnv) {
+            const env = surfaceChannel(typeof window !== 'undefined' ? window : {});
+            if (env.platform === 'web') return Promise.reject(surfaceError('unsupported'));
+            surfaceEnv = env; // one reply listener per page
+        }
+        const env = surfaceEnv;
+        const run = surfaceQueue.then(() => openOneSurface(env, options));
+        surfaceQueue = run.catch(() => {}); // a failure does not block the queue
+        return run;
+    }
+
+    const surfaceApi = { open: open };
+
+    // Up to 1.1, despia.surface read window.surface. A page that has that variable keeps reading it (deprecated).
+    const noticed = {};
+
+    function notice(kind, text) {
+        if (noticed[kind]) return;
+        noticed[kind] = true;
+        console.warn('despia-native: ' + text);
+    }
+
+    // Adds a hidden `open` to the page's value, so the same object serves the old read and despia.surface.open.
+    function carryOpen(value) {
+        try {
+            if ('open' in value) return value.open === open;
+            Object.defineProperty(value, 'open', { value: open, writable: true, configurable: true });
+            return true;
+        } catch (e) {
+            return false; // a primitive or null, a value that takes no new property, or another origin's window
+        }
+    }
+
+    function readSurface() {
+        if (typeof window === 'undefined' || !('surface' in window)) return surfaceApi;
+        const value = window.surface;
+        if (value === undefined || value === surfaceApi) return surfaceApi;
+        if (carryOpen(value)) {
+            notice('alias', 'reading window.surface through despia.surface is deprecated; ' +
+                "use window.surface or despia.legacy.variable('surface').");
+        } else {
+            notice('collision', 'despia.surface still reads window.surface (deprecated), so despia.surface.open ' +
+                'is not available on this page. Rename window.surface to use it.');
+        }
+        return value;
+    }
+
+    module.exports = { readSurface };
+  };
+
   // ---- src/index.js ----
   __modules['./index'] = function (module, exports, require) {
     const { despiaFunction, observeDespiaVariable } = require('./legacy');
@@ -1570,6 +1747,7 @@
     const { createBridge } = require('./bridge');
     const { createApi } = require('./api');
     const catalog = require('./features');
+    const { readSurface } = require('./surface');
 
     const LIMITS = Object.freeze({
       maxMessageBytes: 4194304,
@@ -1600,6 +1778,17 @@
     Object.keys(api.features).forEach((name) => define(name, api.features[name]));
     define('DespiaError', DespiaError);
     define('LIMITS', LIMITS);
+
+    // despia.surface is an accessor: despia.surface.open, or the window.surface a page already has.
+    // Assigning to it still replaces it, as assigning to any member did.
+    Object.defineProperty(despiaFunction, 'surface', {
+      enumerable: false,
+      configurable: true,
+      get: readSurface,
+      set(value) {
+        Object.defineProperty(despiaFunction, 'surface', { value, enumerable: true, writable: true, configurable: true });
+      }
+    });
 
         // Create proxy for window access
         const despia = new Proxy(despiaFunction, {
