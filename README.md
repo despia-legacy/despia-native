@@ -260,7 +260,7 @@ await despia.legacy.variable('pushToken', { wait: true, timeoutMs: 5000 }); // w
 await despia.legacy.call('getappversion://', ['versionNumber']);         // same as despia(command, watch)
 ```
 
-`name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`. Names the browser or the app uses are refused too, including every name that begins with `despia`, `Despia`, `Android` or `__`.
+`name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`. Names the browser or the SDK's own channels use are refused too, as is every name that begins with `__`. Names that merely begin with `despia`, `Despia` or `Android` are yours to use, as a vault key for example; an object or function the page holds under any name is never deleted.
 
 `despia.<name>` resolves in this order: the SDK's own words (`legacy`, `on`, `jobs`, `bridge`, `ready`), then a feature, then a window variable the app injected.
 
