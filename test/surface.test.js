@@ -24,6 +24,29 @@ function load(window, warnings = []) {
 const element = (attributes, over) => ({ nodeType: 1, isConnected: true,
   getAttribute: (name) => name in attributes ? attributes[name] : null, ...over });
 
+// Just enough of a page with one <style>, and of the surface window, for the style mirroring to run.
+function styled(a) {
+  const style = { nodeType: 1, localName: 'style', textContent: '.page { color: red }', getAttribute: () => null };
+  a.w.document = {
+    documentElement: { attributes: [], hasAttribute: () => false },
+    querySelectorAll: () => [style],
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  a.w.MutationObserver = class { observe() {} disconnect() {} };
+  const open = a.w.open;
+  a.w.open = (url, name) => {
+    const win = open(url, name);
+    const nodes = [];
+    win.document.documentElement.hasAttribute = () => false;
+    win.document.head = { get firstChild() { return null; }, insertBefore: (node) => nodes.push(node) };
+    win.document.createElement = (localName) => ({ nodeType: 1, localName, textContent: '', setAttribute() {},
+      hasAttribute: () => false, getAttribute: () => null });
+    win.mirrored = () => nodes.map((n) => n.textContent);
+    return win;
+  };
+}
+
 // A page inside the app. `fail[action]` is the code the app answers; `hold[action]` keeps the reply.
 function app(platform, options = {}) {
   const fail = options.fail || {};
@@ -238,6 +261,32 @@ const tests = {
 
   async 'slot without a target is bad_options before the app is looked for'() {
     await assert.rejects(load({}).surface.open({ host: 'slot' }), { code: 'bad_options' });
+  },
+
+  async 'styles: on by default and with true, off with false, and never sent to the app'() {
+    for (const platform of ['ios', 'android']) {
+      for (const [options, mirrored] of [[{}, true], [{ styles: true }, true], [{ styles: false }, false]]) {
+        const a = app(platform);
+        styled(a);
+        const surface = await a.despia.surface.open({ host: 'sheet', ...options });
+        const why = platform + ' ' + JSON.stringify(options);
+        assert.deepStrictEqual(surface.window.mirrored(), mirrored ? ['.page { color: red }'] : [], why);
+        assert.deepStrictEqual(Object.keys(a.sent('surface.expect')[0]).sort(), ['host', 'id', 'token'], why);
+        surface.close();
+        assert.deepStrictEqual(a.log.filter(([, sent]) => 'styles' in sent), [], why);
+      }
+    }
+  },
+
+  async 'styles: anything but a boolean is bad_options, and nothing is sent'() {
+    const a = app('ios');
+    styled(a);
+    for (const host of ['sheet', 'drawer']) {
+      for (const styles of ['yes', 'false', '', 0, 1, null, {}]) {
+        await assert.rejects(a.despia.surface.open({ host, styles }), { code: 'bad_options' }, host + ' ' + JSON.stringify(styles));
+      }
+    }
+    assert.deepStrictEqual(a.log, []);
   },
 
   async 'outside the app: unsupported, and nothing is touched'() {
