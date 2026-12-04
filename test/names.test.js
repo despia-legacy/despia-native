@@ -14,6 +14,9 @@ const lists = require('./fixtures/reserved-names.json');
 // Not listed in the SDK, which ships publicly. The catalog binds no such name.
 const BY_VALUE_ONLY = ['NativeSpeechRecognition'];
 
+// The only vault keys vault.get refuses.
+const APP_CHANNELS = ['despia', '_despia', 'virtual'];
+
 test('names: every reserved name of both apps is refused', () => {
   const all = [].concat(lists.ios, lists.android, lists.objects).filter((n) => typeof n === 'string');
   all.filter((name) => !BY_VALUE_ONLY.includes(name))
@@ -92,7 +95,8 @@ test('names: a page global that existed before the SDK loaded does not stop a va
 
 test('names: no vault key is refused for its name or for what the page holds there', async () => {
   const keys = ['userId', 'user-id', 'com.app.token', 'with space', '1x', 'x'.repeat(100), '__x', 'onclick', 'onload',
-    'toString', 'fetch', 'constructor', '_despia', 'despiaToken', 'Despia', 'Android', 'AndroidToken'];
+    'toString', 'fetch', 'constructor', 'despiaToken', 'Despia', 'Android', 'AndroidToken',
+    'despia_', '_despia_', 'Virtual', 'virtual2'];
   for (const key of keys) {
     const after = await sameAsRelease(key);
     assert.equal(after.result.value, 'fresh', key);
@@ -105,14 +109,12 @@ test('names: no vault key is refused for its name or for what the page holds the
 
 // What 1.0.28 does to the objects the app puts on the page, a vault key naming one does too.
 test('names: a vault key naming an app object does what it does in 1.0.28', async () => {
-  for (const key of [].concat(lists.objects, ['virtual', 'nativeext'])) {
+  for (const key of [].concat(lists.objects, ['nativeext']).filter((k) => !APP_CHANNELS.includes(k))) {
     const after = await sameAsRelease(key, (win) => {
       Object.defineProperty(win, key, { value: { live: true }, writable: true, configurable: true });
     });
     assert.equal(after.seen.untouched, false, key);
   }
-  // the command channel is replaceable, as the apps define it
-  await sameAsRelease('despia');
   // the bridge's own properties are fixed: the command is sent and the object stays
   for (const key of ['despiaBridge', '__despiaBridgeDeliver', '__despiaBridgeDoc']) {
     const page = (win) => Object.defineProperty(win, key, { value: Object.freeze({ own: true }) });
@@ -141,6 +143,29 @@ test('names: a key naming a property the page cannot clear fails the call after 
   }
   assert.deepStrictEqual(sent, ['readvault://?key=despiaBridge']);
   assert.equal(page.despiaBridge.own, true);
+});
+
+test('names: vault.get refuses the command channel and the app objects, and leaves them working', async () => {
+  for (const key of APP_CHANNELS) {
+    const held = { _despia: { own: '_despia' }, virtual: { own: 'virtual' } };
+    const env = legacyApp((win) => {
+      Object.keys(held).forEach((name) => {
+        Object.defineProperty(win, name, { value: held[name], writable: true, configurable: true });
+      });
+    }, (command, win) => win.setTimeout(() => { if (command === 'readvault://?key=userId') win.userId = 'u-1'; }, 50));
+    const channel = Object.getOwnPropertyDescriptor(env.win, 'despia');
+
+    await assert.rejects(Promise.resolve().then(() => env.despia.vault.get({ key })),
+      { name: 'DespiaError', code: 'bad_args', path: 'args.key' }, key);
+    await env.clock.tick(50);
+    assert.deepStrictEqual(env.commands, [], key + ': nothing was sent');
+    assert.strictEqual(Object.getOwnPropertyDescriptor(env.win, 'despia').set, channel.set, key);
+    Object.keys(held).forEach((name) => assert.strictEqual(env.win[name], held[name], key + ' left ' + name));
+
+    const next = outcome(env.despia.vault.get({ key: 'userId' }));
+    await env.clock.tick(2000);
+    assert.equal(next.value, 'u-1', key + ': the next command still reaches the app');
+  }
 });
 
 test('names: vault.get without a key string sends nothing', async () => {

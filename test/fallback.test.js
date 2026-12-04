@@ -174,12 +174,12 @@ test('legacy fallback: a variable built from an arg is held to no name rule; an 
   const env = legacyApp(undefined, { fixture: true });
   await assert.rejects(env.despia.vault.get({ key: '' }), { code: 'bad_args', path: 'args.key' });
   assert.deepStrictEqual(env.commands, [], 'nothing was sent');
-  for (const key of ['fetch', '_despia', '__x', 'a b', '1x']) {
+  for (const key of ['fetch', '__x', 'a b', '1x']) {
     const read = outcome(env.despia.vault.get({ key }));
     await env.clock.tick(31000);
     assert.equal(read.error.code, 'timeout', key); // sent and waited for; this fake app answers none of them
   }
-  assert.equal(env.commands.length, 5);
+  assert.equal(env.commands.length, 4);
   const ok = outcome(env.despia.vault.get({ key: 'sessionToken' }));
   await env.clock.tick(1000);
   assert.equal(ok.value, 'abc123');

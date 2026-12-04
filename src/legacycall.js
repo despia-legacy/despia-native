@@ -13,7 +13,7 @@
 // `variable` may be a name, a list of names, and may hold {argName} templates.
 
 const { DespiaError, ErrorCodes } = require('./errors');
-const { jsNameOK } = require('./names');
+const { jsNameOK, APP_CHANNELS } = require('./names');
 
 function fillTemplate(template, args) {
   return template.replace(/\{([^}]+)\}/g, (_, name) => String(args[name]));
@@ -36,8 +36,9 @@ function buildCommand(legacy, args) {
 //
 // A name filled from an argument (a vault key) is the page's data, not a name
 // the SDK binds: it is watched exactly as despia(command, [key]) watches it,
-// whatever it is called and whatever the page holds there. Only the names the
-// SDK itself writes into the catalog are checked.
+// whatever it is called and whatever the page holds there. The exceptions are
+// the APP_CHANNELS names, refused before anything is sent. The other name rules
+// apply only to the names the SDK itself writes into the catalog.
 function watchList(feature, action, legacy, args) {
   return [].concat(legacy.variable || []).map((template) => {
     const name = fillTemplate(template, args);
@@ -50,6 +51,9 @@ function watchList(feature, action, legacy, args) {
     used.forEach((arg) => {
       if (typeof args[arg] !== 'string' || args[arg] === '') throw refuse(arg + ' must be a non-empty string', 'args.' + arg);
     });
+    if (APP_CHANNELS.includes(name)) {
+      throw refuse('"' + name + '" belongs to the app and cannot be read back on this page; use another ' + used[0], 'args.' + used[0]);
+    }
     return name;
   });
 }

@@ -5,8 +5,13 @@
 // channel deletes a variable before it waits for the app to write it, so these
 // may not be a browser global or one the runtime uses.
 //
-// A name filled from an argument (a vault key) is not checked here: it is the
-// page's data and is handled as despia(command, [key]) handles it.
+// A name filled from an argument (a vault key) is not checked against these:
+// it is the page's data and is handled as despia(command, [key]) handles it,
+// apart from APP_CHANNELS below.
+
+// The command channel and the app's two objects beside it. Clearing one of these
+// cuts the page off from the app, so no argument may name them.
+const APP_CHANNELS = ['despia', '_despia', 'virtual'];
 
 // The app's own objects. The SDK never binds a name of its own to one, including ones added later.
 const RESERVED_PREFIX = /^(?:Despia|despia|Android)/;
@@ -50,4 +55,4 @@ function jsNameOK(name) {
   return exposedNameOK(name) && !RESERVED_PREFIX.test(name);
 }
 
-module.exports = { jsNameOK, exposedNameOK, RESERVED };
+module.exports = { jsNameOK, exposedNameOK, RESERVED, APP_CHANNELS };

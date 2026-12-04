@@ -390,7 +390,7 @@ const sessionToken = await despia.vault.get({ key: 'sessionToken' });
 
 `vault.get` rejects if the key doesn't exist. Wrap in try/catch.
 
-Without the JSON bridge the app answers in `window[key]`, and the SDK deletes that variable before it waits, as `despia(command, [key])` always has. Any key works, as in 1.0.28, and so does what that means for the page: whatever it holds in `window[key]` (for example your own `window.userId`, or a browser global such as `window.fetch`) is deleted and replaced by the answer. A key named `despia` removes the command channel until the next page load. A key naming a property the page can neither delete nor overwrite rejects with `bad_args` after the command is sent. Use vault keys your page does not use as global variables.
+Without the JSON bridge the app answers in `window[key]`, and the SDK deletes that variable before it waits, as `despia(command, [key])` always has. `vault.get` refuses exactly three keys, `despia`, `_despia` and `virtual`, with `bad_args` and sends nothing: they belong to the app, and reading one back would cut the page off from it. Every other key works as in 1.0.28, and so does what that means for the page: whatever it holds in `window[key]` (for example your own `window.userId`, or a browser global such as `window.fetch`) is deleted and replaced by the answer. A key naming a property the page can neither delete nor overwrite rejects with `bad_args` after the command is sent. Use vault keys your page does not use as global variables.
 
 [Docs](https://setup.despia.com/native-features/storage-vault)
 
