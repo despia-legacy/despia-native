@@ -6,7 +6,7 @@
 //   iOS:     window.webkit.messageHandlers.despiaSurface (postMessage returns a Promise)
 //   Android: window.__despiaSurfaceNative (JSON strings, replies matched by `call`)
 // Without either channel, open rejects with code "unsupported".
-const SURFACE_CODES = ['bad_options', 'unsupported', 'forbidden_frame', 'forbidden_origin', 'claim_failed'];
+const SURFACE_CODES = ['bad_options', 'unsupported', 'forbidden_frame', 'forbidden_origin', 'claim_failed', 'limit_reached'];
 
 function surfaceError(code, cause) {
     const known = SURFACE_CODES.indexOf(code) >= 0 ? code : 'claim_failed';
@@ -20,8 +20,20 @@ function badSurfaceOptions(o) {
     if (!o || typeof o !== 'object') return true;
     if (o.host !== 'sheet' && o.host !== 'drawer' && o.host !== 'slot') return true;
     if (o.host === 'slot' && !o.target) return true;
-    if (o.detent !== undefined && typeof o.detent !== 'string') return true;
-    return o.edge !== undefined && o.edge !== 'start' && o.edge !== 'end';
+    // An unknown value is refused whatever the host; a known one the host does not use is passed on and ignored by the app.
+    if (o.detent !== undefined && o.detent !== 'half' && o.detent !== 'full') return true;
+    if (o.edge !== undefined && o.edge !== 'start' && o.edge !== 'end') return true;
+    return o.layer !== undefined && !(Number.isInteger(o.layer) && o.layer >= 0);
+}
+
+// The slot id of a mounted despia element: despia-ui-slot (it wins over its data- alias), and despia-ui-state
+// "mounted" while the native view is there. Empty or null for anything else.
+function slotOf(el) {
+    if (!el || el.nodeType !== 1 || typeof el.getAttribute !== 'function' || el.isConnected === false) return null;
+    if (el.getAttribute('despia-ui-state') !== 'mounted') return null;
+    let id = el.getAttribute('despia-ui-slot');
+    if (id === null) id = el.getAttribute('data-despia-ui-slot');
+    return id;
 }
 
 function surfaceChannel(w) {
@@ -85,11 +97,16 @@ function makeSurface(env, id, host, win) {
 }
 
 async function openOneSurface(env, options) {
+    // Read when this open's turn comes: the element may have been released while it waited in the queue.
+    const slot = options.host === 'slot' ? slotOf(options.target) : null;
+    if (options.host === 'slot' && !slot) throw surfaceError('bad_options');
     const id = env.random();
     const token = env.random();
     const args = { id: id, token: token, host: options.host };
     if (options.detent !== undefined) args.detent = options.detent;
     if (options.edge !== undefined) args.edge = options.edge;
+    if (slot) args.slot = slot;
+    if (options.layer !== undefined) args.layer = options.layer;
     // Android: the app only learns whether a window carries a tap, so it is told what this open will carry.
     // Left out where the engine has no navigator.userActivation: the app then takes the next window.
     const tap = env.platform === 'android' ? env.userActivation() : undefined;

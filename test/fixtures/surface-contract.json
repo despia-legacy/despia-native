@@ -1,7 +1,7 @@
 {
  "source": {
   "file": "tools/ui-components/surface/surface-open.js",
-  "commit": "d137fa045"
+  "commit": "d31fcce3d"
  },
  "cases": [
   {
@@ -1100,6 +1100,1169 @@
     "result": "ok",
     "warnings": [],
     "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: drawer without an edge",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "drawer"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "drawer",
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: drawer at the start, layer 2",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "drawer",
+    "edge": "start",
+    "layer": 2
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "drawer",
+       "edge": "start",
+       "layer": 2,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: full sheet, layer 0",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "detent": "full",
+    "layer": 0
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "full",
+       "layer": 0,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: sheet with an edge it does not use",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "edge": "start"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "edge": "start",
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: sheet with a target it does not use",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "despia-ui-slot": "card"
+    }
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: slot",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "despia-ui-slot": "card"
+    }
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "slot",
+       "slot": "card",
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: slot named by the data- alias, layer 1",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "slot",
+    "layer": 1
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "data-despia-ui-slot": "card"
+    }
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "slot",
+       "slot": "card",
+       "layer": 1,
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: slot released by the host",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "despia-ui-slot": "card"
+    }
+   },
+   "then": "host-close",
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "slot",
+       "slot": "card",
+       "call": "1"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "_blank"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101",
+       "call": "2"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101",
+       "call": "3"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 1
+   }
+  },
+  {
+   "name": "android: slot, element not mounted",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "pending",
+     "despia-ui-slot": "card"
+    }
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: slot, element without a slot id",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted"
+    }
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: slot, element out of the document",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "despia-ui-slot": "card"
+    },
+    "isConnected": false
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: slot without a target",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: unknown detent",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "detent": "tall"
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: unknown edge",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "drawer",
+    "edge": "left"
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: negative layer",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "layer": -1
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: fractional layer",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "layer": 1.5
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "android: limit_reached",
+   "platform": "android",
+   "userActivation": null,
+   "options": {
+    "host": "sheet"
+   },
+   "refuse": {
+    "surface.expect": "limit_reached"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "call": "1"
+      }
+     }
+    ],
+    "result": "limit_reached",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: drawer without an edge",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "drawer"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "drawer"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: drawer at the start, layer 2",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "drawer",
+    "edge": "start",
+    "layer": 2
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "drawer",
+       "edge": "start",
+       "layer": 2
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: full sheet, layer 0",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "detent": "full",
+    "layer": 0
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "detent": "full",
+       "layer": 0
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: sheet with an edge it does not use",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "edge": "start"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet",
+       "edge": "start"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: sheet with a target it does not use",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "despia-ui-slot": "card"
+    }
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: slot",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "despia-ui-slot": "card"
+    }
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "slot",
+       "slot": "card"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: slot named by the data- alias, layer 1",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "slot",
+    "layer": 1
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "data-despia-ui-slot": "card"
+    }
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "slot",
+       "slot": "card",
+       "layer": 1
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": false,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: slot released by the host",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "despia-ui-slot": "card"
+    }
+   },
+   "then": "host-close",
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "slot",
+       "slot": "card"
+      }
+     },
+     {
+      "window.open": [
+       "",
+       "despia-surface-01010101010101010101010101010101"
+      ]
+     },
+     {
+      "data-despia-surface": "02020202020202020202020202020202"
+     },
+     {
+      "message": {
+       "action": "surface.confirm",
+       "id": "01010101010101010101010101010101"
+      }
+     },
+     {
+      "message": {
+       "action": "surface.watch",
+       "id": "01010101010101010101010101010101"
+      }
+     }
+    ],
+    "result": "ok",
+    "warnings": [],
+    "windowClosed": true,
+    "closeEvents": 1
+   }
+  },
+  {
+   "name": "ios: slot, element not mounted",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "pending",
+     "despia-ui-slot": "card"
+    }
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: slot, element without a slot id",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted"
+    }
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: slot, element out of the document",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "target": {
+    "attributes": {
+     "despia-ui-state": "mounted",
+     "despia-ui-slot": "card"
+    },
+    "isConnected": false
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: slot without a target",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "slot"
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: unknown detent",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "detent": "tall"
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: unknown edge",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "drawer",
+    "edge": "left"
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: negative layer",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "layer": -1
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: fractional layer",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet",
+    "layer": 1.5
+   },
+   "expected": {
+    "log": [],
+    "result": "bad_options",
+    "warnings": [],
+    "windowClosed": null,
+    "closeEvents": 0
+   }
+  },
+  {
+   "name": "ios: limit_reached",
+   "platform": "ios",
+   "userActivation": null,
+   "options": {
+    "host": "sheet"
+   },
+   "refuse": {
+    "surface.expect": "limit_reached"
+   },
+   "expected": {
+    "log": [
+     {
+      "message": {
+       "action": "surface.expect",
+       "id": "01010101010101010101010101010101",
+       "token": "02020202020202020202020202020202",
+       "host": "sheet"
+      }
+     }
+    ],
+    "result": "limit_reached",
+    "warnings": [],
+    "windowClosed": null,
     "closeEvents": 0
    }
   }
