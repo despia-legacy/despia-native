@@ -286,7 +286,7 @@ await despia.legacy.variable('pushToken', { wait: true, timeoutMs: 5000 }); // w
 await despia.legacy.call('getappversion://', ['versionNumber']);         // same as despia(command, watch)
 ```
 
-`name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`. Names the browser or the SDK's own channels use are refused too, as is every name that begins with `__`. Names that merely begin with `despia`, `Despia` or `Android` are yours to use, as a vault key for example; an object or function the page holds under any name is never deleted.
+`name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`. Names the browser or the SDK's own channels use are refused too, as is every name that begins with `__`. These rules are for `despia.legacy.variable` only; they do not apply to vault keys.
 
 `despia.<name>` resolves in this order: the SDK's own words (`legacy`, `on`, `jobs`, `bridge`, `ready`, and [`surface`](#despiasurfaceopenoptions)), then a feature, then a window variable the app injected.
 
@@ -416,7 +416,9 @@ const sessionToken = await despia.vault.get({ key: 'sessionToken' });
 
 `vault.get` rejects if the key doesn't exist. Wrap in try/catch.
 
-Without the JSON bridge the app answers in `window[key]`, and the SDK deletes that variable before it waits, as `despia(command, [key])` always has. If your page keeps its own plain value under the same name (for example `window.userId`), that value is lost. Use vault keys your page does not use as global variables.
+Without the JSON bridge the app answers in `window[key]`, and the SDK deletes that variable before it waits, as `despia(command, [key])` always has. `vault.get` refuses exactly three keys, `despia`, `_despia` and `virtual`, with `bad_args` and sends nothing: they belong to the app, and reading one back would cut the page off from it. Every other key works as in 1.0.28, and so does what that means for the page: whatever it holds in `window[key]` (for example your own `window.userId`, or a browser global such as `window.fetch`) is deleted and replaced by the answer. A key naming a property the page can neither delete nor overwrite rejects with `bad_args` after the command is sent. Use vault keys your page does not use as global variables.
+
+**Known limit:** the three refusals are in `vault.get` only. A direct `despia('readvault://?key=despia', ['despia'])` is unchanged from 1.0.28 and still removes the command channel until the next page load.
 
 [Docs](https://setup.despia.com/native-features/storage-vault)
 

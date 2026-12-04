@@ -37,7 +37,7 @@
     const { DespiaError, ErrorCodes } = require('./errors');
     const { createJob, checkSince } = require('./jobs');
     const { legacyCall } = require('./legacycall');
-    const { keyNameOK } = require('./names');
+    const { exposedNameOK } = require('./names');
 
     // Words the SDK keeps for itself on `despia.<word>`.
     const SDK_WORDS = ['legacy', 'on', 'jobs', 'bridge', 'ready'];
@@ -268,7 +268,7 @@
         // despia.legacy.variable(name)            -> window[name] now
         // despia.legacy.variable(name, { wait })  -> resolves when it changes
         variable(name, opts) {
-          if (!keyNameOK(name)) throw new TypeError('Despia: "' + String(name) + '" is not a valid window variable name');
+          if (!exposedNameOK(name)) throw new TypeError('Despia: "' + String(name) + '" is not a valid window variable name');
           if (opts && opts.wait === true) {
             return new Promise((resolve) => {
               const timeout = typeof opts.timeoutMs === 'number' ? opts.timeoutMs : undefined;
@@ -1410,7 +1410,7 @@
     // `variable` may be a name, a list of names, and may hold {argName} templates.
 
     const { DespiaError, ErrorCodes } = require('./errors');
-    const { jsNameOK, keyNameOK } = require('./names');
+    const { jsNameOK, APP_CHANNELS } = require('./names');
 
     function fillTemplate(template, args) {
       return template.replace(/\{([^}]+)\}/g, (_, name) => String(args[name]));
@@ -1429,53 +1429,28 @@
       return command;
     }
 
-    // Names that exist on window when the SDK loads: the browser's own, from the
-    // window object and its prototype chain.
-    const BUILTIN = (() => {
-      const names = new Set();
-      if (typeof window === 'undefined' || window === null) return names;
-      try {
-        for (let o = window; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) {
-          Object.getOwnPropertyNames(o).forEach((n) => names.add(n));
-        }
-      } catch (e) { /* keep what was read */ }
-      return names;
-    })();
-
-    function freeToClear(name) {
-      if (typeof window === 'undefined' || window === null) return true;
-      try {
-        if (BUILTIN.has(name)) return false;
-        if (!(name in window)) return true;
-        const d = Object.getOwnPropertyDescriptor(window, name);
-        if (!d || !d.configurable || !d.writable || !('value' in d)) return false;
-        const type = typeof d.value;
-        return d.value === undefined || (d.value !== null && type !== 'object' && type !== 'function');
-      } catch (e) {
-        return false;
-      }
-    }
-
-    // The window variables to watch, with names filled in from args. Every name
-    // must be one the legacy channel may delete and wait on; an arg that would
-    // turn into a browser global is refused before anything is sent.
+    // The window variables to watch, with names filled in from args.
+    //
+    // A name filled from an argument (a vault key) is the page's data, not a name
+    // the SDK binds: it is watched exactly as despia(command, [key]) watches it,
+    // whatever it is called and whatever the page holds there. The exceptions are
+    // the APP_CHANNELS names, refused before anything is sent. The other name rules
+    // apply only to the names the SDK itself writes into the catalog.
     function watchList(feature, action, legacy, args) {
       return [].concat(legacy.variable || []).map((template) => {
         const name = fillTemplate(template, args);
-        const arg = (/\{([^}]+)\}/.exec(template) || [])[1];
-        const refuse = (why) => new DespiaError(
-          ErrorCodes.BAD_ARGS,
-          feature + '.' + action + ': "' + name + '" ' + why,
-          arg ? 'args.' + arg : undefined
-        );
-        // A name taken from an argument is the page's own; a literal one is the SDK's.
-        const allowed = arg === undefined ? jsNameOK(name) : keyNameOK(name);
-        if (!allowed) throw refuse('cannot be used as a window variable name');
-        // A name built from an argument is deleted before the app answers, so it
-        // may only be one that is free, or one an earlier answer left as a plain
-        // value. Browser properties, getters and anything holding an object or
-        // function are refused.
-        if (arg !== undefined && name !== template && !freeToClear(name)) throw refuse('is already in use on this page');
+        const used = (template.match(/\{[^}]+\}/g) || []).map((part) => part.slice(1, -1));
+        const refuse = (why, path) => new DespiaError(ErrorCodes.BAD_ARGS, feature + '.' + action + ': ' + why, path);
+        if (!used.length) {
+          if (!jsNameOK(name)) throw refuse('"' + name + '" cannot be used as a window variable name');
+          return name;
+        }
+        used.forEach((arg) => {
+          if (typeof args[arg] !== 'string' || args[arg] === '') throw refuse(arg + ' must be a non-empty string', 'args.' + arg);
+        });
+        if (APP_CHANNELS.includes(name)) {
+          throw refuse('"' + name + '" belongs to the app and cannot be read back on this page; use another ' + used[0], 'args.' + used[0]);
+        }
         return name;
       });
     }
@@ -1500,7 +1475,14 @@
       const command = buildCommand(legacy, args);
       if (watch.length === 0) return despiaFunction(command).then(() => undefined);
 
-      return despiaFunction(command, watch).then((values) => {
+      let waiting;
+      try {
+        waiting = despiaFunction(command, watch);
+      } catch (e) {
+        // As despia(command, watch): the command is sent, then a variable the page cannot clear or write fails.
+        throw new DespiaError(ErrorCodes.BAD_ARGS, feature + '.' + action + ': cannot wait for ' + watch.join(', ') + ': ' + (e && e.message));
+      }
+      return waiting.then((values) => {
         values = values || {};
         const missing = watch.filter((name) => values[name] === undefined);
         if (missing.length) {
@@ -1519,13 +1501,20 @@
 
   // ---- src/names.js ----
   __modules['./names'] = function (module, exports, require) {
-    // Window variable names the SDK will read, wait on, or hand to the legacy
-    // channel as a variable to watch. The legacy channel deletes the variable
-    // before it waits for the app to write it, so a name that is a browser
-    // global or one the runtime itself uses must never get that far.
+    // Window variable names the SDK itself binds or reads out: the ones written in
+    // the bridge catalog and the ones passed to despia.legacy.variable. The legacy
+    // channel deletes a variable before it waits for the app to write it, so these
+    // may not be a browser global or one the runtime uses.
+    //
+    // A name filled from an argument (a vault key) is not checked against these:
+    // it is the page's data and is handled as despia(command, [key]) handles it,
+    // apart from APP_CHANNELS below.
 
-    // The app's own objects. The SDK never binds a name of its own to one, including ones added later. A name the
-    // page chose (a vault key, say) is not held to this: the value check at call time protects an object that exists.
+    // The command channel and the app's two objects beside it. Clearing one of these
+    // cuts the page off from the app, so no argument may name them.
+    const APP_CHANNELS = ['despia', '_despia', 'virtual'];
+
+    // The app's own objects. The SDK never binds a name of its own to one, including ones added later.
     const RESERVED_PREFIX = /^(?:Despia|despia|Android)/;
 
     const RESERVED = [
@@ -1554,8 +1543,8 @@
       'toJSON', '__defineGetter__', '__defineSetter__', '__lookupGetter__', '__lookupSetter__'
     ];
 
-    // A name the page chose: a vault key, or a variable it asks to read.
-    function keyNameOK(name) {
+    // A name the SDK reads out for the page, through despia.legacy.variable.
+    function exposedNameOK(name) {
       return typeof name === 'string' &&
         /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(name) &&
         name.indexOf('__') !== 0 &&
@@ -1564,10 +1553,10 @@
 
     // A name the SDK itself binds: one written into the feature catalog.
     function jsNameOK(name) {
-      return keyNameOK(name) && !RESERVED_PREFIX.test(name);
+      return exposedNameOK(name) && !RESERVED_PREFIX.test(name);
     }
 
-    module.exports = { jsNameOK, keyNameOK, RESERVED };
+    module.exports = { jsNameOK, exposedNameOK, RESERVED, APP_CHANNELS };
   };
 
   // ---- src/surface.js ----

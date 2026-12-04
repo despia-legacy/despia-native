@@ -15,7 +15,7 @@
 const { DespiaError, ErrorCodes } = require('./errors');
 const { createJob, checkSince } = require('./jobs');
 const { legacyCall } = require('./legacycall');
-const { keyNameOK } = require('./names');
+const { exposedNameOK } = require('./names');
 
 // Words the SDK keeps for itself on `despia.<word>`.
 const SDK_WORDS = ['legacy', 'on', 'jobs', 'bridge', 'ready'];
@@ -246,7 +246,7 @@ function createApi({ catalog, bridge, hub, despiaFunction, observeVariable }) {
     // despia.legacy.variable(name)            -> window[name] now
     // despia.legacy.variable(name, { wait })  -> resolves when it changes
     variable(name, opts) {
-      if (!keyNameOK(name)) throw new TypeError('Despia: "' + String(name) + '" is not a valid window variable name');
+      if (!exposedNameOK(name)) throw new TypeError('Despia: "' + String(name) + '" is not a valid window variable name');
       if (opts && opts.wait === true) {
         return new Promise((resolve) => {
           const timeout = typeof opts.timeoutMs === 'number' ? opts.timeoutMs : undefined;

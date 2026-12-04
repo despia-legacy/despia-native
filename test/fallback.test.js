@@ -170,32 +170,21 @@ test('legacy fallback: failure envelopes keep the code the app sent (top-level c
   }
 });
 
-test('legacy fallback: a variable built from an arg must be a name the channel may delete and watch', async () => {
+test('legacy fallback: a variable built from an arg is held to no name rule; an empty key is refused', async () => {
   const env = legacyApp(undefined, { fixture: true });
-  for (const key of ['fetch', '_despia', 'despia', 'despiaBridge', 'location', 'document', '__proto__', '__x', 'a b', '1x', '']) {
-    await assert.rejects(env.despia.vault.get({ key }), (err) => {
-      assert.equal(err.code, 'bad_args', key);
-      assert.equal(err.path, 'args.key');
-      return true;
-    }, key);
-  }
+  await assert.rejects(env.despia.vault.get({ key: '' }), { code: 'bad_args', path: 'args.key' });
   assert.deepStrictEqual(env.commands, [], 'nothing was sent');
-  assert.equal(typeof env.win.fetch === 'undefined', true, 'the test window has no fetch either way');
-  // A harmless key still works.
+  for (const key of ['fetch', '__x', 'a b', '1x']) {
+    const read = outcome(env.despia.vault.get({ key }));
+    await env.clock.tick(31000);
+    assert.equal(read.error.code, 'timeout', key); // sent and waited for; this fake app answers none of them
+  }
+  assert.equal(env.commands.length, 4);
   const ok = outcome(env.despia.vault.get({ key: 'sessionToken' }));
   await env.clock.tick(1000);
   assert.equal(ok.value, 'abc123');
 });
 
-test('legacy fallback: window globals survive a vault.get with a hostile key', async () => {
-  const env = legacyApp(undefined, { fixture: true });
-  env.win.fetch = function fetch() {};
-  env.win._despia = { keep: true };
-  await assert.rejects(env.despia.vault.get({ key: 'fetch' }), { code: 'bad_args' });
-  await assert.rejects(env.despia.vault.get({ key: '_despia' }), { code: 'bad_args' });
-  assert.equal(typeof env.win.fetch, 'function');
-  assert.deepStrictEqual(plain(env.win._despia), { keep: true });
-});
 
 test('legacy fallback: an aborted signal stops the legacy path too', async () => {
   const env = legacyApp(undefined, { fixture: true });
