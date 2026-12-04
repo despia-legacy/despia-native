@@ -5,7 +5,10 @@ export async function check(target: Element): Promise<void> {
   const options: DespiaSurfaceOptions = { host: 'sheet', detent: 'half' };
   const surface: DespiaSurface = await despia.surface.open(options);
   await despia.surface.open({ host: 'drawer', edge: 'end' });
-  await despia.surface.open({ host: 'slot', target });
+  await despia.surface.open({ host: 'slot', target, layer: 1 });
+  await despia.surface.open({ host: 'sheet', detent: 'full', layer: 0 });
+  const limit: DespiaSurfaceErrorCode = 'limit_reached';
+  void limit;
   surface.addEventListener('close', () => {});
   const body: HTMLElement = surface.document.body;
   const child: Window = surface.window;
@@ -19,6 +22,12 @@ export async function check(target: Element): Promise<void> {
   await despia.surface.open({});
   // @ts-expect-error unknown edge
   await despia.surface.open({ host: 'drawer', edge: 'left' });
+  // @ts-expect-error unknown detent
+  await despia.surface.open({ host: 'sheet', detent: 'tall' });
+  // @ts-expect-error layer is a number
+  await despia.surface.open({ host: 'sheet', layer: '1' });
+  // @ts-expect-error the slot id is read from target, not passed
+  await despia.surface.open({ host: 'slot', target, slot: 'a' });
   // @ts-expect-error id is read-only
   surface.id = 'x';
   // @ts-expect-error unknown code
