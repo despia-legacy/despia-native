@@ -32,7 +32,41 @@ function cases() {
     list.push({ name: platform + ': drawer with an edge', platform, userActivation: null,
       options: { host: 'drawer', edge: 'end' } });
   }
+  return list.concat(hostCases());
+}
+
+// Host options. A case's `target` describes the element passed as options.target.
+function hostCases() {
+  const list = [];
+  const mounted = { 'despia-ui-state': 'mounted', 'despia-ui-slot': 'card' };
+  for (const platform of ['android', 'ios']) {
+    const add = (name, options, extra) =>
+      list.push({ name: platform + ': ' + name, platform, userActivation: null, options, ...extra });
+    add('drawer without an edge', { host: 'drawer' });
+    add('drawer at the start, layer 2', { host: 'drawer', edge: 'start', layer: 2 });
+    add('full sheet, layer 0', { host: 'sheet', detent: 'full', layer: 0 });
+    add('sheet with an edge it does not use', { host: 'sheet', edge: 'start' });
+    add('sheet with a target it does not use', { host: 'sheet' }, { target: { attributes: mounted } });
+    add('slot', { host: 'slot' }, { target: { attributes: mounted } });
+    add('slot named by the data- alias, layer 1', { host: 'slot', layer: 1 },
+      { target: { attributes: { 'despia-ui-state': 'mounted', 'data-despia-ui-slot': 'card' } } });
+    add('slot released by the host', { host: 'slot' }, { target: { attributes: mounted }, then: 'host-close' });
+    add('slot, element not mounted', { host: 'slot' },
+      { target: { attributes: { 'despia-ui-state': 'pending', 'despia-ui-slot': 'card' } } });
+    add('slot, element without a slot id', { host: 'slot' }, { target: { attributes: { 'despia-ui-state': 'mounted' } } });
+    add('slot, element out of the document', { host: 'slot' }, { target: { attributes: mounted, isConnected: false } });
+    add('slot without a target', { host: 'slot' });
+    add('unknown detent', { host: 'sheet', detent: 'tall' });
+    add('unknown edge', { host: 'drawer', edge: 'left' });
+    add('negative layer', { host: 'sheet', layer: -1 });
+    add('fractional layer', { host: 'sheet', layer: 1.5 });
+    add('limit_reached', { host: 'sheet' }, { refuse: { 'surface.expect': 'limit_reached' } });
+  }
   return list;
+}
+
+function element({ attributes, isConnected = true }) {
+  return { nodeType: 1, isConnected, getAttribute: (name) => name in attributes ? attributes[name] : null };
 }
 
 // Plays one case. `load(window, warn)` returns the implementation's open function for that page.
@@ -85,7 +119,7 @@ async function play(load, c) {
   let result = 'ok';
   let surface = null;
   try {
-    surface = await open({ ...c.options });
+    surface = await open(c.target ? { ...c.options, target: element(c.target) } : { ...c.options });
   } catch (e) {
     result = e.code;
   }

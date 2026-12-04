@@ -267,14 +267,19 @@ try {
 }
 ```
 
-| Option   | Type                  | Description                                  |
-| -------- | --------------------- | -------------------------------------------- |
-| `host`   | `'sheet'`             | `'drawer'` and `'slot'` are typed but answer `unsupported` for now |
-| `detent` | `string`              | `'full'` for full height; otherwise half     |
+| Option   | Type                               | Description |
+| -------- | ---------------------------------- | ----------- |
+| `host`   | `'sheet'`, `'drawer'` or `'slot'`  | Required. Which hosts work depends on the app build; one it lacks answers `unsupported` |
+| `detent` | `'half'` or `'full'`               | Sheet height |
+| `edge`   | `'start'` or `'end'`               | Drawer side; the app's default is `'end'` |
+| `target` | `Element`                          | Required for `'slot'`: a mounted despia element |
+| `layer`  | integer, 0 or more                 | A higher layer draws above; the app's default is 0 |
+
+A field the host does not use is ignored. Any other `detent`, `edge` or `layer` value is `bad_options` on every host. For `'slot'`, the target must be in the document, with `despia-ui-state="mounted"` and a slot id in `despia-ui-slot` or `data-despia-ui-slot` when the open's turn comes; the id is sent to the app, never the element. A slot the app releases closes its surface and fires `close`.
 
 The surface has `id`, `host`, `window`, `document` and `close()`. Its document starts empty: styles are not copied. Do not load scripts into it, and do not navigate it. A reload of the page closes every surface.
 
-Rejections carry `error.code`: `bad_options`, `unsupported`, `forbidden_frame` (not the top frame), `forbidden_origin` (not an https page of your own domain, so Local Server pages are refused) or `claim_failed`.
+Rejections carry `error.code`: `bad_options`, `unsupported`, `forbidden_frame` (not the top frame), `forbidden_origin` (not an https page of your own domain, so Local Server pages are refused), `claim_failed` or `limit_reached` (the app limits how many surfaces are open at once and refused one more).
 
 **If your page already has a `window.surface`:** up to 1.1, `despia.surface` read that variable, and it still does (deprecated, with one console notice). Read `window.surface` or `despia.legacy.variable('surface')` instead. When the variable is an object or function without an `open` of its own, the SDK adds a hidden `open` to it, so `despia.surface.open` works too. When it is a string, number, boolean, `null`, has its own `open` (a `<dialog id="surface">`, for example) or cannot take a property, `despia.surface.open` is not available on that page until the variable is renamed. A page element with `id="surface"` counts as `window.surface`.
 
