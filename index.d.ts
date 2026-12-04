@@ -393,18 +393,20 @@ type DespiaCommand =
   | string; // Allow any string for future protocol extensions
 
 /**
- * Where the app draws a surface. The app currently answers `drawer` and `slot` with `unsupported`.
+ * Where the app draws a surface. Which hosts work depends on the app build; one it lacks is `unsupported`.
  */
 export type DespiaSurfaceHost = 'sheet' | 'drawer' | 'slot';
 
 export interface DespiaSurfaceOptions {
   host: DespiaSurfaceHost;
-  /** Sheet only: `'full'` for a full-height sheet; otherwise the app's half height. */
-  detent?: string;
-  /** Drawer only. */
+  /** Used by the sheet: its height. */
+  detent?: 'half' | 'full';
+  /** Used by the drawer: the side it comes from. The app's default is `'end'`. */
   edge?: 'start' | 'end';
-  /** Slot only, and required there: the native element that hosts the surface. */
+  /** Slot only, and required there: the mounted despia element that hosts the surface. */
   target?: Element;
+  /** Integer of 0 or more; a higher layer draws above. The app's default is 0. */
+  layer?: number;
   /**
    * Mirror the page's styles into the surface and keep them in sync (default `true`): every `<style>` and
    * stylesheet `<link>`, rules added through the CSSOM (CSS-in-JS), `adoptedStyleSheets`, and the attributes
@@ -428,7 +430,8 @@ export type DespiaSurfaceErrorCode =
   | 'unsupported'
   | 'forbidden_frame'
   | 'forbidden_origin'
-  | 'claim_failed';
+  | 'claim_failed'
+  | 'limit_reached';
 
 /** What `despia.surface.open` rejects with. */
 export interface DespiaSurfaceError extends Error {
