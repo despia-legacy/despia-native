@@ -405,13 +405,19 @@ export interface DespiaSurfaceOptions {
   edge?: 'start' | 'end';
   /** Slot only, and required there: the native element that hosts the surface. */
   target?: Element;
+  /**
+   * Mirror the page's styles into the surface and keep them in sync (default `true`): every `<style>` and
+   * stylesheet `<link>`, rules added through the CSSOM (CSS-in-JS), `adoptedStyleSheets`, and the attributes
+   * of `<html>` such as Tailwind's `class="dark"`. Pass `false` to start with an unstyled document.
+   */
+  styles?: boolean;
 }
 
 export interface DespiaSurface extends EventTarget {
   readonly id: string;
   readonly host: DespiaSurfaceHost;
   readonly window: Window;
-  /** The surface's own document. It starts empty; the page draws into it. */
+  /** The surface's own document. It starts with the page's styles (unless `styles: false`); the page draws into it. */
   readonly document: Document;
   /** Fires `close` once. A close by the native host fires the same event. */
   close(): void;
