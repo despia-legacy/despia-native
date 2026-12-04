@@ -20,6 +20,10 @@ function load(window, warnings = []) {
   return module.exports;
 }
 
+// A despia element as the slot host sees it.
+const element = (attributes, over) => ({ nodeType: 1, isConnected: true,
+  getAttribute: (name) => name in attributes ? attributes[name] : null, ...over });
+
 // A page inside the app. `fail[action]` is the code the app answers; `hold[action]` keeps the reply.
 function app(platform, options = {}) {
   const fail = options.fail || {};
@@ -153,6 +157,89 @@ const tests = {
     assert.strictEqual(a.sent('surface.expect')[0].edge, 'end');
   },
 
+  async 'an unknown detent, edge or layer is refused on every host'() {
+    const a = app('ios');
+    for (const bad of [{ detent: 'tall' }, { detent: '' }, { detent: 1 }, { edge: 'left' }, { layer: -1 }, { layer: 1.5 },
+      { layer: '1' }, { layer: null }, { layer: NaN }, { layer: Infinity }]) {
+      for (const host of ['sheet', 'drawer']) {
+        await assert.rejects(a.despia.surface.open({ host, ...bad }), { code: 'bad_options' }, host + ' ' + Object.entries(bad));
+      }
+    }
+    assert.deepStrictEqual(a.log, []);
+  },
+
+  async 'full and layer are sent as given, and left out when not given'() {
+    const plain = app('ios');
+    await plain.despia.surface.open({ host: 'sheet', detent: 'full' });
+    assert.strictEqual(plain.sent('surface.expect')[0].detent, 'full');
+    assert.deepStrictEqual(Object.keys(plain.sent('surface.expect')[0]).sort(), ['detent', 'host', 'id', 'token']);
+    for (const layer of [0, 3]) {
+      const a = app('android');
+      await a.despia.surface.open({ host: 'drawer', edge: 'start', layer });
+      assert.deepStrictEqual([a.sent('surface.expect')[0].edge, a.sent('surface.expect')[0].layer], ['start', layer]);
+    }
+  },
+
+  async 'slot: the app gets the slot id of the mounted element, never the element'() {
+    const mounted = { 'despia-ui-state': 'mounted' };
+    for (const [attributes, slot] of [
+      [{ ...mounted, 'despia-ui-slot': 'a' }, 'a'],
+      [{ ...mounted, 'data-despia-ui-slot': 'b' }, 'b'],
+      [{ ...mounted, 'despia-ui-slot': 'a', 'data-despia-ui-slot': 'b' }, 'a'],
+    ]) {
+      const a = app('ios');
+      const surface = await a.despia.surface.open({ host: 'slot', target: element(attributes), slot: 'forged' });
+      assert.strictEqual(surface.host, 'slot');
+      const sent = a.sent('surface.expect')[0];
+      assert.deepStrictEqual([sent.slot, 'target' in sent], [slot, false]);
+    }
+    const a = app('ios');
+    await a.despia.surface.open({ host: 'sheet', target: element({ ...mounted, 'despia-ui-slot': 'a' }), slot: 'forged' });
+    assert.strictEqual('slot' in a.sent('surface.expect')[0], false);
+  },
+
+  async 'slot: anything that is not a mounted despia element is bad_options'() {
+    const mounted = { 'despia-ui-state': 'mounted' };
+    const named = { ...mounted, 'despia-ui-slot': 'a' };
+    for (const [why, target] of [
+      ['a string', 'a'],
+      ['a plain object', { getAttribute: () => 'mounted' }],
+      ['a text node', element(named, { nodeType: 3 })],
+      ['an element without getAttribute', { nodeType: 1 }],
+      ['no slot id', element(mounted)],
+      ['an empty slot id', element({ ...mounted, 'despia-ui-slot': '' })],
+      ['not yet mounted', element({ 'despia-ui-slot': 'a' })],
+      ['pending', element({ 'despia-ui-slot': 'a', 'despia-ui-state': 'pending' })],
+      ['released', element({ 'despia-ui-slot': 'a', 'despia-ui-state': 'released' })],
+      ['out of the document', element(named, { isConnected: false })],
+    ]) {
+      const a = app('ios');
+      await assert.rejects(a.despia.surface.open({ host: 'slot', target }), { code: 'bad_options' }, why);
+      assert.deepStrictEqual(a.log, [], why);
+    }
+  },
+
+  async 'slot: the target is read when its turn comes, and a refusal does not block the queue'() {
+    const state = { 'despia-ui-state': 'mounted', 'despia-ui-slot': 'a' };
+    const a = app('android');
+    const first = a.despia.surface.open({ host: 'sheet' });
+    const released = a.despia.surface.open({ host: 'slot', target: element(state) });
+    const options = { host: 'slot', target: element({ 'despia-ui-state': 'mounted', 'despia-ui-slot': 'b' }) };
+    const emptied = a.despia.surface.open(options);
+    state['despia-ui-state'] = 'released';
+    options.target = null;
+    await first;
+    await assert.rejects(released, { code: 'bad_options' });
+    await assert.rejects(emptied, { code: 'bad_options' });
+    await a.despia.surface.open({ host: 'sheet' });
+    assert.deepStrictEqual(a.names(), ['surface.expect', 'window.open', 'surface.confirm',
+      'surface.expect', 'window.open', 'surface.confirm']);
+  },
+
+  async 'slot without a target is bad_options before the app is looked for'() {
+    await assert.rejects(load({}).surface.open({ host: 'slot' }), { code: 'bad_options' });
+  },
+
   async 'outside the app: unsupported, and nothing is touched'() {
     let opened = 0;
     for (const window of [undefined, { open: () => opened++ }, { open: () => opened++, webkit: { messageHandlers: {} } }]) {
@@ -182,7 +269,7 @@ const tests = {
 
   async 'a refused expect keeps its code, opens nothing and does not block the queue'() {
     for (const platform of ['ios', 'android']) {
-      for (const code of ['bad_options', 'unsupported', 'forbidden_frame', 'forbidden_origin', 'claim_failed']) {
+      for (const code of ['bad_options', 'unsupported', 'forbidden_frame', 'forbidden_origin', 'claim_failed', 'limit_reached']) {
         const a = app(platform, { fail: { 'surface.expect': code } });
         await assert.rejects(a.despia.surface.open({ host: 'sheet' }), { code });
         assert.deepStrictEqual(a.names(), ['surface.expect']);
