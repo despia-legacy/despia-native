@@ -13,7 +13,7 @@
 // `variable` may be a name, a list of names, and may hold {argName} templates.
 
 const { DespiaError, ErrorCodes } = require('./errors');
-const { jsNameOK, keyNameOK } = require('./names');
+const { jsNameOK } = require('./names');
 
 function fillTemplate(template, args) {
   return template.replace(/\{([^}]+)\}/g, (_, name) => String(args[name]));
@@ -32,53 +32,24 @@ function buildCommand(legacy, args) {
   return command;
 }
 
-// Names that exist on window when the SDK loads: the browser's own, from the
-// window object and its prototype chain.
-const BUILTIN = (() => {
-  const names = new Set();
-  if (typeof window === 'undefined' || window === null) return names;
-  try {
-    for (let o = window; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) {
-      Object.getOwnPropertyNames(o).forEach((n) => names.add(n));
-    }
-  } catch (e) { /* keep what was read */ }
-  return names;
-})();
-
-function freeToClear(name) {
-  if (typeof window === 'undefined' || window === null) return true;
-  try {
-    if (BUILTIN.has(name)) return false;
-    if (!(name in window)) return true;
-    const d = Object.getOwnPropertyDescriptor(window, name);
-    if (!d || !d.configurable || !d.writable || !('value' in d)) return false;
-    const type = typeof d.value;
-    return d.value === undefined || (d.value !== null && type !== 'object' && type !== 'function');
-  } catch (e) {
-    return false;
-  }
-}
-
-// The window variables to watch, with names filled in from args. Every name
-// must be one the legacy channel may delete and wait on; an arg that would
-// turn into a browser global is refused before anything is sent.
+// The window variables to watch, with names filled in from args.
+//
+// A name filled from an argument (a vault key) is the page's data, not a name
+// the SDK binds: it is watched exactly as despia(command, [key]) watches it,
+// whatever it is called and whatever the page holds there. Only the names the
+// SDK itself writes into the catalog are checked.
 function watchList(feature, action, legacy, args) {
   return [].concat(legacy.variable || []).map((template) => {
     const name = fillTemplate(template, args);
-    const arg = (/\{([^}]+)\}/.exec(template) || [])[1];
-    const refuse = (why) => new DespiaError(
-      ErrorCodes.BAD_ARGS,
-      feature + '.' + action + ': "' + name + '" ' + why,
-      arg ? 'args.' + arg : undefined
-    );
-    // A name taken from an argument is the page's own; a literal one is the SDK's.
-    const allowed = arg === undefined ? jsNameOK(name) : keyNameOK(name);
-    if (!allowed) throw refuse('cannot be used as a window variable name');
-    // A name built from an argument is deleted before the app answers, so it
-    // may only be one that is free, or one an earlier answer left as a plain
-    // value. Browser properties, getters and anything holding an object or
-    // function are refused.
-    if (arg !== undefined && name !== template && !freeToClear(name)) throw refuse('is already in use on this page');
+    const used = (template.match(/\{[^}]+\}/g) || []).map((part) => part.slice(1, -1));
+    const refuse = (why, path) => new DespiaError(ErrorCodes.BAD_ARGS, feature + '.' + action + ': ' + why, path);
+    if (!used.length) {
+      if (!jsNameOK(name)) throw refuse('"' + name + '" cannot be used as a window variable name');
+      return name;
+    }
+    used.forEach((arg) => {
+      if (typeof args[arg] !== 'string' || args[arg] === '') throw refuse(arg + ' must be a non-empty string', 'args.' + arg);
+    });
     return name;
   });
 }
@@ -103,7 +74,14 @@ function legacyCall(despiaFunction, feature, action, legacy, args) {
   const command = buildCommand(legacy, args);
   if (watch.length === 0) return despiaFunction(command).then(() => undefined);
 
-  return despiaFunction(command, watch).then((values) => {
+  let waiting;
+  try {
+    waiting = despiaFunction(command, watch);
+  } catch (e) {
+    // As despia(command, watch): the command is sent, then a variable the page cannot clear or write fails.
+    throw new DespiaError(ErrorCodes.BAD_ARGS, feature + '.' + action + ': cannot wait for ' + watch.join(', ') + ': ' + (e && e.message));
+  }
+  return waiting.then((values) => {
     values = values || {};
     const missing = watch.filter((name) => values[name] === undefined);
     if (missing.length) {

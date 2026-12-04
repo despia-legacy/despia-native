@@ -1,12 +1,14 @@
 'use strict';
 
-// Window variable names the SDK will read, wait on, or hand to the legacy
-// channel as a variable to watch. The legacy channel deletes the variable
-// before it waits for the app to write it, so a name that is a browser
-// global or one the runtime itself uses must never get that far.
+// Window variable names the SDK itself binds or reads out: the ones written in
+// the bridge catalog and the ones passed to despia.legacy.variable. The legacy
+// channel deletes a variable before it waits for the app to write it, so these
+// may not be a browser global or one the runtime uses.
+//
+// A name filled from an argument (a vault key) is not checked here: it is the
+// page's data and is handled as despia(command, [key]) handles it.
 
-// The app's own objects. The SDK never binds a name of its own to one, including ones added later. A name the
-// page chose (a vault key, say) is not held to this: the value check at call time protects an object that exists.
+// The app's own objects. The SDK never binds a name of its own to one, including ones added later.
 const RESERVED_PREFIX = /^(?:Despia|despia|Android)/;
 
 const RESERVED = [
@@ -35,8 +37,8 @@ const RESERVED = [
   'toJSON', '__defineGetter__', '__defineSetter__', '__lookupGetter__', '__lookupSetter__'
 ];
 
-// A name the page chose: a vault key, or a variable it asks to read.
-function keyNameOK(name) {
+// A name the SDK reads out for the page, through despia.legacy.variable.
+function exposedNameOK(name) {
   return typeof name === 'string' &&
     /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(name) &&
     name.indexOf('__') !== 0 &&
@@ -45,7 +47,7 @@ function keyNameOK(name) {
 
 // A name the SDK itself binds: one written into the feature catalog.
 function jsNameOK(name) {
-  return keyNameOK(name) && !RESERVED_PREFIX.test(name);
+  return exposedNameOK(name) && !RESERVED_PREFIX.test(name);
 }
 
-module.exports = { jsNameOK, keyNameOK, RESERVED };
+module.exports = { jsNameOK, exposedNameOK, RESERVED };

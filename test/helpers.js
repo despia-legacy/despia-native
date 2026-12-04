@@ -102,6 +102,7 @@ function createClock() {
 //   mode        'cjs' (module.exports), 'global' (script tag) or 'amd'
 //   onCommand   (command, win) => void, called for each legacy window.despia assignment
 //   source      SDK source text to run instead of a file
+//   before      (win) => void, runs before the SDK does
 //   fixture     true: bundle the SDK with test/fixtures/bridge-catalog.json
 //   bridge      (call, env) => reply | Promise<reply>  installs window.despiaBridge
 //               call = { feature, action, args, opts }; never sees bridge.hello
@@ -211,6 +212,7 @@ function loadSdk(opts = {}) {
   } else {
     delete env.win.module;
   }
+  if (opts.before) opts.before(env.win); // what the page holds before the SDK loads
   vm.runInContext(source, env.context, { filename: path.basename(file) });
   delete env.win.module;
   delete env.win.define;
