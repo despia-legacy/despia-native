@@ -274,10 +274,11 @@ try {
 | `edge`   | `'start'` or `'end'`               | Drawer side; the app's default is `'end'` |
 | `target` | `Element`                          | Required for `'slot'`: a mounted despia element |
 | `layer`  | integer, 0 or more                 | A higher layer draws above; the app's default is 0 |
+| `styles` | boolean                            | Copy the page's styles into the surface; default `true` |
 
 A field the host does not use is ignored. Any other `detent`, `edge` or `layer` value is `bad_options` on every host. For `'slot'`, the target must be in the document, with `despia-ui-state="mounted"` and a slot id in `despia-ui-slot` or `data-despia-ui-slot` when the open's turn comes; the id is sent to the app, never the element. A slot the app releases closes its surface and fires `close`.
 
-The surface has `id`, `host`, `window`, `document` and `close()`. Its document starts empty: styles are not copied. Do not load scripts into it, and do not navigate it. A reload of the page closes every surface.
+The surface has `id`, `host`, `window`, `document` and `close()`. Its document starts empty, and the page's styles are copied into it and kept in sync: `<style>` and stylesheet `<link>` elements, rules added through the CSSOM, `document.adoptedStyleSheets` and the attributes of `<html>`. Pass `styles: false` to copy nothing. Do not load scripts into it, and do not navigate it. A reload of the page closes every surface.
 
 Rejections carry `error.code`: `bad_options`, `unsupported`, `forbidden_frame` (not the top frame), `forbidden_origin` (not an https page of your own domain, so Local Server pages are refused), `claim_failed` or `limit_reached` (the app limits how many surfaces are open at once and refused one more).
 
