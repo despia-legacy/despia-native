@@ -382,6 +382,7 @@ Rejections are `despia.DespiaError` instances with a `code` and a `message`. Cod
 | `timeout`      | No reply within the action's `timeoutMs` plus 5 seconds                   |
 | `feature_not_installed` | This app build has no JSON route for the action and no protocol URL |
 | `bad_args`     | `args` was not a plain object                                             |
+| `unsupported_platform` | `despia.module`: in a browser, or a build with no `ui.call`     |
 | `internal`     | The app sent a malformed reply                                            |
 
 ### Typed features
@@ -792,7 +793,7 @@ await despia.module.maps.view.camera({ ref: 'stops', zoom: 15 });   // <package>
 
 - A member the package does not define is read from the object the app merges into `window.despia` (for example `despia.ui.mount`), then from `window`.
 - In a browser the package adds the class `despia-web` to `<html>`; the app sets `despia-native` and `data-despia` itself, before first paint.
-- `despia.module` rejects with `bad_args` (path or `ref` wrong), `not_in_app` (browser), `unsupported_platform` (this build has no `ui.call`), or the code the app answers (`not_mounted`, `unknown_method`, ...). It sends `{ ref, type, method, args }` to the app's `ui.call`.
+- `despia.module` rejects with `bad_args` (path, `ref` or `id` wrong), `unsupported_platform` (a browser, or a build with no `ui.call`), or the code the app answers (`not_mounted`, `unknown_method`, ...). It sends `{ ref | id, method, args }` to the app's `ui.call`.
 
 ## Safe Area
 

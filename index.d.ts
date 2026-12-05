@@ -22,7 +22,7 @@ export type ErrorCode =
   | 'bad_args' | 'rate_limited' | 'busy' | 'timeout' | 'cancelled' | 'navigated'
   | 'not_found' | 'permission_denied' | 'handler_error' | 'internal'
   | 'undeclared_dependency'
-  | 'not_in_app' | 'aborted'
+  | 'not_in_app' | 'unsupported_platform' | 'aborted'
   | (string & {});
 
 /** The error a failed call carries. */
@@ -564,7 +564,7 @@ interface DespiaFunction extends DespiaFeatures {
   /**
    * An element method by its full package path: `despia.module.maps.view.camera({ ref: 'stops', zoom: 15 })`.
    * The path is `<package>.<component>.<method>` (a component of two segments, such as `ui.picker.date`, also works).
-   * Rejects with an error whose `code` is `bad_args`, `not_in_app`, `unsupported_platform`, or the code the app answers.
+   * Rejects with an error whose `code` is `bad_args`, `unsupported_platform` (in a browser, or a build without `ui.call`), or the code the app answers.
    */
   readonly module: DespiaModulePath;
 

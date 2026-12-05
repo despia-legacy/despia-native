@@ -110,12 +110,12 @@ test('despia.module.<pkg>.<component>.<method> goes through ui.call with the typ
   assert.strictEqual((await despia.module.maps.view.camera({ ref: 'stops', zoom: 15 })).lat, 1);
   await despia.module.ui.picker.date.show({ id: 'p' });
   assert.deepStrictEqual(JSON.parse(JSON.stringify(sent)), [
-    { ref: 'stops', type: 'maps.view', method: 'camera', args: { zoom: 15 } },
-    { ref: 'p', type: 'ui.picker.date', method: 'show', args: {} }
+    { ref: 'stops', method: 'camera', args: { zoom: 15 } },
+    { id: 'p', method: 'show', args: {} }
   ]);
 });
 
-test('despia.module refusals: bad path, no ref, a browser, no ui.call, and a native rejection passes through', async () => {
+test('despia.module refusals: bad path, no ref, a browser (unsupported_platform), no ui.call, and a native rejection passes through', async () => {
   const app = (api) => load(page({ dataDespia: 'ios', win: { __despiaSlotsApi: api } }).w);
   const code = async (promise) => { try { await promise; } catch (e) { return e.code; } return 'resolved'; };
   const despia = app({ call: () => Promise.reject(Object.assign(new Error('x'), { code: 'not_mounted' })) });
@@ -124,5 +124,5 @@ test('despia.module refusals: bad path, no ref, a browser, no ui.call, and a nat
   assert.strictEqual(await code(despia.module.maps.view.camera('a')), 'bad_args');
   assert.strictEqual(await code(despia.module.maps.view.camera({ ref: 'a' })), 'not_mounted');
   assert.strictEqual(await code(app({}).module.maps.view.camera({ ref: 'a' })), 'unsupported_platform');
-  assert.strictEqual(await code(load(page().w).module.maps.view.camera({ ref: 'a' })), 'not_in_app');
+  assert.strictEqual(await code(load(page().w).module.maps.view.camera({ ref: 'a' })), 'unsupported_platform');
 });

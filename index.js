@@ -1710,20 +1710,18 @@
         if (segments.length < 3) return reject(ErrorCodes.BAD_ARGS, where + ': the path is <package>.<component>.<method>');
         const opts = args === undefined || args === null ? {} : args;
         if (Object.prototype.toString.call(opts) !== '[object Object]') return reject(ErrorCodes.BAD_ARGS, where + ': args must be a plain object');
-        const target = opts.ref !== undefined ? opts.ref : opts.id;
-        if (typeof target !== 'string' || target === '') return reject(ErrorCodes.BAD_ARGS, where + ': ref is required');
-        if (!isNative()) return reject(ErrorCodes.NOT_IN_APP, where + ' is only available inside the Despia app');
+        const key = opts.ref !== undefined ? 'ref' : 'id';
+        const target = opts[key];
+        if (typeof target !== 'string' || target === '') return reject(ErrorCodes.BAD_ARGS, where + ': ref or id is required');
+        if (!isNative()) return reject(ErrorCodes.UNSUPPORTED_PLATFORM, where + ' needs the Despia app: in a browser the element has no native side');
         const ui = nativeUi();
         if (!ui || typeof ui.call !== 'function') return reject(ErrorCodes.UNSUPPORTED_PLATFORM, where + ' is not available in this app build');
         const rest = {};
-        Object.keys(opts).forEach((key) => { if (key !== 'ref' && key !== 'id') rest[key] = opts[key]; });
+        Object.keys(opts).forEach((name) => { if (name !== 'ref' && name !== 'id') rest[name] = opts[name]; });
+        const message = { method: segments[segments.length - 1], args: rest };
+        message[key] = target;
         try {
-          return Promise.resolve(ui.call({
-            ref: target,
-            type: segments.slice(0, -1).join('.'),
-            method: segments[segments.length - 1],
-            args: rest
-          }));
+          return Promise.resolve(ui.call(message));
         } catch (err) {
           return Promise.reject(err);
         }
