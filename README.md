@@ -284,6 +284,79 @@ Rejections carry `error.code`: `bad_options`, `unsupported`, `forbidden_frame` (
 
 **If your page already has a `window.surface`:** up to 1.1, `despia.surface` read that variable, and it still does (deprecated, with one console notice). Read `window.surface` or `despia.legacy.variable('surface')` instead. When the variable is an object or function without an `open` of its own, the SDK adds a hidden `open` to it, so `despia.surface.open` works too. When it is a string, number, boolean, `null`, has its own `open` (a `<dialog id="surface">`, for example) or cannot take a property, `despia.surface.open` is not available on that page until the variable is renamed. A page element with `id="surface"` counts as `window.surface`.
 
+### Framework adapters
+
+One subpath per framework. Each opens a surface, closes it, and gives you the framework's own way to draw into it, so one store drives the page and the surface. The surface follows `open`; it also takes every option of `despia.surface.open`, plus `onClose` (the host or `surface.close()` closed it) and `onError` (the open was refused). Set your `open` flag back to `false` in `onClose` (with `mountSurface`, also pass it to `update`): a closed or refused surface is not opened again until the options change. The frameworks are optional peer dependencies; install the one you use.
+
+| Subpath | Use | Draw with | Tested with |
+| ------- | --- | --------- | ----------- |
+| `despia-native/vanilla` | `mountSurface(options, render)` | the DOM, in `render(surface)` | |
+| `despia-native/react` | `useSurface(options)` | `createPortal` | React 18.3, 19.3 |
+| `despia-native/preact` | `useSurface(options)` | `createPortal` from `preact/compat` | Preact 10.29 |
+| `despia-native/vue` | `useSurface(options)` | `<Teleport>` | Vue 3.5 (needs 3.3 or later) |
+| `despia-native/svelte` | `useSurface(options)` and `renderInSurface(store, Component)` | a component | Svelte 5.59 (Svelte 5 only) |
+| `despia-native/solid` | `useSurface(options)` | `<Portal mount>` | Solid 1.9 |
+| `despia-native/alpine` | `Alpine.plugin(surface)` | `<template x-surface="options">` | Alpine 3.17 |
+| `despia-native/angular` | `injectSurface(options)` and `injectSurfacePortal(surface, template)` | an `<ng-template>` | Angular 21.2 |
+| `despia-native/lit` | `new SurfaceController(host, options, template)` | the template | Lit 3.3 |
+| `despia-native/qwik` | `useSurface(options)` and `useSurfacePortal(surface, ref)` | the element in `ref` | Qwik 1.20 |
+
+```jsx
+// React
+const surface = useSurface({ host: 'sheet', open, onClose: () => setOpen(false) });
+return surface && createPortal(<Cart />, surface.document.body);
+```
+
+```vue
+<!-- Vue -->
+<script setup>
+const open = ref(false);
+const sheet = useSurface(() => ({ host: 'sheet', open: open.value, onClose: () => { open.value = false; } }));
+</script>
+<template>
+  <Teleport v-if="sheet" :to="sheet.document.body"><Cart /></Teleport>
+</template>
+```
+
+```svelte
+<!-- Svelte: call in the component, so the context is shared -->
+<script>
+  const sheet = useSurface(derived(open, (value) => ({ host: 'sheet', open: value, onClose: () => open.set(false) })));
+  onDestroy(renderInSurface(sheet, Cart, { context: getAllContexts() }));
+</script>
+```
+
+```html
+<!-- Alpine: one root element in the template; $surface is the surface -->
+<template x-surface="{ host: 'sheet', open: show, onClose: () => show = false }">
+  <div x-text="$store.cart.count"></div>
+</template>
+```
+
+```ts
+// Angular: the template needs one root element
+readonly surface = injectSurface(() => ({ host: 'sheet', open: this.open(), onClose: () => this.open.set(false) }));
+readonly sheet = viewChild<TemplateRef<unknown>>('sheet');
+constructor() { injectSurfacePortal(this.surface, this.sheet); }
+```
+
+```js
+// Lit
+sheet = new SurfaceController(this,
+  () => ({ host: 'sheet', open: this.open, onClose: () => { this.open = false; } }),
+  () => html`<button @click=${this.add}>Add</button>`);
+```
+
+```tsx
+// Qwik: onClose and onError are QRLs; the element in `ref` is the only child of a hidden wrapper
+const surface = useSurface(options);            // a useStore: { host: 'sheet', open: false }
+const body = useSignal<Element>();
+useSurfacePortal(surface, body);
+return <div hidden><div ref={body}>{surface.value ? <Cart /> : null}</div></div>;
+```
+
+Limits: a component's own scoped or shadow-root styles are not part of the page's styles (Lit `static styles` do not reach the surface). Code that listens on the page's `document` or `window` does not hear events from a surface.
+
 ### `despia.legacy`
 
 ```ts
