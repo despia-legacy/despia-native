@@ -43,3 +43,15 @@ export async function check(target: Element): Promise<void> {
   void legacy;
   void [body, child, code, bad, uuid, info];
 }
+
+// NC18: the members of the package export that read the page and the native object.
+export async function checkNative(): Promise<void> {
+  const native: boolean = despia.isNative;
+  const platform: 'ios' | 'android' | 'web' = despia.platform;
+  const supported: boolean = despia.ui.supports('despia-maps-view');
+  const camera: unknown = await despia.module.maps.view.camera({ ref: 'stops', zoom: 15 });
+  void [native, platform, supported, camera];
+  // @ts-expect-error platform is one of three words
+  const bad: 'windows' = despia.platform;
+  void bad;
+}

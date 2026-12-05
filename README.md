@@ -779,6 +779,21 @@ const { contacts } = await despia('readcontacts://', ['contacts']);
 
 ---
 
+## Native Members (2.0)
+
+```js
+import despia from 'despia-native';
+
+despia.isNative;                      // true in the app, correct at first render
+despia.platform;                      // 'ios' | 'android' | 'web'
+despia.ui.supports('despia-maps-view'); // this build has it and this OS can mount it; false in a browser
+await despia.module.maps.view.camera({ ref: 'stops', zoom: 15 });   // <package>.<component>.<method>({ ref, ...args })
+```
+
+- A member the package does not define is read from the object the app merges into `window.despia` (for example `despia.ui.mount`), then from `window`.
+- In a browser the package adds the class `despia-web` to `<html>`; the app sets `despia-native` and `data-despia` itself, before first paint.
+- `despia.module` rejects with `bad_args` (path or `ref` wrong), `not_in_app` (browser), `unsupported_platform` (this build has no `ui.call`), or the code the app answers (`not_mounted`, `unknown_method`, ...). It sends `{ ref, type, method, args }` to the app's `ui.call`.
+
 ## Safe Area
 
 Top and bottom safe area insets are exposed as CSS custom properties:
