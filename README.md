@@ -382,6 +382,7 @@ Rejections are `despia.DespiaError` instances with a `code` and a `message`. Cod
 | `timeout`      | No reply within the action's `timeoutMs` plus 5 seconds                   |
 | `feature_not_installed` | This app build has no JSON route for the action and no protocol URL |
 | `bad_args`     | `args` was not a plain object                                             |
+| `unsupported_platform` | `despia.module`: in a browser, or a build with no `ui.call`     |
 | `internal`     | The app sent a malformed reply                                            |
 
 ### Typed features
@@ -778,6 +779,21 @@ const { contacts } = await despia('readcontacts://', ['contacts']);
 **Web interception.** `<input type="file">` routes to the native action sheet; `capture` opens the camera; `accept` filters to media gallery. Deeplinks and HTTPS deeplinks are handled natively.
 
 ---
+
+## Native Members (2.0)
+
+```js
+import despia from 'despia-native';
+
+despia.isNative;                      // true in the app, correct at first render
+despia.platform;                      // 'ios' | 'android' | 'web'
+despia.ui.supports('despia-maps-view'); // this build has it and this OS can mount it; false in a browser
+await despia.module.maps.view.camera({ ref: 'stops', zoom: 15 });   // <package>.<component>.<method>({ ref, ...args })
+```
+
+- A member the package does not define is read from the object the app merges into `window.despia` (for example `despia.ui.mount`), then from `window`.
+- In a browser the package adds the class `despia-web` to `<html>`; the app sets `despia-native` and `data-despia` itself, before first paint.
+- `despia.module` rejects with `bad_args` (path, `ref` or `id` wrong), `unsupported_platform` (a browser, or a build with no `ui.call`), or the code the app answers (`not_mounted`, `unknown_method`, ...). It sends `{ ref | id, method, args }` to the app's `ui.call`.
 
 ## Safe Area
 

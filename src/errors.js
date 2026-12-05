@@ -10,6 +10,7 @@ const ErrorCodes = Object.freeze({
   TIMEOUT: 'timeout',                             // no reply inside timeoutMs + 5000
   FEATURE_NOT_INSTALLED: 'feature_not_installed', // this app build has no bridge route for it
   BAD_ARGS: 'bad_args',                           // args were not a plain object
+  UNSUPPORTED_PLATFORM: 'unsupported_platform',   // in the app, but this build has no such native member
   INTERNAL: 'internal'                            // malformed reply or transport fault
 });
 

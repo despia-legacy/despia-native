@@ -22,7 +22,7 @@ export type ErrorCode =
   | 'bad_args' | 'rate_limited' | 'busy' | 'timeout' | 'cancelled' | 'navigated'
   | 'not_found' | 'permission_denied' | 'handler_error' | 'internal'
   | 'undeclared_dependency'
-  | 'not_in_app' | 'aborted'
+  | 'not_in_app' | 'unsupported_platform' | 'aborted'
   | (string & {});
 
 /** The error a failed call carries. */
@@ -438,6 +438,19 @@ export interface DespiaSurfaceError extends Error {
   code: DespiaSurfaceErrorCode;
 }
 
+/** The native `despia.ui` page API. Its members come from the app, so they are open; `supports` and `capabilities` are the package's. */
+export interface DespiaUi {
+  supports(tag: string): boolean;
+  capabilities(): unknown;
+  [member: string]: any;
+}
+
+/** `despia.module.<package>.<component>.<method>({ ref, ...args })`. */
+export interface DespiaModulePath {
+  (args?: { ref?: string; id?: string; [arg: string]: any }): Promise<any>;
+  readonly [segment: string]: DespiaModulePath;
+}
+
 export interface DespiaSurfaceApi {
   /**
    * Open a surface of this page in a native host. Opens are queued, one at a time.
@@ -534,6 +547,26 @@ interface DespiaFunction extends DespiaFeatures {
    * value (hence the open index signature). Read `window.surface` instead.
    */
   surface: DespiaSurfaceApi & { [key: string]: any };
+
+  /** True inside the Despia app (the app's `despia-native` class or `data-despia` on `<html>`, or its user agent). Correct at first render. */
+  readonly isNative: boolean;
+
+  /** `"ios"` or `"android"` in the app, `"web"` in a browser. */
+  readonly platform: 'ios' | 'android' | 'web';
+
+  /**
+   * The native `despia.ui` page API (mount, unmount, overlay, on, stats, ...) once the app has merged it, plus two members
+   * that also answer in a browser: `supports(tag)` is true when this build includes the component and this OS can mount it
+   * (false in a browser), and `capabilities()` lists what the build offers (empty in a browser).
+   */
+  readonly ui: DespiaUi;
+
+  /**
+   * An element method by its full package path: `despia.module.maps.view.camera({ ref: 'stops', zoom: 15 })`.
+   * The path is `<package>.<component>.<method>` (a component of two segments, such as `ui.picker.date`, also works).
+   * Rejects with an error whose `code` is `bad_args`, `unsupported_platform` (in a browser, or a build without `ui.call`), or the code the app answers.
+   */
+  readonly module: DespiaModulePath;
 
   /** Error class for rejections of the typed API. */
   readonly DespiaError: typeof DespiaError;
