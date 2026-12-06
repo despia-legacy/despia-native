@@ -14,7 +14,7 @@ export const stop: () => void = watchDespiaElements();
 type VueMap = InstanceType<GlobalComponents['DespiaMapsView']>;
 type VueMapByTag = InstanceType<GlobalComponents['despia-maps-view']>;
 export const vueOk: VueMap['$props'] = {
-  class: 'h-64', id: 'm', markers: [{ id: 'a' }], mapType: 'satellite', userLocation: true,
+  class: 'h-64', id: 'm', markers: [{ id: 'a', lat: 1, lng: 2 }], mapType: 'satellite', userLocation: true,
   onMaptap: (e) => { const at: number = e.detail.lat + e.detail.lng; return void at; },
   onMarkertap: (e) => { const id: string = e.detail.id; return void id; }
 };
@@ -33,7 +33,7 @@ export const vueUnknown: VueMap['$props'] = { torch: true };
 // Svelte: <despia-maps-view bind:this={map} pins={rows} onmaptap={...}> is checked against this.
 type SvelteMap = SvelteHTMLElements['despia-maps-view'];
 export const svelteOk: SvelteMap = {
-  class: 'h-64', id: 'm', markers: [{ id: 'a' }], mapType: 'satellite', userLocation: true,
+  class: 'h-64', id: 'm', markers: [{ id: 'a', lat: 1, lng: 2 }], mapType: 'satellite', userLocation: true,
   onmaptap: (e) => { const at: number = e.detail.lat + e.detail.lng; return void at; },
   onmarkertap: (e) => { const id: string = e.detail.id; return void id; }
 };
