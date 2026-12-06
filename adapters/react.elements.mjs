@@ -6,21 +6,10 @@ import {
 } from 'react';
 import despia from 'despia-native';
 import { ELEMENTS } from './elements.table.mjs';
+import { upgradeOwnProperties } from './elements.upgrade.mjs';
 
 // A layout effect warns while rendering on a server; there is nothing to lay out there.
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-
-// A property set before the element class is defined becomes an own property that hides the class's accessor.
-// Once the tag is defined the own value is removed and set again through the accessor.
-function upgradeOwnProperties(el, props) {
-  props.forEach((name) => {
-    if (Object.prototype.hasOwnProperty.call(el, name)) {
-      const value = el[name];
-      delete el[name];
-      el[name] = value;
-    }
-  });
-}
 
 export function createDespiaElement(displayName, spec) {
   const propNames = spec.props;
