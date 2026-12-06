@@ -198,6 +198,8 @@ function generate(catalog) {
   return {
     'elements.d.ts': dts.join('\n'),
     'adapters/elements.table.mjs': table.join('\n'),
+    'adapters/elements.drawer.mjs': drawerModule(),
+    'adapters/elements.web.css': drawerSheet(),
     'adapters/react.elements.d.mts': react.join('\n'),
     'adapters/react.components.mjs': components.join('\n'),
     'adapters/vue.elements.d.mts': vueTypes(catalog),
@@ -206,6 +208,20 @@ function generate(catalog) {
     'adapters/preact.elements.d.mts': jsxTypes(catalog, 'preact'),
     ...require('./elements-alq')(catalog, { HEADER, pascal, tsType })
   };
+}
+
+// The web behaviour class of the drawer (NC44) as an ES module: the source copied from despia-legacy/convert
+// (catalog/web/drawer-element.js, see catalog/SOURCE), unchanged, with the CommonJS export it ends in bound to a local.
+function drawerModule() {
+  const source = fs.readFileSync(path.join(ROOT, 'catalog', 'web', 'drawer-element.js'), 'utf8');
+  return [`// ${HEADER.replace('catalog/ui-components.json', 'catalog/web/drawer-element.js')}`,
+    'const module = { exports: {} };', source.replace(/\s+$/, ''), 'export default module.exports;', ''].join('\n');
+}
+
+// The sheet that draws the drawer in a browser (closed: hidden, open: a bottom or side sheet), published as despia-native/elements.css.
+function drawerSheet() {
+  const css = fs.readFileSync(path.join(ROOT, 'catalog', 'web', 'drawer.css'), 'utf8');
+  return `/* ${HEADER.replace('catalog/ui-components.json', 'catalog/web/drawer.css')} */\n` + css;
 }
 
 function main(argv) {
