@@ -3,7 +3,7 @@ import { component$, useSignal, useVisibleTask$ } from '@builder.io/qwik';
 import { setDespiaProps } from 'despia-native/qwik';
 import type { DespiaMapsViewElement } from 'despia-native/types';
 
-export default component$(({ rows }: { rows: unknown[] }) => {
+export default component$(({ rows }: { rows: DespiaMapsViewElement['markers'] }) => {
   const map = useSignal<DespiaMapsViewElement>();
   useVisibleTask$(({ track }) => {
     track(() => rows);
