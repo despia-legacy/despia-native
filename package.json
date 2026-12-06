@@ -79,9 +79,9 @@
     "scripts": {
         "build": "node scripts/build.js",
         "generate": "node scripts/generate-features.js && node scripts/generate-elements.js",
-        "test": "node scripts/generate-features.js --check && node scripts/generate-elements.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types && tsc -p test/types/adapters && tsc -p test/types/react-elements",
+        "test": "node scripts/generate-features.js --check && node scripts/generate-elements.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types && tsc -p test/types/adapters && tsc -p test/types/react-elements && tsc -p test/types/elements-alq",
         "prepublishOnly": "npm test",
-        "test:browser": "node test/browser/surface-styles.browser.js && node test/browser/adapters.browser.js && node test/browser/react-elements.browser.js"
+        "test:browser": "node test/browser/surface-styles.browser.js && node test/browser/adapters.browser.js && node test/browser/react-elements.browser.js && node test/browser/elements-angular-lit-qwik.browser.js"
     },
     "files": [
         "index.js",

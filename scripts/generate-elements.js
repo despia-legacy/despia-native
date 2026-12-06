@@ -104,7 +104,8 @@ function generate(catalog) {
     'elements.d.ts': dts.join('\n'),
     'adapters/elements.table.mjs': table.join('\n'),
     'adapters/react.elements.d.mts': react.join('\n'),
-    'adapters/react.components.mjs': components.join('\n')
+    'adapters/react.components.mjs': components.join('\n'),
+    ...require('./elements-alq')(catalog, { HEADER, pascal, tsType })
   };
 }
 
