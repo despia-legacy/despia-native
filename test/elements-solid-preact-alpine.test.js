@@ -133,3 +133,38 @@ test('writeProps writes once per change and applies a late definition through th
     cancel();
   } finally { delete global.customElements; }
 });
+
+test('a property that was set and is removed or undefined is reset (Preact, Alpine, and the shared write the React wrapper uses)', async () => {
+  const { h } = await import('preact');
+  const { writeProps, setNames } = await load('elements.write.mjs');
+  await load('preact.mjs');
+  const rows = [1];
+  const el = {};
+  h('despia-maps-view', { markers: rows, mapType: 'hybrid' }).ref(el);
+  assert.equal(el.markers, rows);
+  // The next render has no markers, and mapType is undefined.
+  h('despia-maps-view', { mapType: undefined }).ref(el);
+  assert.equal(el.markers, undefined);
+  assert.equal(el.mapType, undefined);
+
+  const shared = { markers: rows };
+  writeProps(shared, 'despia-maps-view', { markers: rows });
+  writeProps(shared, 'despia-maps-view', { markers: undefined }, setNames({ markers: rows }));
+  assert.equal(shared.markers, undefined);
+  const other = { markers: rows };
+  writeProps(other, 'despia-maps-view', { markers: undefined });
+  assert.equal(other.markers, rows, 'a name that was never written is left alone');
+
+  const { elements } = await load('alpine.mjs');
+  const directives = {};
+  elements({ directive: (name, handler) => { directives[name] = handler; } });
+  const target = { localName: 'despia-maps-view' };
+  let next = rows;
+  let rerun = () => {};
+  directives.prop(target, { value: 'markers', expression: 'x' },
+    { effect: (fn) => { rerun = fn; fn(); }, evaluateLater: () => (cb) => cb(next), cleanup: () => {} });
+  assert.equal(target.markers, rows);
+  next = undefined;
+  rerun();
+  assert.equal(target.markers, undefined, 'x-prop resets a value that becomes undefined');
+});

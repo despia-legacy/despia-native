@@ -20,9 +20,11 @@ export function useSurface(options) {
 // element class is defined would become the text "[object Object]". For the despia- tags the declared properties are
 // taken out of the vnode and written onto the element after it is created, then again through the class's accessors
 // if the class is defined later. This does not depend on when the class is defined (the native shim defines it, and
-// it must stay free to). Events need nothing: `onmaptap` is a DOM listener for `maptap`.
+// it must stay free to). A property that was set and is later removed or undefined is reset, as in the React wrapper. Events need nothing: `onmaptap` is a DOM listener for `maptap`.
 import { options } from 'preact';
-import { propsOf, writeProps } from './elements.write.mjs';
+import { propsOf, setNames, writeProps } from './elements.write.mjs';
+
+const written = new WeakMap(); // element to the names set on it by the last render
 
 if (!options.__despiaElements) {
   options.__despiaElements = true;
@@ -31,22 +33,23 @@ if (!options.__despiaElements) {
     const names = typeof vnode.type === 'string' ? propsOf(vnode.type) : null;
     if (names && vnode.props) {
       const values = {};
-      let any = false;
       names.forEach((name) => {
-        if (name in vnode.props && vnode.props[name] !== undefined) { values[name] = vnode.props[name]; any = true; }
+        if (name in vnode.props) values[name] = vnode.props[name];
         delete vnode.props[name];
       });
-      if (any) {
-        const user = vnode.ref;
-        const tag = vnode.type;
-        let cancel = () => {};
-        vnode.ref = (el) => {
-          cancel();
-          cancel = el ? writeProps(el, tag, values) : () => {};
-          if (typeof user === 'function') user(el);
-          else if (user) user.current = el;
-        };
-      }
+      const user = vnode.ref;
+      const tag = vnode.type;
+      let cancel = () => {};
+      // Every render of a despia- tag writes through the ref, so a property that is gone from the props is reset.
+      vnode.ref = (el) => {
+        cancel();
+        if (el) {
+          cancel = writeProps(el, tag, values, written.get(el));
+          written.set(el, setNames(values));
+        } else cancel = () => {};
+        if (typeof user === 'function') user(el);
+        else if (user) user.current = el;
+      };
     }
     if (previous) previous(vnode);
   };

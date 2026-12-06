@@ -54,9 +54,11 @@ export function elements(Alpine) {
     const name = propName(el.localName, value);
     const evaluate = evaluateLater(expression);
     let cancel = () => {};
+    let was = [];
     effect(() => evaluate((next) => {
       cancel();
-      cancel = writeProps(el, el.localName, { [name]: next });
+      cancel = writeProps(el, el.localName, { [name]: next }, was); // undefined after a value resets it
+      was = next === undefined ? [] : [name];
     }));
     cleanup(() => cancel());
   });

@@ -3,8 +3,9 @@
 // Host cases of the component elements for Solid (prop: and on:), Preact (properties and on<event>) and Alpine
 // (x-effect, x-prop, x-on), in real Chromium. Each stack mounts a stub element (the page-side stand-in of the native
 // shim, test/browser/elements/fake-map.js), sets an array as a property, receives a DOM event with its detail, hands
-// the element out through its ref, applies values to an element whose class is defined late, and removes its
-// listener on unmount, with no console warning or error. The apps import the package from the tarball `npm pack` makes.
+// the element out through its ref, resets a property that is later removed, applies values to an element whose class
+// is defined late, and unmounts with no console warning or error. Alpine removes its listener with the element; Solid and
+// Preact drop the node and leave its listener on it (nothing in the page can reach it), and the remount is wired once. The apps import the package from the tarball `npm pack` makes.
 // Not part of `npm test` (it needs a browser). Run:
 //   npm install --ignore-scripts
 //   node test/browser/elements-solid-preact-alpine.browser.js            (the cases)
@@ -27,6 +28,7 @@ const PKG = path.join(WORK, 'node_modules', 'despia-native');
 // Each mutant breaks one thing; the cases must notice. `stacks` are the ones that must fail.
 const MUTANTS = {
   'property write is a no-op': { stacks: ['preact', 'alpine'], file: 'adapters/elements.write.mjs', from: 'el[name] = values[name];', to: 'void values;' },
+  'a removed property keeps its value': { stacks: ['preact'], file: 'adapters/elements.write.mjs', from: 'gone.forEach((name) => { if (el[name] !== undefined) el[name] = undefined; });', to: 'void gone;' },
   'late definition is not applied': { stacks: ['solid', 'alpine'], file: 'adapters/elements.write.mjs', from: 'upgradeOwnProperties(el, BY_TAG[tag]));', to: 'void el);' },
   'late write of a vnode property is skipped': { stacks: ['preact'], file: 'adapters/elements.write.mjs', from: 'upgradeOwnProperties(el, names); write();', to: 'void names;' },
   'solid prop: written as an attribute': { stacks: ['solid'], fixture: ['prop:markers={rows()}', 'attr:markers={String(rows())}'] }
@@ -125,6 +127,13 @@ async function run(name, browser, base) {
   await page.evaluate(() => window.__page.setRows([{ id: 'b', lat: 3, lng: 4 }]));
   await settle(page);
   assert.equal(await page.evaluate(() => document.getElementById('m').markers[0].id), 'b', name + ': a new array is written');
+  // A property that is removed is reset, so the native side drops the old value; set again, it is written again.
+  await page.evaluate(() => window.__page.setRows(undefined));
+  await settle(page);
+  assert.equal(await page.evaluate(() => document.getElementById('m').markers), undefined, name + ': a removed property is reset');
+  await page.evaluate(() => window.__page.setRows([{ id: 'b', lat: 3, lng: 4 }]));
+  await settle(page);
+  assert.equal(await page.evaluate(() => document.getElementById('m').markers[0].id), 'b', name + ': and written again');
   // The event reaches the handler with its detail, once per tap.
   await page.evaluate(() => document.getElementById('m').tap(5, 6));
   await settle(page);
