@@ -55,6 +55,49 @@ function validate(catalog) {
   }
 }
 
+// ---- Vue 3 and Svelte 5 typing (NC21). Each function returns the text of one file. ----
+
+function eventTypes(c) {
+  return Object.keys(c.events || {}).sort().map((e) => c.events[e].type);
+}
+
+function vueTypes(catalog) {
+  const out = [`// ${HEADER}`, '',
+    "import type { HTMLAttributes, ReservedProps } from 'vue';",
+    "import type * as E from '../elements';", '',
+    'type VueElement<El, Own> = new () => { $props: Own & Omit<HTMLAttributes, keyof Own> & ReservedProps; $el: El };', ''];
+  const entries = [];
+  for (const key of Object.keys(catalog.components).sort()) {
+    const c = catalog.components[key];
+    const name = pascal(c.tag);
+    out.push(`export interface ${name}VueProps {`);
+    for (const a of Object.keys(c.attributes || {}).sort()) out.push(`  ${a}?: E.${name}Element[${JSON.stringify(a)}];`);
+    for (const t of eventTypes(c)) out.push(`  on${t[0].toUpperCase() + t.slice(1)}?: (event: E.${name}EventMap[${JSON.stringify(t)}]) => void;`);
+    out.push('}', '');
+    entries.push(`    ${name}: VueElement<E.${name}Element, ${name}VueProps>;`, `    ${JSON.stringify(c.tag)}: VueElement<E.${name}Element, ${name}VueProps>;`);
+  }
+  out.push("declare module 'vue' {", '  interface GlobalComponents {', ...entries, '  }', '}', '');
+  return out.join('\n');
+}
+
+function svelteTypes(catalog) {
+  const out = [`// ${HEADER}`, '',
+    "import type { HTMLAttributes } from 'svelte/elements';",
+    "import type * as E from '../elements';", ''];
+  const entries = [];
+  for (const key of Object.keys(catalog.components).sort()) {
+    const c = catalog.components[key];
+    const name = pascal(c.tag);
+    out.push(`export interface ${name}SvelteProps {`);
+    for (const a of Object.keys(c.attributes || {}).sort()) out.push(`  ${a}?: E.${name}Element[${JSON.stringify(a)}];`);
+    for (const t of eventTypes(c)) out.push(`  on${t}?: (event: E.${name}EventMap[${JSON.stringify(t)}]) => void;`);
+    out.push('}', '');
+    entries.push(`    ${JSON.stringify(c.tag)}: ${name}SvelteProps & Omit<HTMLAttributes<E.${name}Element>, keyof ${name}SvelteProps>;`);
+  }
+  out.push("declare module 'svelte/elements' {", '  interface SvelteHTMLElements {', ...entries, '  }', '}', '');
+  return out.join('\n');
+}
+
 function generate(catalog) {
   validate(catalog);
   const dts = [`// ${HEADER}`, ''];
@@ -104,7 +147,9 @@ function generate(catalog) {
     'elements.d.ts': dts.join('\n'),
     'adapters/elements.table.mjs': table.join('\n'),
     'adapters/react.elements.d.mts': react.join('\n'),
-    'adapters/react.components.mjs': components.join('\n')
+    'adapters/react.components.mjs': components.join('\n'),
+    'adapters/vue.elements.d.mts': vueTypes(catalog),
+    'adapters/svelte.elements.d.mts': svelteTypes(catalog)
   };
 }
 
