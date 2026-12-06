@@ -51,6 +51,9 @@
         "./qwik": {
             "types": "./adapters/qwik.qwik.d.mts",
             "default": "./adapters/qwik.qwik.mjs"
+        },
+        "./types": {
+            "types": "./elements.d.ts"
         }
     },
     "keywords": [
@@ -75,15 +78,16 @@
     "license": "MIT",
     "scripts": {
         "build": "node scripts/build.js",
-        "generate": "node scripts/generate-features.js",
-        "test": "node scripts/generate-features.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types && tsc -p test/types/adapters",
+        "generate": "node scripts/generate-features.js && node scripts/generate-elements.js",
+        "test": "node scripts/generate-features.js --check && node scripts/generate-elements.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types && tsc -p test/types/adapters && tsc -p test/types/react-elements && tsc -p test/types/react-elements/tsconfig.nodenext.json",
         "prepublishOnly": "npm test",
-        "test:browser": "node test/browser/surface-styles.browser.js && node test/browser/adapters.browser.js"
+        "test:browser": "node test/browser/surface-styles.browser.js && node test/browser/adapters.browser.js && node test/browser/react-elements.browser.js"
     },
     "files": [
         "index.js",
         "index.d.ts",
         "features.d.ts",
+        "elements.d.ts",
         "README.md",
         "adapters"
     ],
@@ -95,6 +99,7 @@
         "@angular/platform-browser": "21.2.25",
         "@babel/core": "7.29.7",
         "@builder.io/qwik": "1.20.4",
+        "@types/react": "18.3.32",
         "alpinejs": "3.17.5",
         "babel-preset-solid": "1.9.12",
         "esbuild": "0.28.2",
