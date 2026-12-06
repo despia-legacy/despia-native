@@ -70,10 +70,12 @@ test('Preact: declared properties leave the vnode and are written onto the eleme
   const other = h('despia-maps-view', { markers: rows, ref: objectRef });
   other.ref(el);
   assert.equal(objectRef.current, el);
-  // Other tags, and component tags without a declared property, are left alone.
+  // Other tags are left alone.
   const div = h('div', { markers: rows });
   assert.equal(div.props.markers, rows);
-  assert.equal(h('despia-maps-view', { id: 'x' }).ref, undefined);
+  const bare = {};
+  h('despia-maps-view', { id: 'x' }).ref(bare);
+  assert.deepEqual(Object.keys(bare), [], 'no declared property, nothing written');
   assert.equal(typeof options.vnode, 'function');
 });
 
