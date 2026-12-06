@@ -203,7 +203,8 @@ function generate(catalog) {
     'adapters/vue.elements.d.mts': vueTypes(catalog),
     'adapters/svelte.elements.d.mts': svelteTypes(catalog),
     'adapters/solid.elements.d.mts': jsxTypes(catalog, 'solid'),
-    'adapters/preact.elements.d.mts': jsxTypes(catalog, 'preact')
+    'adapters/preact.elements.d.mts': jsxTypes(catalog, 'preact'),
+    ...require('./elements-alq')(catalog, { HEADER, pascal, tsType })
   };
 }
 
