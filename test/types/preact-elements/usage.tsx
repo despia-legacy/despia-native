@@ -4,7 +4,7 @@ import 'despia-native/preact';
 import type { DespiaMapsViewElement } from 'despia-native/types';
 import { useRef } from 'preact/hooks';
 
-export function Stops({ rows }: { rows: unknown[] }) {
+export function Stops({ rows }: { rows: { lat: number; lng: number; id?: string }[] }) {
   const map = useRef<DespiaMapsViewElement>(null);
   return (
     <div>

@@ -3,7 +3,7 @@
 import 'despia-native/solid';
 import type { DespiaMapsViewElement } from 'despia-native/types';
 
-export function Stops(props: { rows: unknown[] }) {
+export function Stops(props: { rows: { lat: number; lng: number; id?: string }[] }) {
   let map: DespiaMapsViewElement | undefined;
   return (
     <>
