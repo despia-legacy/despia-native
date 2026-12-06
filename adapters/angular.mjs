@@ -1,7 +1,15 @@
 // despia-native/angular
 // Plain functions with no decorators, to be called in an injection context (a field or the constructor).
-import { DestroyRef, ViewContainerRef, effect, inject, signal, untracked } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, DestroyRef, ViewContainerRef, effect, inject, signal, untracked } from '@angular/core';
 import { createSurfaceController } from './core.mjs';
+import { watchLateElements } from './elements.upgrade.mjs';
+
+// Component elements are custom elements: the component or module lists CUSTOM_ELEMENTS_SCHEMA in `schemas`, so `[markers]` and
+// `(maptap)` bind to them. The ahead-of-time compiler reads `schemas` statically and accepts only the symbol imported from
+// '@angular/core' there; DESPIA_ELEMENTS_SCHEMA is the same value for code the compiler does not read (TestBed, JIT).
+// Importing this module also upgrades elements whose class is defined after they were drawn.
+export const DESPIA_ELEMENTS_SCHEMA = CUSTOM_ELEMENTS_SCHEMA;
+watchLateElements();
 
 // A signal of the surface, or null while closed. options: an object, or a function of signals.
 export function injectSurface(options) {
