@@ -2,6 +2,9 @@
 // Alpine.plugin(surface), then: <template x-surface="{ host: 'sheet', open: show }"><div>...</div></template>
 // The template's single element is moved into the surface and keeps the scope around the template.
 import { createSurfaceController } from './core.mjs';
+import { propName, upgradeWhenDefined, writeProps } from './elements.write.mjs';
+
+upgradeWhenDefined(); // x-effect="$el.markers = rows" keeps working when the tag is defined after the element
 
 export default function surface(Alpine) {
   Alpine.directive('surface', (el, { expression }, { effect, evaluateLater, cleanup }) => {
@@ -41,3 +44,20 @@ export default function surface(Alpine) {
 }
 
 export { surface };
+
+// Alpine.plugin(elements), then <despia-maps-view x-prop:markers="rows" x-on:maptap="pick($event.detail)">.
+// The documented form `x-effect="$el.markers = rows"` needs no plugin; x-prop is the same write, once per change and
+// safe when the element class is defined after the element.
+export function elements(Alpine) {
+  Alpine.directive('prop', (el, { value, expression }, { effect, evaluateLater, cleanup }) => {
+    if (!value) { console.warn('x-prop needs a property name: x-prop:markers="rows".', el); return; }
+    const name = propName(el.localName, value);
+    const evaluate = evaluateLater(expression);
+    let cancel = () => {};
+    effect(() => evaluate((next) => {
+      cancel();
+      cancel = writeProps(el, el.localName, { [name]: next });
+    }));
+    cleanup(() => cancel());
+  });
+}

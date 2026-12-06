@@ -1,3 +1,4 @@
+import './preact.elements.d.mts'; // registers the JSX types of the component elements
 import type { DespiaSurface, UseSurfaceOptions } from './core.mjs';
 
 export type { DespiaSurface, UseSurfaceOptions };
