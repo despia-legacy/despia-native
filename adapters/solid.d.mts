@@ -1,3 +1,4 @@
+import './solid.elements.d.mts'; // registers the JSX types of the component elements (`prop:` and `on:` forms)
 import type { Accessor } from 'solid-js';
 import type { DespiaSurface, UseSurfaceOptions } from './core.mjs';
 

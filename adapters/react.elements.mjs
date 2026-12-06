@@ -6,7 +6,7 @@ import {
 } from 'react';
 import despia from 'despia-native';
 import { ELEMENTS } from './elements.table.mjs';
-import { upgradeOwnProperties } from './elements.upgrade.mjs';
+import { setNames, writeProps } from './elements.write.mjs';
 
 // A layout effect warns while rendering on a server; there is nothing to lay out there.
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -38,20 +38,9 @@ export function createDespiaElement(displayName, spec) {
     useIsoLayoutEffect(() => {
       const el = node.current;
       if (!el) return;
-      const names = Object.keys(values);
-      // A property that was set before and is undefined now is reset, so the native side drops the old value.
-      const gone = written.current.filter((name) => values[name] === undefined);
-      const write = () => {
-        names.forEach((name) => { if (values[name] !== undefined && el[name] !== values[name]) el[name] = values[name]; });
-        gone.forEach((name) => { if (el[name] !== undefined) el[name] = undefined; });
-      };
-      written.current = names.filter((name) => values[name] !== undefined);
-      write();
-      if (typeof customElements !== 'undefined' && !customElements.get(spec.tag)) {
-        let stale = false;
-        customElements.whenDefined(spec.tag).then(() => { if (!stale) { upgradeOwnProperties(el, names); write(); } });
-        return () => { stale = true; };
-      }
+      const before = written.current;
+      written.current = setNames(values);
+      return writeProps(el, spec.tag, values, before);
     });
 
     // One listener per declared event, for the life of the element; it calls the latest handler.

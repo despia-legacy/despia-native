@@ -116,6 +116,31 @@ function svelteTypes(catalog) {
   return out.join('\n');
 }
 
+// NC22: typed JSX for Solid (`prop:` and `on:` forms) and Preact (property names and `on<event>` handlers).
+// Each component becomes <Name>Solid / <Name>Preact props and an IntrinsicElements entry through module augmentation.
+function jsxTypes(catalog, framework) {
+  const solid = framework === 'solid';
+  const mod = solid ? 'solid-js' : 'preact';
+  const suffix = solid ? 'Solid' : 'Preact';
+  const out = [`// ${HEADER}`, '', `import type { JSX } from '${mod}';`, "import type * as E from '../elements';", ''];
+  const entries = [];
+  for (const key of Object.keys(catalog.components).sort()) {
+    const c = catalog.components[key];
+    const name = pascal(c.tag);
+    const own = [];
+    for (const a of Object.keys(c.attributes || {}).sort()) own.push(`  ${JSON.stringify((solid ? 'prop:' : '') + a)}?: E.${name}Element[${JSON.stringify(a)}];`);
+    for (const e of Object.keys(c.events || {}).sort()) {
+      const type = c.events[e].type;
+      own.push(`  ${JSON.stringify((solid ? 'on:' : 'on') + type)}?: (event: E.${name}EventMap[${JSON.stringify(type)}]) => void;`);
+    }
+    out.push(`export interface ${name}${suffix}Own {`, ...own, '}');
+    out.push(`export type ${name}${suffix}Props = Omit<JSX.HTMLAttributes<E.${name}Element>, keyof ${name}${suffix}Own> & ${name}${suffix}Own;`, '');
+    entries.push(`      ${JSON.stringify(c.tag)}: ${name}${suffix}Props;`);
+  }
+  out.push(`declare module '${mod}' {`, '  namespace JSX {', '    interface IntrinsicElements {', ...entries, '    }', '  }', '}', '', 'export {};', '');
+  return out.join('\n');
+}
+
 function generate(catalog) {
   validate(catalog);
   const dts = [`// ${HEADER}`, ''];
@@ -176,7 +201,9 @@ function generate(catalog) {
     'adapters/react.elements.d.mts': react.join('\n'),
     'adapters/react.components.mjs': components.join('\n'),
     'adapters/vue.elements.d.mts': vueTypes(catalog),
-    'adapters/svelte.elements.d.mts': svelteTypes(catalog)
+    'adapters/svelte.elements.d.mts': svelteTypes(catalog),
+    'adapters/solid.elements.d.mts': jsxTypes(catalog, 'solid'),
+    'adapters/preact.elements.d.mts': jsxTypes(catalog, 'preact')
   };
 }
 
