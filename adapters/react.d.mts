@@ -1,9 +1,9 @@
 import type { RefObject } from 'react';
 import type { DespiaSurface, UseSurfaceOptions } from './core.mjs';
-import type { DespiaElementTagNameMap } from '../elements';
+import type { DespiaElementTagNameMap } from '../elements.js';
 
 export type { DespiaSurface, UseSurfaceOptions };
-export * from './react.elements.d.mts';
+export * from './react.elements.mjs';
 
 /** The surface for these options, or `null` while closed. Draw into it with `createPortal`. */
 export function useSurface(options: UseSurfaceOptions | null): DespiaSurface | null;

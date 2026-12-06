@@ -24,8 +24,26 @@ function pascal(text) {
   return text.split(/[-_.]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 }
 
+const SHAPE = { string: 'string', number: 'number', bool: 'boolean', boolean: 'boolean', array: 'unknown[]', object: 'Record<string, unknown>', any: 'unknown' };
+
+// One field of a declared shape: "number", "string?", "enum:a,b".
+function shapeFieldType(text) {
+  const name = String(text).replace(/\?$/, '');
+  if (name.startsWith('enum:')) return name.slice(5).split(',').map((v) => JSON.stringify(v)).join(' | ');
+  return SHAPE[name] || 'unknown';
+}
+
+function shapeType(shape) {
+  const names = Object.keys(shape).sort();
+  return '{ ' + names.map((n) => `${JSON.stringify(n)}${/\?$/.test(String(shape[n])) ? '?' : ''}: ${shapeFieldType(shape[n])}`).join('; ') + ' }';
+}
+
 function tsType(spec) {
   if (!spec || typeof spec !== 'object') return 'unknown';
+  if (spec.shape && typeof spec.shape === 'object' && !Array.isArray(spec.shape)) {
+    if (spec.type === 'object') return shapeType(spec.shape);
+    if (spec.type === 'array') return `Array<${shapeType(spec.shape)}>`;
+  }
   if (spec.type === 'enum') return spec.values && spec.values.length ? spec.values.map((v) => JSON.stringify(v)).join(' | ') : 'string';
   return TS[spec.type] || 'unknown';
 }
@@ -60,8 +78,8 @@ function generate(catalog) {
   const dts = [`// ${HEADER}`, ''];
   const table = [`// ${HEADER}`, '', 'export const ELEMENTS = {'];
   const react = [`// ${HEADER}`, '',
-    "import type { ForwardRefExoticComponent, HTMLAttributes, RefAttributes } from 'react';",
-    "import type * as E from '../elements';", '',
+    "import type { ClassAttributes, ForwardRefExoticComponent, HTMLAttributes, RefAttributes } from 'react';",
+    "import type * as E from '../elements.js';", '',
     "type Base = Omit<HTMLAttributes<HTMLElement>, 'onChange'> & { class?: string };", ''];
   const map = [];
   for (const key of Object.keys(catalog.components).sort()) {
@@ -97,6 +115,15 @@ function generate(catalog) {
   dts.push('export interface DespiaElementTagNameMap {', ...map, '}', '',
     'declare global {', '  interface HTMLElementTagNameMap extends DespiaElementTagNameMap {}', '}', '');
   table.push('};', '');
+  react.push("declare module 'react' {", '  namespace JSX {', '    interface IntrinsicElements {');
+  for (const key of Object.keys(catalog.components).sort()) {
+    const c = catalog.components[key];
+    const name = pascal(c.tag);
+    const props = Object.keys(c.attributes || {}).sort().map((a) => `${a}?: E.${name}Element[${JSON.stringify(a)}]`);
+    const events = Object.keys(c.events || {}).sort().map((e) => `on${c.events[e].type}?: (event: E.${name}EventMap[${JSON.stringify(c.events[e].type)}]) => void`);
+    react.push(`      ${JSON.stringify(c.tag)}: Base & ClassAttributes<E.${name}Element> & { ${props.concat(events).join('; ')} };`);
+  }
+  react.push('    }', '  }', '}', '');
   const names = Object.keys(catalog.components).sort().map((k) => pascal(catalog.components[k].tag));
   const components = [`// ${HEADER}`, '', "import { DespiaElements } from './react.elements.mjs';", '',
     `export const { ${names.join(', ')} } = DespiaElements;`, ''];

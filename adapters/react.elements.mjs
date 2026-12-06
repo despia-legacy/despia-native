@@ -28,6 +28,7 @@ export function createDespiaElement(displayName, spec) {
   const component = forwardRef(function DespiaElement(props, forwardedRef) {
     const node = useRef(null);
     const handlers = useRef({});
+    const written = useRef([]);
     const attrs = {};
     const values = {};
     handlers.current = {};
@@ -49,7 +50,13 @@ export function createDespiaElement(displayName, spec) {
       const el = node.current;
       if (!el) return;
       const names = Object.keys(values);
-      const write = () => names.forEach((name) => { if (values[name] !== undefined && el[name] !== values[name]) el[name] = values[name]; });
+      // A property that was set before and is undefined now is reset, so the native side drops the old value.
+      const gone = written.current.filter((name) => values[name] === undefined);
+      const write = () => {
+        names.forEach((name) => { if (values[name] !== undefined && el[name] !== values[name]) el[name] = values[name]; });
+        gone.forEach((name) => { if (el[name] !== undefined) el[name] = undefined; });
+      };
+      written.current = names.filter((name) => values[name] !== undefined);
       write();
       if (typeof customElements !== 'undefined' && !customElements.get(spec.tag)) {
         let stale = false;

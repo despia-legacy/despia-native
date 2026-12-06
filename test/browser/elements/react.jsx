@@ -22,17 +22,22 @@ function Page({ lateDefine }) {
   const [rows, setRows] = useState([{ id: 'a', lat: 1, lng: 2 }]);
   const [taps, setTaps] = useState(0);
   const [show, setShow] = useState(true);
-  window.__page = { ref, setRows, setShow, rows: () => rows, taps: () => taps };
+  const [tick, setTick] = useState(0);
+  const [useRows, setUseRows] = useState(true);
+  window.__page = { ref, setRows, setShow, setTick, setUseRows, cbEl: () => window.__cbEl, rows: () => rows, taps: () => taps };
   return (
     <div>
       <span id="native">{String(native)}</span>
       <span id="taps">{taps}</span>
       {show && (
         <DespiaMapsView
-          ref={ref} id="m" className="h-64 w-1/2" aria-label="Stops" markers={rows} mapType="satellite"
-          onMapTap={(e) => { log.push('tap ' + e.detail.lat + ',' + e.detail.lng); setTaps((n) => n + 1 + (taps > 100 ? 1 : 0)); }}
+          ref={ref} id="m" className="h-64 w-1/2" aria-label="Stops" markers={useRows ? rows : undefined} mapType="satellite"
+          onMapTap={(e) => { log.push('tap ' + e.detail.lat + ',' + e.detail.lng + ' ' + rows[0].id); setTaps((n) => n + 1 + (taps > 100 ? 1 : 0)); }}
         />
       )}
+      <span id="tick">{tick}</span>
+      <DespiaMapsView id="cb" ref={(el) => { window.__cbEl = el; }} markers={rows} />
+      {React.version.startsWith('19.') && <despia-maps-view id="bare" markers={rows} onmaptap={(e) => log.push('bare ' + e.detail.lat)} />}
       <DespiaCameraView id="cam" facing="front" />
     </div>
   );

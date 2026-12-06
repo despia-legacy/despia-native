@@ -3,10 +3,10 @@
 import { DespiaCameraView, DespiaMapsView, useDespiaRef, useNative } from 'despia-native/react';
 import type { DespiaElementTagNameMap, DespiaMapsViewElement } from 'despia-native/types';
 
-export function Stops({ rows }: { rows: unknown[] }) {
+export function Stops({ rows }: { rows: Array<{ lat: number; lng: number; id?: string }> }) {
   const map = useDespiaRef<'despia-maps-view'>();
   const native: boolean = useNative();
-  const lat: number | undefined = map.current?.region.lat as number | undefined;
+  const lat: number | undefined = map.current?.region.lat;
   return (
     <div>
       <DespiaMapsView
@@ -21,6 +21,14 @@ export function Stops({ rows }: { rows: unknown[] }) {
       {native && lat !== undefined ? <DespiaCameraView facing="front" zoom={2} /> : null}
       {/* @ts-expect-error mapType takes the declared values only */}
       <DespiaMapsView mapType="neon" />
+      <DespiaMapsView markers={[{ lat: 1, lng: 2, title: 'x' }]} camera={{ lat: 1, lng: 2, zoom: 3 }} />
+      {/* @ts-expect-error a marker needs numbers for lat and lng */}
+      <DespiaMapsView markers={[{ lat: 'x', lng: 2 }]} />
+      {/* @ts-expect-error a camera needs lng */}
+      <DespiaMapsView camera={{ lat: 1 }} />
+      <despia-maps-view markers={[{ lat: 1, lng: 2 }]} onmaptap={(e) => { const lat: number = e.detail.lat; return void lat; }} />
+      {/* @ts-expect-error the bare tag types its properties too */}
+      <despia-maps-view mapType="neon" />
       {/* @ts-expect-error markers is an array */}
       <DespiaMapsView markers="a,b" />
       {/* @ts-expect-error mapTap carries lat and lng, not a name */}

@@ -69,16 +69,31 @@ async function run(name, browser, base) {
   assert.equal(first.refIsEl, true, name + ': the ref is the element');
   assert.equal(first.camera, 'DESPIA-CAMERA-VIEW');
   // Writes happen once per change, not once per render.
-  await page.evaluate(() => { window.__before = document.getElementById('m')._writes; window.__page.setRows(window.__page.rows()); });
+  await page.evaluate(() => { window.__before = document.getElementById('m')._writes; window.__page.setTick(1); });
   await settle(page);
+  assert.equal(await page.textContent('#tick'), '1', name + ': the component rendered again');
   assert.equal(await page.evaluate(() => document.getElementById('m')._writes - window.__before), 0, name + ': an unchanged value is not written again');
   await page.evaluate(() => window.__page.setRows([{ id: 'b', lat: 3, lng: 4 }]));
   await settle(page);
   assert.equal(await page.evaluate(() => document.getElementById('m').markers[0].id), 'b', name + ': a new array is written');
+  // A callback ref receives the element.
+  assert.equal(await page.evaluate(() => window.__cbEl === document.getElementById('cb')), true, name + ': a callback ref gets the element');
+  // A property that goes back to undefined is reset on the element.
+  await page.evaluate(() => window.__page.setUseRows(false));
+  await settle(page);
+  assert.equal(await page.evaluate(() => document.getElementById('m').markers), undefined, name + ': an undefined prop is reset');
+  await page.evaluate(() => window.__page.setUseRows(true));
+  await settle(page);
+  // React 19 may use the tag itself.
+  if (name === 'react19') {
+    assert.equal(await page.evaluate(() => document.getElementById('bare').markers === window.__page.rows()), true, 'react19: the bare tag gets the array as a property');
+    await page.evaluate(() => document.getElementById('bare').tap(1, 1));
+    assert.equal(await page.evaluate(() => window.__log.includes('bare 1')), true, 'react19: the bare tag event');
+  }
   // The event reaches the handler, with detail, once per tap even under StrictMode.
   await page.evaluate(() => document.getElementById('m').tap(5, 6));
   await settle(page);
-  assert.deepEqual(await page.evaluate(() => window.__log), ['tap 5,6']);
+  assert.deepEqual(await page.evaluate(() => window.__log.filter((l) => l.startsWith('tap'))), ['tap 5,6 b'], name + ': the handler is the one of the latest render');
   assert.equal(await page.textContent('#taps'), '1');
   // Unmount removes the listener; a second element after remount is wired again.
   await page.evaluate(() => { window.__old = document.getElementById('m'); window.__page.setShow(false); });
