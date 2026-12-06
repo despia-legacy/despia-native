@@ -914,3 +914,45 @@ function Stops({ rows }) {
 ```
 
 Types for every component are in `despia-native/types` (`DespiaMapsViewElement`, `DespiaElementTagNameMap`, and `HTMLElementTagNameMap` gains the `despia-*` tags).
+
+## Component elements for Vue 3 (`despia-native/vue`)
+
+The components are custom elements; Vue needs to know that, and `despia-native/vue` types every one of them for templates.
+
+```js
+// vite.config.js
+import vue from '@vitejs/plugin-vue';
+import { isDespiaElement } from 'despia-native/vue';
+export default { plugins: [vue({ template: { compilerOptions: { isCustomElement: isDespiaElement } } })] };
+```
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+const rows = ref([{ id: 'a', lat: 52.52, lng: 13.4 }]);
+const map = ref<HTMLElementTagNameMap['despia-maps-view']>();
+</script>
+<template>
+  <despia-maps-view ref="map" class="h-64 w-1/2" :markers="rows" mapType="satellite" @maptap="(e) => select(e.detail)" />
+  <button @click="map?.camera({ zoom: 15 })">Zoom</button>
+</template>
+```
+
+- Vue sets a DOM property when the element has one (`key in el`), so arrays and objects pass through as they are. Write multi-word properties in camelCase (`mapType`); `map-type` is an attribute.
+- Types: `GlobalComponents` gains every component (`DespiaMapsView` and `'despia-maps-view'`) with typed properties and `onMaptap`-style event props (the DOM event name with `on`). Volar checks `@maptap` and `:markers` against them. `DespiaMapsViewVueProps` and the other prop types are exported.
+- If the element class is defined after your app mounts, add `app.use(DespiaElements)` and bind arrays and objects with `.prop` (`:markers.prop="rows"`). Values written before the definition are applied through the accessor once it exists. When the class is defined first (the app's native shim does this before your code), neither is needed.
+
+## Component elements for Svelte 5 (`despia-native/svelte`)
+
+```svelte
+<script lang="ts">
+  let rows = $state.raw([{ id: 'a', lat: 52.52, lng: 13.4 }]);
+  let map: HTMLElementTagNameMap['despia-maps-view'];
+</script>
+<despia-maps-view bind:this={map} class="h-64 w-1/2" markers={rows} mapType="satellite" onmaptap={(e) => select(e.detail)}></despia-maps-view>
+<button onclick={() => map.camera({ zoom: 15 })}>Zoom</button>
+```
+
+- Svelte writes an attribute as a property when the element has one, so arrays and objects pass through (use `$state.raw` when the element should receive the very array you hold).
+- Types: `SvelteHTMLElements` gains every tag, with typed properties and `onmaptap`-style event props, and `bind:this` is typed through `HTMLElementTagNameMap`. `DespiaMapsViewSvelteProps` and the other prop types are exported.
+- If the element class is defined after your app mounts, call `watchDespiaElements()` once at start. Properties Svelte wrote before the definition are applied through the accessor once it exists.
