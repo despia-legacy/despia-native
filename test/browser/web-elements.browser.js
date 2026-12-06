@@ -3,6 +3,7 @@
 // NC44 browser proof (`modal-drawer-browser-fallback`): despia-native/elements gives <despia-ui-drawer> its web behaviour in real
 // Chromium. The drawer runs show, close and setDetent and fires open, close and detentchange; a modal drawer with <template slot>
 // content and one with a same-app src show that content; a tag that already has a class (the shim's, in the app) is kept.
+// The sheet is the package's own despia-native/elements.css, read from the path its export names.
 // Not part of `npm test` (it needs a browser). Run:
 //   NODE_PATH=<dir with playwright-core> PLAYWRIGHT_BROWSERS_PATH=<browsers> node test/browser/web-elements.browser.js
 
@@ -45,7 +46,7 @@ const FILES = {
   '/': ['text/html', PAGE],
   '/shim': ['text/html', SHIM_PAGE],
   '/panel.html': ['text/html', '<!doctype html><html><body><h1 id="panel">Account panel</h1></body></html>'],
-  '/drawer.css': ['text/css', read('catalog/web/drawer.css')],
+  '/drawer.css': ['text/css', read(require('../../package.json').exports['./elements.css'].default.slice(2))],
   '/elements.web.mjs': ['text/javascript', read('adapters/elements.web.mjs')],
   '/elements.drawer.mjs': ['text/javascript', read('adapters/elements.drawer.mjs')]
 };

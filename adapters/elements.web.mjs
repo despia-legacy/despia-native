@@ -5,6 +5,7 @@
 // classes are registered only for a tag nothing has defined yet: in the app the shim defines the tags it owns at document start,
 // so the shim's native class stays and this package never replaces it.
 //
+//   import 'despia-native/elements.css';                  // the sheet: a closed drawer is hidden, an open one is a bottom or side sheet
 //   import 'despia-native/elements';                      // registers every behaviour that has no class yet, in this window
 //   import { register } from 'despia-native/elements';
 //   register(window, { surfaces });                       // surfaces: { open(options) } like despia.surface (default: despia.surface)

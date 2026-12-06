@@ -16,7 +16,7 @@ const NAMES = ['vanilla', 'react', 'preact', 'vue', 'svelte', 'solid', 'alpine',
 test('adapters: every framework has a subpath, with types, and both files are published', () => {
   const report = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' }));
   const published = report[0].files.map((f) => './' + f.path);
-  assert.deepStrictEqual(Object.keys(pkg.exports).filter((k) => k !== '.' && k !== './types' && k !== './elements').sort(), NAMES.map((n) => './' + n).sort());
+  assert.deepStrictEqual(Object.keys(pkg.exports).filter((k) => k !== '.' && k !== './types' && !k.startsWith('./elements')).sort(), NAMES.map((n) => './' + n).sort());
   for (const name of NAMES) {
     const entry = pkg.exports['./' + name];
     for (const file of [entry.types, entry.default]) assert.ok(published.includes(file), file);

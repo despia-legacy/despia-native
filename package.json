@@ -56,6 +56,9 @@
             "types": "./adapters/elements.web.d.mts",
             "default": "./adapters/elements.web.mjs"
         },
+        "./elements.css": {
+            "default": "./adapters/elements.web.css"
+        },
         "./types": {
             "types": "./elements.d.ts"
         }

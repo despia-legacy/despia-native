@@ -18,6 +18,16 @@ test('the package map publishes ./elements, and the files it names exist', () =>
   assert.ok(entry);
   for (const f of [entry.types, entry.default]) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
   assert.ok(pkg.files.includes('adapters'));
+  assert.equal(pkg.exports['./elements.css'].default, './adapters/elements.web.css');
+});
+
+test('the drawer sheet is generated from the copied sheet and published with the package', () => {
+  const sheet = generate(catalog())['adapters/elements.web.css'];
+  assert.ok(sheet.includes(fs.readFileSync(path.join(ROOT, 'catalog', 'web', 'drawer.css'), 'utf8')));
+  assert.equal(fs.readFileSync(path.join(ROOT, 'adapters', 'elements.web.css'), 'utf8'), sheet);
+  const report = JSON.parse(require('child_process').execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' }));
+  const files = report[0].files.map((f) => f.path);
+  for (const f of ['adapters/elements.web.mjs', 'adapters/elements.drawer.mjs', 'adapters/elements.web.css', 'adapters/elements.web.d.mts']) assert.ok(files.includes(f), f);
 });
 
 test('the drawer module is the copied class, unchanged, as an ES module', () => {
