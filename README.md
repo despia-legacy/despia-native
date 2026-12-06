@@ -898,3 +898,19 @@ No dependencies, no initialization, no lifecycle to manage.
 ## Support
 
 [npm@despia.com](mailto:npm@despia.com)
+
+## Component elements for React (`despia-native/react`)
+
+Every native component is a custom element (`<despia-maps-view>`). `despia-native/react` exports one wrapper per component, generated from the component catalog (`catalog/ui-components.json`, rebuilt with `npm run generate`). A wrapper assigns props as properties (arrays and objects pass through as they are), turns each `onX` prop into a DOM listener for the component's event, and forwards the ref to the element. It works in React 18 and 19. React 19 may also use the tag itself.
+
+```jsx
+import { DespiaMapsView, useDespiaRef, useNative } from 'despia-native/react';
+
+function Stops({ rows }) {
+  const map = useDespiaRef('despia-maps-view');   // the element, typed with its properties and methods
+  const native = useNative();                      // despia.isNative, false while hydrating
+  return <DespiaMapsView ref={map} className="h-64 w-1/2" markers={rows} onMapTap={(e) => select(e.detail)} />;
+}
+```
+
+Types for every component are in `despia-native/types` (`DespiaMapsViewElement`, `DespiaElementTagNameMap`, and `HTMLElementTagNameMap` gains the `despia-*` tags).

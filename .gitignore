@@ -101,3 +101,4 @@ Thumbs.db
 
 # Built by the adapter browser tests
 test/browser/.consumer/
+test/browser/.consumer-elements/

@@ -1,0 +1,936 @@
+{
+  "components": {
+    "camera.ar": {
+      "a11y": "page",
+      "attributes": {
+        "mode": {
+          "default": "world",
+          "description": "world tracks the surroundings with the back camera; face tracks faces with the front camera (TrueDepth on iOS). Changing it remounts the view.",
+          "type": "enum",
+          "values": [
+            "world",
+            "face"
+          ]
+        },
+        "planes": {
+          "default": "horizontal",
+          "description": "Which planes world mode detects. Ignored in face mode. Changing it remounts the view.",
+          "type": "enum",
+          "values": [
+            "none",
+            "horizontal",
+            "vertical",
+            "both"
+          ]
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "An augmented reality camera view: ARKit on iOS, ARCore on Android where the device has it. World tracking with plane detection, or face tracking. It draws the camera image and reports tracking facts as events; it draws no virtual content. The view never asks for camera permission: without it the slot fails with permission_required and the page asks first through the permission bridge.",
+      "events": {
+        "anchors": {
+          "payload": {
+            "faces": {
+              "min": 0,
+              "type": "number"
+            },
+            "planes": {
+              "min": 0,
+              "type": "number"
+            }
+          },
+          "type": "anchors"
+        },
+        "state": {
+          "payload": {
+            "code": {
+              "description": "Only with state failed. permission_denied is ARKit's cameraUnauthorized (iOS); host_unavailable is Android only (no lifecycle owner to bind to).",
+              "platformOnly": {
+                "host_unavailable": "android",
+                "permission_denied": "ios"
+              },
+              "type": "enum",
+              "values": [
+                "host_unavailable",
+                "camera_unavailable",
+                "session_failed",
+                "permission_denied"
+              ]
+            },
+            "mode": {
+              "type": "enum",
+              "values": [
+                "world",
+                "face"
+              ]
+            },
+            "state": {
+              "type": "enum",
+              "values": [
+                "running",
+                "interrupted",
+                "failed"
+              ]
+            }
+          },
+          "type": "state"
+        },
+        "tracking": {
+          "payload": {
+            "reason": {
+              "description": "Why tracking is limited; none when it is normal or not available. relocalizing is ARKit's, insufficientLight and cameraUnavailable are ARCore's.",
+              "platformOnly": {
+                "cameraUnavailable": "android",
+                "insufficientLight": "android",
+                "relocalizing": "ios"
+              },
+              "type": "enum",
+              "values": [
+                "none",
+                "initializing",
+                "excessiveMotion",
+                "insufficientFeatures",
+                "insufficientLight",
+                "relocalizing",
+                "cameraUnavailable",
+                "unknown"
+              ]
+            },
+            "state": {
+              "type": "enum",
+              "values": [
+                "normal",
+                "limited",
+                "notAvailable"
+              ]
+            }
+          },
+          "type": "tracking"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {
+        "perDocument": 1
+      },
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "permission_denied",
+        "permission_required",
+        "unavailable_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-camera-ar",
+      "web": null
+    },
+    "camera.view": {
+      "a11y": "page",
+      "attributes": {
+        "facing": {
+          "default": "back",
+          "description": "Which camera. Changing it remounts the view.",
+          "type": "enum",
+          "values": [
+            "back",
+            "front"
+          ]
+        },
+        "filter": {
+          "default": "none",
+          "description": "Colour filter drawn on the GPU. Changing it remounts the view.",
+          "type": "enum",
+          "values": [
+            "none",
+            "mono",
+            "sepia",
+            "invert",
+            "warm",
+            "cool"
+          ]
+        },
+        "fit": {
+          "default": "fill",
+          "description": "fill crops the picture to the box, fit shows all of it. Changes in place.",
+          "type": "enum",
+          "values": [
+            "fill",
+            "fit"
+          ]
+        },
+        "torch": {
+          "default": false,
+          "description": "Torch on, where the camera has one. Changes in place.",
+          "type": "bool"
+        },
+        "zoom": {
+          "default": 1,
+          "description": "Zoom ratio. A number that is not finite is refused with bad_options; a finite one is clamped to 1..10 and then to what the lens supports. Changes in place.",
+          "max": 10,
+          "min": 1,
+          "type": "number"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A live camera preview drawn by the platform (AVFoundation on iOS, CameraX on Android) inside the slot box, with an optional colour filter, zoom and torch. The view never asks for camera permission: without it the slot fails with permission_required and the page asks first through the permission bridge.",
+      "events": {
+        "state": {
+          "payload": {
+            "code": {
+              "description": "Only with state failed. host_unavailable, bind_failed and camera_error come from CameraX (Android); session_failed from an AVFoundation runtime error (iOS).",
+              "platformOnly": {
+                "bind_failed": "android",
+                "camera_error": "android",
+                "host_unavailable": "android",
+                "session_failed": "ios"
+              },
+              "type": "enum",
+              "values": [
+                "host_unavailable",
+                "bind_failed",
+                "camera_error",
+                "session_failed"
+              ]
+            },
+            "facing": {
+              "type": "enum",
+              "values": [
+                "back",
+                "front"
+              ]
+            },
+            "filter": {
+              "type": "string"
+            },
+            "state": {
+              "type": "enum",
+              "values": [
+                "running",
+                "interrupted",
+                "failed"
+              ]
+            }
+          },
+          "type": "state"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {
+        "perDocument": 1
+      },
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "permission_denied",
+        "permission_required",
+        "unavailable_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-camera-view",
+      "web": null
+    },
+    "maps.apple": {
+      "a11y": "page",
+      "attributes": {
+        "camera": {
+          "description": "Where the map looks: centre lat and lng, then either zoom or both spans. It is applied when the slot mounts and again whenever the object changes; an update that leaves it as it was does not move the map the user has panned. `region` is the same object under another name; `camera` wins when both are given. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
+          "shape": {
+            "bearing": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "type": "object"
+        },
+        "gestures": {
+          "description": "Which map gestures are on. The map takes pans while pan is on and the slot host passes the rest to the page scroll. Fields: pan (default true): One-finger pan. Off, a vertical drag on the map scrolls the page. zoom (default true). rotate (default true). tilt (default true).",
+          "shape": {
+            "pan": "bool?",
+            "rotate": "bool?",
+            "tilt": "bool?",
+            "zoom": "bool?"
+          },
+          "type": "object"
+        },
+        "mapType": {
+          "default": "standard",
+          "description": "standard roads, satellite imagery, hybrid imagery with labels, terrain relief. Changes in place. Terrain is the provider's own: Google terrain, MapKit realistic elevation, Mapbox outdoors.",
+          "type": "enum",
+          "values": [
+            "standard",
+            "satellite",
+            "hybrid",
+            "terrain"
+          ]
+        },
+        "markers": {
+          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "color": "string?",
+            "id": "string?",
+            "lat": "number",
+            "lng": "number",
+            "subtitle": "string?",
+            "title": "string?"
+          },
+          "type": "array"
+        },
+        "polylines": {
+          "description": "Lines drawn on the map. At most 50. Fields of one: id (1 to 64 characters): Unique among the polylines; default l<index>. color (default \"#2F6BFF\"). width (0.5 to 32, default 4): CSS pixels. points: At least 2 points, at most 2000 per line and 10000 in all.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "color": "string?",
+            "id": "string?",
+            "points": "array?",
+            "width": "number?"
+          },
+          "type": "array"
+        },
+        "region": {
+          "description": "Another name for camera (a centre and spans), for pages that think in regions. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
+          "shape": {
+            "bearing": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "type": "object"
+        },
+        "userLocation": {
+          "default": false,
+          "description": "Show the user's position. The view never asks for location permission: without it the slot is refused with permission_required and the page asks first through the permission bridge. A build without the location feature refuses with permission_denied.",
+          "type": "bool"
+        }
+      },
+      "available": {
+        "ios": "16.6"
+      },
+      "description": "Apple Maps (MapKit) drawn inside the slot box. iOS only; needs no key. On Android the slot is refused with unavailable_platform. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
+      "events": {
+        "mapTap": {
+          "payload": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          },
+          "type": "maptap"
+        },
+        "markerTap": {
+          "payload": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "type": "markertap"
+        },
+        "regionChange": {
+          "payload": {
+            "bearing": {
+              "type": "number"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            },
+            "tilt": {
+              "type": "number"
+            },
+            "zoom": {
+              "type": "number"
+            }
+          },
+          "type": "regionchange"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {
+        "markers": 500,
+        "perDocument": 4,
+        "points": 10000,
+        "pointsPerPolyline": 2000,
+        "polylines": 50
+      },
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "limit_reached",
+        "permission_denied",
+        "permission_required",
+        "unavailable_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-maps-apple",
+      "web": null
+    },
+    "maps.google": {
+      "a11y": "page",
+      "attributes": {
+        "camera": {
+          "description": "Where the map looks: centre lat and lng, then either zoom or both spans. It is applied when the slot mounts and again whenever the object changes; an update that leaves it as it was does not move the map the user has panned. `region` is the same object under another name; `camera` wins when both are given. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
+          "shape": {
+            "bearing": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "type": "object"
+        },
+        "gestures": {
+          "description": "Which map gestures are on. The map takes pans while pan is on and the slot host passes the rest to the page scroll. Fields: pan (default true): One-finger pan. Off, a vertical drag on the map scrolls the page. zoom (default true). rotate (default true). tilt (default true).",
+          "shape": {
+            "pan": "bool?",
+            "rotate": "bool?",
+            "tilt": "bool?",
+            "zoom": "bool?"
+          },
+          "type": "object"
+        },
+        "mapType": {
+          "default": "standard",
+          "description": "standard roads, satellite imagery, hybrid imagery with labels, terrain relief. Changes in place. Terrain is the provider's own: Google terrain, MapKit realistic elevation, Mapbox outdoors.",
+          "type": "enum",
+          "values": [
+            "standard",
+            "satellite",
+            "hybrid",
+            "terrain"
+          ]
+        },
+        "markers": {
+          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "color": "string?",
+            "id": "string?",
+            "lat": "number",
+            "lng": "number",
+            "subtitle": "string?",
+            "title": "string?"
+          },
+          "type": "array"
+        },
+        "polylines": {
+          "description": "Lines drawn on the map. At most 50. Fields of one: id (1 to 64 characters): Unique among the polylines; default l<index>. color (default \"#2F6BFF\"). width (0.5 to 32, default 4): CSS pixels. points: At least 2 points, at most 2000 per line and 10000 in all.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "color": "string?",
+            "id": "string?",
+            "points": "array?",
+            "width": "number?"
+          },
+          "type": "array"
+        },
+        "region": {
+          "description": "Another name for camera (a centre and spans), for pages that think in regions. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
+          "shape": {
+            "bearing": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "type": "object"
+        },
+        "userLocation": {
+          "default": false,
+          "description": "Show the user's position. The view never asks for location permission: without it the slot is refused with permission_required and the page asks first through the permission bridge. A build without the location feature refuses with permission_denied.",
+          "type": "bool"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "Google Maps (Google Maps SDK for iOS and for Android) drawn inside the slot box. The API key is the app's, set in the package settings and carried in the app's Info.plist and manifest; the page never sends it. A build with no key refuses with unavailable_platform. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
+      "events": {
+        "mapTap": {
+          "payload": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          },
+          "type": "maptap"
+        },
+        "markerTap": {
+          "payload": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "type": "markertap"
+        },
+        "regionChange": {
+          "payload": {
+            "bearing": {
+              "type": "number"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            },
+            "tilt": {
+              "type": "number"
+            },
+            "zoom": {
+              "type": "number"
+            }
+          },
+          "type": "regionchange"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {
+        "markers": 500,
+        "perDocument": 4,
+        "points": 10000,
+        "pointsPerPolyline": 2000,
+        "polylines": 50
+      },
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "limit_reached",
+        "permission_denied",
+        "permission_required",
+        "unavailable_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-maps-google",
+      "web": null
+    },
+    "maps.mapbox": {
+      "a11y": "page",
+      "attributes": {
+        "accessToken": {
+          "description": "The app's own Mapbox PUBLIC access token (pk.), which the page gets from the app's own server or config. A secret token (sk.) is refused with bad_options and must never be sent to a page. The Mapbox account is the app owner's; Despia holds no token. The token is process-wide in the Mapbox SDK, so one page should use one token. 1 to 512 characters matching ^[A-Za-z0-9._-]{1,512}$.",
+          "required": true,
+          "role": "secret",
+          "type": "string"
+        },
+        "camera": {
+          "description": "Where the map looks: centre lat and lng, then either zoom or both spans. It is applied when the slot mounts and again whenever the object changes; an update that leaves it as it was does not move the map the user has panned. `region` is the same object under another name; `camera` wins when both are given. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
+          "shape": {
+            "bearing": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "type": "object"
+        },
+        "gestures": {
+          "description": "Which map gestures are on. The map takes pans while pan is on and the slot host passes the rest to the page scroll. Fields: pan (default true): One-finger pan. Off, a vertical drag on the map scrolls the page. zoom (default true). rotate (default true). tilt (default true).",
+          "shape": {
+            "pan": "bool?",
+            "rotate": "bool?",
+            "tilt": "bool?",
+            "zoom": "bool?"
+          },
+          "type": "object"
+        },
+        "mapType": {
+          "default": "standard",
+          "description": "standard roads, satellite imagery, hybrid imagery with labels, terrain relief. Changes in place. Terrain is the provider's own: Google terrain, MapKit realistic elevation, Mapbox outdoors.",
+          "type": "enum",
+          "values": [
+            "standard",
+            "satellite",
+            "hybrid",
+            "terrain"
+          ]
+        },
+        "markers": {
+          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "color": "string?",
+            "id": "string?",
+            "lat": "number",
+            "lng": "number",
+            "subtitle": "string?",
+            "title": "string?"
+          },
+          "type": "array"
+        },
+        "polylines": {
+          "description": "Lines drawn on the map. At most 50. Fields of one: id (1 to 64 characters): Unique among the polylines; default l<index>. color (default \"#2F6BFF\"). width (0.5 to 32, default 4): CSS pixels. points: At least 2 points, at most 2000 per line and 10000 in all.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "color": "string?",
+            "id": "string?",
+            "points": "array?",
+            "width": "number?"
+          },
+          "type": "array"
+        },
+        "region": {
+          "description": "Another name for camera (a centre and spans), for pages that think in regions. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
+          "shape": {
+            "bearing": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "type": "object"
+        },
+        "userLocation": {
+          "default": false,
+          "description": "Show the user's position. The view never asks for location permission: without it the slot is refused with permission_required and the page asks first through the permission bridge. A build without the location feature refuses with permission_denied.",
+          "type": "bool"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "Mapbox Maps (Mapbox Maps SDK v11 for iOS and for Android) drawn inside the slot box. The app's public access token is the accessToken option. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
+      "events": {
+        "mapTap": {
+          "payload": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          },
+          "type": "maptap"
+        },
+        "markerTap": {
+          "payload": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "type": "markertap"
+        },
+        "regionChange": {
+          "payload": {
+            "bearing": {
+              "type": "number"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            },
+            "tilt": {
+              "type": "number"
+            },
+            "zoom": {
+              "type": "number"
+            }
+          },
+          "type": "regionchange"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {
+        "markers": 500,
+        "perDocument": 4,
+        "points": 10000,
+        "pointsPerPolyline": 2000,
+        "polylines": 50
+      },
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "limit_reached",
+        "permission_denied",
+        "permission_required",
+        "unavailable_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-maps-mapbox",
+      "web": null
+    },
+    "maps.view": {
+      "a11y": "page",
+      "attributes": {
+        "camera": {
+          "description": "Where the map looks: centre lat and lng, then either zoom or both spans. It is applied when the slot mounts and again whenever the object changes; an update that leaves it as it was does not move the map the user has panned. `region` is the same object under another name; `camera` wins when both are given. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
+          "shape": {
+            "bearing": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "type": "object"
+        },
+        "gestures": {
+          "description": "Which map gestures are on. The map takes pans while pan is on and the slot host passes the rest to the page scroll. Fields: pan (default true): One-finger pan. Off, a vertical drag on the map scrolls the page. zoom (default true). rotate (default true). tilt (default true).",
+          "shape": {
+            "pan": "bool?",
+            "rotate": "bool?",
+            "tilt": "bool?",
+            "zoom": "bool?"
+          },
+          "type": "object"
+        },
+        "mapType": {
+          "default": "standard",
+          "description": "standard roads, satellite imagery, hybrid imagery with labels, terrain relief. Changes in place. Terrain is the provider's own: Google terrain, MapKit realistic elevation, Mapbox outdoors.",
+          "type": "enum",
+          "values": [
+            "standard",
+            "satellite",
+            "hybrid",
+            "terrain"
+          ]
+        },
+        "markers": {
+          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "color": "string?",
+            "id": "string?",
+            "lat": "number",
+            "lng": "number",
+            "subtitle": "string?",
+            "title": "string?"
+          },
+          "type": "array"
+        },
+        "polylines": {
+          "description": "Lines drawn on the map. At most 50. Fields of one: id (1 to 64 characters): Unique among the polylines; default l<index>. color (default \"#2F6BFF\"). width (0.5 to 32, default 4): CSS pixels. points: At least 2 points, at most 2000 per line and 10000 in all.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "color": "string?",
+            "id": "string?",
+            "points": "array?",
+            "width": "number?"
+          },
+          "type": "array"
+        },
+        "region": {
+          "description": "Another name for camera (a centre and spans), for pages that think in regions. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
+          "shape": {
+            "bearing": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "type": "object"
+        },
+        "userLocation": {
+          "default": false,
+          "description": "Show the user's position. The view never asks for location permission: without it the slot is refused with permission_required and the page asks first through the permission bridge. A build without the location feature refuses with permission_denied.",
+          "type": "bool"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "The platform's default map: Apple Maps (MapKit) on iOS, Google Maps on Android. Use it when the page does not care which vendor draws the map. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
+      "events": {
+        "mapTap": {
+          "payload": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          },
+          "type": "maptap"
+        },
+        "markerTap": {
+          "payload": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "type": "markertap"
+        },
+        "regionChange": {
+          "payload": {
+            "bearing": {
+              "type": "number"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            },
+            "tilt": {
+              "type": "number"
+            },
+            "zoom": {
+              "type": "number"
+            }
+          },
+          "type": "regionchange"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {
+        "markers": 500,
+        "perDocument": 4,
+        "points": 10000,
+        "pointsPerPolyline": 2000,
+        "polylines": 50
+      },
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "limit_reached",
+        "permission_denied",
+        "permission_required",
+        "unavailable_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-maps-view",
+      "web": null
+    }
+  },
+  "schema": "despia.convert.ui-catalog/1"
+}
