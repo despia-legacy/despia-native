@@ -15,3 +15,8 @@ export function renderInSurface<Props extends Record<string, any>>(
   component: Component<Props, any, any>,
   options?: { props?: Props; context?: Map<any, any> }
 ): () => void;
+
+export * from './svelte.elements.d.mts';
+
+/** Applies properties written before an element class was defined, once it is. Returns a function that stops. */
+export function watchDespiaElements(): () => void;

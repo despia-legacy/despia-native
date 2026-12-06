@@ -2,6 +2,7 @@
 import { mount, unmount } from 'svelte';
 import { readable } from 'svelte/store';
 import { createSurfaceController } from './core.mjs';
+import { watchLateElements } from './elements.upgrade.mjs';
 
 // A store of the surface, or null while closed. It is open while it has a subscriber.
 // options: an object, or a store of one.
@@ -39,4 +40,10 @@ export function renderInSurface(surface, component, options = {}) {
     remove();
     off();
   };
+}
+
+// Call once at start. A property that Svelte writes before an element class is defined is applied through the
+// class's accessor once the class is defined.
+export function watchDespiaElements() {
+  return watchLateElements();
 }
