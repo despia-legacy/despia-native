@@ -2,6 +2,12 @@
 // Written in the form the Qwik optimizer produces for libraries, so this file needs no build step.
 import { inlinedQrl, noSerialize, useLexicalScope, useSignal, useVisibleTaskQrl } from '@builder.io/qwik';
 import { createSurfaceController } from './core.mjs';
+import { registerDespiaElements, setDespiaProps } from './elements.props.mjs';
+
+// Importing despia-native/qwik upgrades component elements whose class is defined after they were drawn. In a
+// useVisibleTask$, setDespiaProps(el, { markers: rows }) sets arrays and objects as properties.
+registerDespiaElements();
+export { setDespiaProps };
 
 const READY = { strategy: 'document-ready' };
 
