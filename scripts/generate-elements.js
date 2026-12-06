@@ -176,7 +176,8 @@ function generate(catalog) {
     'adapters/react.elements.d.mts': react.join('\n'),
     'adapters/react.components.mjs': components.join('\n'),
     'adapters/vue.elements.d.mts': vueTypes(catalog),
-    'adapters/svelte.elements.d.mts': svelteTypes(catalog)
+    'adapters/svelte.elements.d.mts': svelteTypes(catalog),
+    ...require('./elements-alq')(catalog, { HEADER, pascal, tsType })
   };
 }
 

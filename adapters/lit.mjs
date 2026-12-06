@@ -1,6 +1,13 @@
 // despia-native/lit
 import { nothing, render } from 'lit';
 import { createSurfaceController } from './core.mjs';
+import { registerDespiaElements } from './elements.props.mjs';
+
+// Importing despia-native/lit upgrades component elements whose class is defined after a template drew them.
+registerDespiaElements();
+
+/** The listener itself, typed for a component's event: `@maptap=${despiaListener('despia-maps-view', 'maptap', (e) => ...)}`. */
+export const despiaListener = (tag, type, listener) => listener;
 
 // A reactive controller. options() is read after each update of the host, and template(surface) is rendered
 // into the surface then, with the host bound to its event handlers.

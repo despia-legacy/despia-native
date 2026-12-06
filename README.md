@@ -956,3 +956,63 @@ const map = ref<HTMLElementTagNameMap['despia-maps-view']>();
 - Svelte writes an attribute as a property when the element has one, so arrays and objects pass through (use `$state.raw` when the element should receive the very array you hold).
 - Types: `SvelteHTMLElements` gains every tag, with typed properties and `onmaptap`-style event props, and `bind:this` is typed through `HTMLElementTagNameMap`. `DespiaMapsViewSvelteProps` and the other prop types are exported.
 - If the element class is defined after your app mounts, call `watchDespiaElements()` once at start. Properties Svelte wrote before the definition are applied through the accessor once it exists, for the elements in the document at that moment (not for detached elements or elements inside a shadow root).
+
+## Component elements for Angular (`despia-native/angular`)
+
+A component element is a custom element, so list `CUSTOM_ELEMENTS_SCHEMA` (from `@angular/core`) in `schemas`, bind arrays and objects as properties, and listen with the event's own name. `NO_ERRORS_SCHEMA` is not needed. The ahead-of-time compiler reads `schemas` statically and accepts only the symbol imported from `@angular/core`; `DESPIA_ELEMENTS_SCHEMA` is the same value for code it does not read (TestBed, JIT).
+
+```ts
+import { CUSTOM_ELEMENTS_SCHEMA, Component, viewChild } from '@angular/core';
+import 'despia-native/angular';                      // once: upgrades an element whose class is defined after it was drawn
+import type { DespiaMapsViewRef } from 'despia-native/angular';
+
+@Component({
+  selector: 'stops-map',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `<despia-maps-view #map class="block h-64 w-1/2" [markers]="rows" (maptap)="select($event.detail)"></despia-maps-view>`
+})
+export class StopsMap {
+  rows = [{ id: 'a', lat: 52.52, lng: 13.4 }];
+  map = viewChild<DespiaMapsViewRef>('map');         // ElementRef of the typed element; DespiaElementRef<'despia-maps-view'> works for any tag
+  select(at: { lat: number; lng: number }) { /* ... */ }
+}
+```
+
+With `strictTemplates`, `$event` is the typed `CustomEvent`, so a handler that asks for a detail the event does not carry does not compile. `@if` destroys the element and its native view; use `[hidden]` to keep it.
+
+## Component elements for Lit (`despia-native/lit`)
+
+`.markers=${rows}` and `@maptap=${fn}` need no wrapper. `import 'despia-native/lit'` upgrades an element, also inside a shadow root, whose class is defined after the template drew it. `despiaListener(tag, type, fn)` types the listener for one event; `DespiaMapsViewProps` (and `DespiaPropsMap`) and `DespiaEventMaps` hold the property and event types by tag, and `HTMLElementTagNameMap` types `querySelector('despia-maps-view')`.
+
+```ts
+import { LitElement, html } from 'lit';
+import { despiaListener } from 'despia-native/lit';
+
+class StopsMap extends LitElement {
+  rows = [{ id: 'a', lat: 52.52, lng: 13.4 }];
+  onTap = despiaListener('despia-maps-view', 'maptap', (e) => select(e.detail));   // e.detail is { lat, lng }
+  render() {
+    return html`<despia-maps-view class="block h-64 w-1/2" .markers=${this.rows} @maptap=${this.onTap}></despia-maps-view>`;
+  }
+}
+```
+
+Lit does not remove a listener from an element it drops from the page; the shim sends no events to a removed element, so nothing reaches it.
+
+## Component elements for Qwik (`despia-native/qwik`)
+
+Qwik writes props to attributes during server rendering, so arrays and objects are set in the browser: `setDespiaProps(el, { markers: rows })` inside `useVisibleTask$` (it also applies them when the class is defined later). Scalar properties and the `on-maptap$` handlers are typed on the JSX element; `markers={rows}` as an attribute does not type-check.
+
+```tsx
+import { component$, useSignal, useVisibleTask$ } from '@builder.io/qwik';
+import { setDespiaProps } from 'despia-native/qwik';
+import type { DespiaMapsViewElement } from 'despia-native/types';
+
+export default component$(({ rows }: { rows: unknown[] }) => {
+  const map = useSignal<DespiaMapsViewElement>();
+  useVisibleTask$(({ track }) => { track(() => rows); if (map.value) setDespiaProps(map.value, { markers: rows }); });
+  return <despia-maps-view ref={map} class="h-64 w-1/2" mapType="satellite" on-maptap$={(e) => select(e.detail)} />;
+});
+```
+
+Qwik's event loader hears the element's `maptap` event whether or not it bubbles.
