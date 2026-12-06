@@ -956,3 +956,31 @@ const map = ref<HTMLElementTagNameMap['despia-maps-view']>();
 - Svelte writes an attribute as a property when the element has one, so arrays and objects pass through (use `$state.raw` when the element should receive the very array you hold).
 - Types: `SvelteHTMLElements` gains every tag, with typed properties and `onmaptap`-style event props, and `bind:this` is typed through `HTMLElementTagNameMap`. `DespiaMapsViewSvelteProps` and the other prop types are exported.
 - If the element class is defined after your app mounts, call `watchDespiaElements()` once at start. Properties Svelte wrote before the definition are applied through the accessor once it exists, for the elements in the document at that moment (not for detached elements or elements inside a shadow root).
+
+## Component elements for Solid (`despia-native/solid`)
+
+Solid needs no wrapper: a native component is a custom element, and `prop:` and `on:` are Solid's own forms for a property and a DOM listener. `import 'despia-native/solid'` registers the JSX types of every component (generated from `catalog/ui-components.json`), so a wrong property type, an event `detail` that is not there or a property the component does not declare fails to compile.
+
+```jsx
+import 'despia-native/solid';
+function Stops(props) {
+  let map;
+  return <despia-maps-view ref={map} class="block h-64 w-1/2" prop:markers={props.rows} prop:mapType="satellite" on:maptap={(e) => select(e.detail)} />;
+}
+```
+
+## Component elements for Preact (`despia-native/preact`)
+
+Use the tag with the property names and `on<event>` handlers: `<despia-maps-view markers={rows} onmaptap={(e) => select(e.detail)} />`. `import 'despia-native/preact'` registers the JSX types and a small vnode hook. Preact writes a property only when the name is `in` the element, so an array given to an element whose class is not defined yet would become attribute text. For the despia- tags the hook takes the declared properties out of the vnode and writes them onto the element after it is created, and again through the class's accessors if the class is defined later. A property that was set and is later removed or `undefined` is reset, as in the React wrapper. It defines nothing itself: the native shim defines the classes. A `ref` (function or object) still receives the element.
+
+## Component elements for Alpine (`despia-native/alpine`)
+
+`x-effect` with a property write is the supported form, and `x-on:<event>` is the event. `x-bind:markers` would write attribute text, which cannot carry an array.
+
+```html
+<div x-data="{ rows: [{ id: 'a', lat: 52.52, lng: 13.4 }] }">
+  <despia-maps-view class="block h-64 w-1/2" x-effect="$el.markers = rows" x-on:maptap="select($event.detail)"></despia-maps-view>
+</div>
+```
+
+`Alpine.plugin(elements)` (`import { elements } from 'despia-native/alpine'`) adds the same write as a directive, `x-prop:markers="rows"` (the name may be written `maptype` or `map-type` for `mapType`, as HTML lowercases attributes). It writes once per change. A tag that is defined after the element was written still gets the value, for `x-effect` as well as `x-prop`, as long as `despia-native/alpine` is imported (that import is what watches for the definition). A property whose value becomes `undefined` is reset in `x-prop`, as in the React and Preact adapters.
