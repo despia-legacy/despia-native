@@ -112,3 +112,14 @@ export interface DespiaElementTagNameMap {
 declare global {
   interface HTMLElementTagNameMap extends DespiaElementTagNameMap {}
 }
+
+/** The values the `slot` attribute of a child may take, per parent tag. "" is the default slot (no `slot` attribute). */
+export interface DespiaSlotNameMap {
+  "despia-camera-ar": "";
+  "despia-camera-view": "";
+  "despia-maps-apple": "";
+  "despia-maps-google": "";
+  "despia-maps-mapbox": "";
+  "despia-maps-view": "";
+}
+export type DespiaSlotName<K extends keyof DespiaSlotNameMap> = DespiaSlotNameMap[K];
