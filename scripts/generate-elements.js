@@ -54,6 +54,14 @@ function objectType(fields) {
   return '{ ' + names.map((n) => `${JSON.stringify(n)}${fields[n].required === false ? '?' : ''}: ${tsType(fields[n])}`).join('; ') + ' }';
 }
 
+// The slot names a component declares (spec 10.1): the default slot is written "" and a slot of kind `none` takes no child.
+// A component with no `slots` has the default slot only; one whose slots all refuse children gives `never`.
+function slotNameType(slots) {
+  const all = slots || { default: { kind: 'fallback' } };
+  const names = Object.keys(all).sort().filter((n) => !all[n] || all[n].kind !== 'none').map((n) => JSON.stringify(n === 'default' ? '' : n));
+  return names.length ? names.join(' | ') : 'never';
+}
+
 function validate(catalog) {
   if (!catalog || catalog.schema !== 'despia.convert.ui-catalog/1' || typeof catalog.components !== 'object') {
     throw new Error('catalog: expected schema despia.convert.ui-catalog/1');
@@ -64,7 +72,7 @@ function validate(catalog) {
     const name = pascal(c.tag);
     if (seen.has(name)) throw new Error(`catalog: ${key} and ${seen.get(name)} both give ${name}`);
     seen.set(name, key);
-    for (const field of ['attributes', 'events', 'methods', 'state']) {
+    for (const field of ['attributes', 'events', 'methods', 'state', 'slots']) {
       if (c[field] !== undefined && (typeof c[field] !== 'object' || Array.isArray(c[field]))) throw new Error(`catalog: ${key}.${field} is not an object`);
     }
     for (const [event, e] of Object.entries(c.events || {})) {
@@ -150,6 +158,7 @@ function generate(catalog) {
     "import type * as E from '../elements.js';", '',
     "type Base = Omit<HTMLAttributes<HTMLElement>, 'onChange'> & { class?: string };", ''];
   const map = [];
+  const slotNames = [];
   for (const key of Object.keys(catalog.components).sort()) {
     const c = catalog.components[key];
     const name = pascal(c.tag);
@@ -169,6 +178,7 @@ function generate(catalog) {
     dts.push('  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;');
     dts.push('}', '');
     map.push(`  ${JSON.stringify(c.tag)}: ${name}Element;`);
+    slotNames.push(`  ${JSON.stringify(c.tag)}: ${slotNameType(c.slots)};`);
 
     const props = Object.keys(attributes).sort();
     const eventProps = {};
@@ -181,7 +191,10 @@ function generate(catalog) {
     react.push(`export const ${name}: ForwardRefExoticComponent<${name}Props & RefAttributes<E.${name}Element>>;`, '');
   }
   dts.push('export interface DespiaElementTagNameMap {', ...map, '}', '',
-    'declare global {', '  interface HTMLElementTagNameMap extends DespiaElementTagNameMap {}', '}', '');
+    'declare global {', '  interface HTMLElementTagNameMap extends DespiaElementTagNameMap {}', '}', '',
+    '/** The values the `slot` attribute of a child may take, per parent tag. "" is the default slot (no `slot` attribute). */',
+    'export interface DespiaSlotNameMap {', ...slotNames, '}',
+    'export type DespiaSlotName<K extends keyof DespiaSlotNameMap> = DespiaSlotNameMap[K];', '');
   table.push('};', '');
   react.push("declare module 'react' {", '  namespace JSX {', '    interface IntrinsicElements {');
   for (const key of Object.keys(catalog.components).sort()) {
