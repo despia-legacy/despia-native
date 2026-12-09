@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const { withLayer } = require('./fixtures/layer');
+const { withLayer, layerHere } = require('./fixtures/layer');
 
 const target = process.env.SURFACE_TARGET || path.join(__dirname, '..', 'index.js');   // test/mutants.js points it at a mutated copy
 const source = fs.readFileSync(target, 'utf8');
@@ -513,6 +513,16 @@ const tests = {
     define.amd = true;
     vm.runInContext(source, withLayer({ define, window: page(), console, setTimeout, EventTarget, Event }), { filename: target });
     assert.strictEqual(typeof amd.surface.open, 'function');
+    // require and import run in this realm: the layer goes on a page window here first
+    const here = { webkit: { messageHandlers: {} }, console, EventTarget, Event };
+    layerHere(here);
+    globalThis.window = here;
+    try {
+      assert.strictEqual(typeof require('despia-native').surface.open, 'function');
+      assert.strictEqual(typeof (await import('despia-native')).default.surface.open, 'function');
+    } finally {
+      delete globalThis.window;
+    }
   },
 };
 

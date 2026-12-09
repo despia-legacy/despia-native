@@ -11,6 +11,7 @@ const path = require('path');
 const vm = require('vm');
 const esbuild = require('esbuild');
 const { ROOT } = require('./helpers');
+const { withLayer, fakeApp } = require('./fixtures/layer');
 
 const bundle = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
 
@@ -62,14 +63,15 @@ function loadPackage(w) {
 }
 
 // The page: what an author writes. It runs against whatever `despia` it is handed.
-async function pageFlow(despia) {
+async function pageFlow(despia, emit) {
   const seen = [];
   const off = despia.on('state', 'change', (v) => seen.push(v));
+  emit({ keys: ['a'] });
   const ok = await despia.haptics.impact({ style: 'light' });
   let code;
   try { await despia.haptics.impact({ style: 'nope' }); } catch (e) { code = [e.name, e.code, e instanceof despia.DespiaError]; }
   off();
-  return { version: despia.version, ok, code, seen };
+  return JSON.parse(JSON.stringify({ version: despia.version, ok, code, seen }));   // plain data: the real layer lives in another realm
 }
 
 test('the entry is the built-in layer: members are the layer own, calls reach it and the transport is untouched', async () => {
@@ -85,21 +87,104 @@ test('the entry is the built-in layer: members are the layer own, calls reach it
   assert.deepStrictEqual(p.transport, [], 'no despiaBridge call, listen or postMessage by the package');
 });
 
-test('a page works identically with and without the package', async () => {
+test('a page works identically with and without the package (mock layer)', async () => {
   const bare = page({ withBuiltin: true });
   const wrapped = page({ withBuiltin: true });
   const despia = loadPackage(wrapped.w);
-
-  const direct = pageFlow(bare.w.despia);
-  const viaPackage = pageFlow(despia);
-  bare.layer.emit('state', 'change', { keys: ['a'] });
-  wrapped.layer.emit('state', 'change', { keys: ['a'] });
-  const [a, b] = [await direct, await viaPackage];
-  // `seen` is filled by the emit above, which ran before the awaited calls settled
+  const [a, b] = [await pageFlow(bare.w.despia, (v) => bare.layer.emit('state', 'change', v)), await pageFlow(despia, (v) => wrapped.layer.emit('state', 'change', v))];
   assert.deepStrictEqual(b, a);
   assert.deepStrictEqual(wrapped.log, bare.log, 'the layer saw the same calls in the same order');
   assert.deepStrictEqual(wrapped.transport, []);
   assert.deepStrictEqual(a.code, ['DespiaError', 'bad_args', true]);
+  assert.deepStrictEqual(a.seen, [{ keys: ['a'] }]);
+});
+
+// ---- the real layer (the vendored shim.js) ----
+
+function realPage(extra) {
+  const app = fakeApp();
+  const w = Object.assign({
+    navigator: { userAgent: 'Mozilla/5.0 (iPhone) despia' },
+    document: { documentElement: { classList: { contains: () => false, add() {} }, getAttribute: () => null } },
+  }, extra);
+  w.window = w;
+  const sandbox = { module: { exports: {} }, window: w, console: { log() {}, error() {}, warn() {} }, setTimeout, clearTimeout, EventTarget, Event, Uint8Array };
+  const context = withLayer(sandbox, app.transport);
+  return { w, app, sandbox, context, layer: w.despia, load() { vm.runInContext(bundle, context, { filename: 'index.js' }); return sandbox.module.exports; } };
+}
+
+test('a page works identically with and without the package (the real layer)', async () => {
+  const bare = realPage();
+  const wrapped = realPage();
+  const despia = wrapped.load();
+  assert.strictEqual(typeof bare.layer.version, 'string');
+  const a = await pageFlow(bare.layer, (v) => bare.w.__despiaBridgeDeliver(JSON.stringify({ v: 1, t: 'event', feature: 'state', event: 'change', data: v })));
+  const b = await pageFlow(despia, (v) => wrapped.w.__despiaBridgeDeliver(JSON.stringify({ v: 1, t: 'event', feature: 'state', event: 'change', data: v })));
+  assert.deepStrictEqual(b, a);
+  assert.deepStrictEqual(wrapped.app.requests, bare.app.requests, 'the app saw the same requests in the same order');
+  assert.deepStrictEqual(a.code, ['DespiaError', 'bad_args', true]);
+  assert.deepStrictEqual(a.seen, [{ keys: ['a'] }]);
+  assert.strictEqual(despia.haptics, wrapped.layer.haptics, 'the namespace is the layer\'s own');
+  assert.strictEqual(despia.DespiaError, wrapped.layer.DespiaError);
+});
+
+test('a window variable is not turned into a package namespace; the layer\'s packages and members still are', () => {
+  const p = realPage({ onesignalplayerid: 'p-1', appsflyer_uid: { id: 7 }, location: { href: 'x' } });
+  const despia = p.load();
+  assert.strictEqual(p.layer.onesignalplayerid !== 'p-1', true, 'the bare layer answers any snake_case name with a namespace');
+  assert.strictEqual(despia.onesignalplayerid, 'p-1');
+  assert.deepStrictEqual(despia.appsflyer_uid, { id: 7 });
+  assert.strictEqual(despia.location, p.layer.location, 'location is a declared package, though window.location exists');
+  assert.notStrictEqual(despia.location, p.w.location);
+  assert.strictEqual(despia.vault, p.layer.vault);
+  assert.strictEqual(despia.my_custom_package, p.layer.my_custom_package, 'a name that is neither a declared package nor a window variable is the layer\'s');
+  assert.strictEqual(despia.on, p.layer.on);
+  assert.strictEqual(despia.version, p.layer.version);
+});
+
+test('the function\'s own members are the function\'s, not layer namespaces', () => {
+  const p = realPage();
+  const despia = p.load();
+  const proto = vm.runInContext('Function.prototype', p.context);   // the page's own realm
+  assert.strictEqual(despia.call, proto.call);
+  assert.strictEqual(despia.apply, proto.apply);
+  assert.strictEqual(despia.bind, proto.bind);
+  assert.strictEqual(typeof despia.length, 'number');
+  assert.strictEqual(typeof despia.name, 'string');
+  for (const name of ['arguments', 'caller']) {
+    let got;
+    try { got = despia[name]; } catch (e) { got = e; }
+    assert.notStrictEqual(got, p.layer[name], name + ' is not the layer\'s namespace');
+  }
+});
+
+test('a script tag: window.despia stays callable and carries the layer (2.x pages still call despia(command))', async () => {
+  const commands = [];
+  const w = {};
+  // the app's V3 setter (WebViewController.despiaSetterScript): a function or object is kept in _despia, a string is a command
+  Object.defineProperty(w, 'despia', {
+    configurable: true,
+    set(value) { if (typeof value === 'function' || (value && typeof value === 'object')) { w._despia = value; return; } commands.push(String(value)); },
+    get() { return w._despia; }
+  });
+  Object.assign(w, {
+    navigator: { userAgent: 'Mozilla/5.0 (iPhone) despia' },
+    document: { documentElement: { classList: { contains: () => false, add() {} }, getAttribute: () => null } },
+  });
+  w.window = w;
+  w.self = w;
+  const app = fakeApp();
+  const sandbox = { window: w, self: w, console: { log() {}, error() {}, warn() {} }, setTimeout, clearTimeout, EventTarget, Event, Uint8Array };
+  const context = withLayer(sandbox, app.transport);
+  vm.runInContext(bundle, context, { filename: 'index.js' });   // the UMD global branch: self.despia = the package
+  const d = w.despia;
+  assert.strictEqual(typeof d, 'function');
+  assert.strictEqual(typeof d.version, 'string');
+  assert.strictEqual(typeof d.on, 'function');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(await d.haptics.impact({ style: 'light' }))), { requested: true });
+  d('lighthaptic://');                                   // the 2.x form
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.deepStrictEqual(commands, ['lighthaptic://']);
 });
 
 test('without the built-in layer (a browser) the package is not a stand-in for it', () => {
@@ -117,19 +202,6 @@ test('the package own words stay its own: isNative, platform and the element hel
   const despia = loadPackage(p.w);
   assert.strictEqual(despia.isNative, true);
   assert.notStrictEqual(despia.ui, p.layer.ui);
-});
-
-test('a script tag leaves the built-in layer where it is; without a layer it sets the global as before', () => {
-  const p = page({ withBuiltin: true });
-  const root = { despia: p.layer, navigator: p.w.navigator, document: p.w.document };
-  root.window = root;
-  vm.runInNewContext(bundle, { self: root, window: root, console: { log() {}, error() {}, warn() {} }, setTimeout, clearTimeout, EventTarget, Event, Uint8Array });
-  assert.strictEqual(root.despia, p.layer);
-  const bare = page({ withBuiltin: false });
-  const rootBare = { navigator: bare.w.navigator, document: bare.w.document };
-  rootBare.window = rootBare;
-  vm.runInNewContext(bundle, { self: rootBare, window: rootBare, console: { log() {}, error() {}, warn() {} }, setTimeout, clearTimeout, EventTarget, Event, Uint8Array });
-  assert.strictEqual(typeof rootBare.despia, 'function');
 });
 
 // ---- nothing in the package reimplements a call ----

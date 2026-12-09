@@ -35,3 +35,10 @@ test('the sync script is deterministic input to a byte copy: its generator is th
   assert.match(script, /fp_bridge\.dts_text/);
   assert.ok(!/interface Despia_/.test(script), 'the script writes no typing of its own');
 });
+
+test('src/packages.js is the list of package ids despia.d.ts declares', () => {
+  const { packagesFile } = require('../scripts/sync-despia-types');
+  assert.strictEqual(fs.readFileSync(path.join(ROOT, 'src', 'packages.js'), 'utf8'), packagesFile(text));
+  const ids = require('../src/packages');
+  assert.ok(ids.length > 50 && ids.includes('haptics') && ids.includes('location') && ids.includes('state'));
+});

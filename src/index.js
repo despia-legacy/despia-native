@@ -4,7 +4,7 @@ const { despiaFunction, observeDespiaVariable } = require('./legacy');
 const { DespiaError } = require('./errors');
 const { exposedNameOK } = require('./names');
 const { createNative } = require('./native');
-const { builtinLayer, isOwn } = require('./builtin');
+const { builtinLayer, capture, isOwn, isFunctionMember, layerHolds } = require('./builtin');
 
 // despia-native 3: a window onto the built-in `despia` layer the app injects (convert SPEC sections 17 and 20). Every call, event and
 // typed package member (despia.<id>.<action>, despia.on, DespiaError) is the layer's own; this package keeps the original
@@ -60,9 +60,9 @@ native.markWeb();
       get(target, prop) {
         if (typeof prop === 'string' && assigned.has(prop) && prop in target) return target[prop];
         // The built-in layer first (SPEC 17): its member is returned as it is, so the page behaves as without this package.
-        if (typeof prop === 'string' && prop !== 'then' && !isOwn(prop)) {
+        if (typeof prop === 'string' && prop !== 'then' && !isOwn(prop) && !isFunctionMember(prop)) {
           const builtin = builtinLayer(() => self);
-          if (builtin) {
+          if (builtin && layerHolds(builtin, prop)) {
             const held = builtin[prop];
             if (held !== undefined) return held;
           }
@@ -89,6 +89,8 @@ native.markWeb();
         return target(...args);
       }
     });
+
+capture(() => self);   // a script tag puts this function where the layer was: it keeps the layer it found
 
 // import { despia } from 'despia-native' (SPEC 20): the same object as the default export.
 Object.defineProperty(despiaFunction, 'despia', { value: despia, enumerable: false, writable: false, configurable: true });

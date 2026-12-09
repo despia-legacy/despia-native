@@ -298,7 +298,7 @@ await despia.legacy.call('getappversion://', ['versionNumber']);         // same
 
 `name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`. Names the browser or the SDK's own channels use are refused too, as is every name that begins with `__`. These rules are for `despia.legacy.variable` only; they do not apply to vault keys.
 
-`despia.<name>` resolves in this order: the built-in layer's members (packages, `on`, `surface`, `version`, `DespiaError`), then the package's own words (`legacy`, `isNative`, `platform`, `ui`, `module`), then the object the app merged into `window.despia`, then a window variable the app injected. A member a page assigned (`despia.surface = x`) wins over all of them.
+`despia.<name>` resolves in this order: the function's own members (`call`, `apply`, `bind`, `length`, `name`, ...); a member a page assigned (`despia.surface = x`); the package's own words (`legacy`, `isNative`, `platform`, `ui`, `module`); the built-in layer's members (`on`, `surface`, `version`, `DespiaError`) and its packages, that is the ids `despia-native/despia` declares (so `despia.location` is the layer's package although `window.location` exists); then a window variable the app injected (`despia.onesignalplayerid` is `window.onesignalplayerid`, not an empty namespace); and last any other name, which the layer answers with a package namespace (a custom package).
 
 ### Upgrading from 2.x
 
@@ -313,6 +313,7 @@ await despia.legacy.call('getappversion://', ['versionNumber']);         // same
 | `despia.on(listener)` (every packet) | `despia.on(id, name, fn)` (one event of one package) |
 | `despia.jobs`, `despia.bridge`, `despia.ready()`, `despia.LIMITS` | removed |
 | `not_in_app` and the SDK-made codes | none: in a browser `despia.isNative` is `false` and the members are `undefined` |
+| a script tag (`<script src="…/despia-native">`) set `window.despia` to the package | the same, and the function keeps the layer it found: `window.despia` stays callable (`despia('scheme://…')` works) and carries `version`, `on`, `DespiaError` and the packages |
 | a call over a protocol URL when the app lacks the action | `despia(command, watch)` and `despia.legacy.call`, unchanged |
 | `features.d.ts`, `npm run generate` for features | `despia.d.ts`, regenerated from the app's manifests (`node scripts/sync-despia-types.js <convert checkout>`) |
 
