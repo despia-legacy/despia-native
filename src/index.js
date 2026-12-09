@@ -8,6 +8,7 @@ const { createApi } = require('./api');
 const catalog = require('./features');
 const { readSurface } = require('./surface');
 const { createNative } = require('./native');
+const { builtinLayer, isOwn } = require('./builtin');
 
 let self;   // the proxy below, so a read can tell window.despia is this package and not the native object
 const native = createNative(() => self);
@@ -31,7 +32,7 @@ const api = createApi({
 // New members are non-enumerable so the function object looks as it did.
 function define(name, value) {
   Object.defineProperty(despiaFunction, name, {
-    value, enumerable: false, writable: false, configurable: false
+    value, enumerable: false, writable: false, configurable: true   // configurable: the entry may return the built-in layer's own member of that name
   });
 }
 
@@ -61,6 +62,14 @@ Object.defineProperty(despiaFunction, 'surface', {
     // Create proxy for window access
     const despia = self = new Proxy(despiaFunction, {
       get(target, prop) {
+        // The built-in layer first (SPEC 17): its member is returned as it is, so the page behaves as without this package.
+        if (typeof prop === 'string' && prop !== 'then' && !isOwn(prop)) {
+          const builtin = builtinLayer(() => self);
+          if (builtin) {
+            const held = builtin[prop];
+            if (held !== undefined) return held;
+          }
+        }
         if (prop in target || prop === 'then' || typeof prop === 'symbol') {
           return target[prop];
         }
@@ -83,5 +92,8 @@ Object.defineProperty(despiaFunction, 'surface', {
         return target(...args);
       }
     });
+
+// import { despia } from 'despia-native' (SPEC 20): the same object as the default export.
+Object.defineProperty(despiaFunction, 'despia', { value: despia, enumerable: false, writable: false, configurable: true });
 
 module.exports = despia;

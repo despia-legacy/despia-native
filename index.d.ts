@@ -605,3 +605,6 @@ interface DespiaFunction extends DespiaFeatures {
 declare const despia: DespiaFunction;
 
 export default despia;
+
+/** `import { despia } from 'despia-native'`: the same object as the default export, which is the built-in `window.despia` of the app. */
+export { despia };

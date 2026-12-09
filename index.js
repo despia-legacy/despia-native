@@ -578,6 +578,42 @@
     module.exports = { createBridge, unwrap, DEFAULT_TIMEOUT_MS, GUARD_MS };
   };
 
+  // ---- src/builtin.js ----
+  __modules['./builtin'] = function (module, exports, require) {
+    // The built-in layer: the `despia` object the app injects into every page (convert SPEC section 17, 20). When it is there,
+    // this package is a window onto it: a read of a member the built-in layer holds returns that member itself, so a call, an
+    // event subscription or a DespiaError behaves exactly as on a page that never imported the package. This module never calls
+    // native code and never reads a transport; it only hands back the injected object.
+
+    // Members the package keeps for itself: its own words about where the page runs, the element helpers, the surface helper
+    // and the pieces of the old form. Everything else the built-in layer holds is read from the built-in layer.
+    const OWN = ['isNative', 'platform', 'ui', 'module', 'surface', 'LIMITS', 'legacy', 'jobs', 'bridge', 'ready'];
+
+    function isObjectLike(value) {
+      return value !== null && (typeof value === 'object' || typeof value === 'function');
+    }
+
+    // The built-in layer of this page, or undefined (a browser, an app without it, or window.despia is this package itself).
+    function builtinLayer(getSelf) {
+      if (typeof window === 'undefined') return undefined;
+      let d;
+      try { d = window.despia; } catch (e) { return undefined; }
+      if (!isObjectLike(d) || d === getSelf()) return undefined;
+      try {
+        if (typeof d.version !== 'string' || typeof d.on !== 'function') return undefined;
+      } catch (e) {
+        return undefined;
+      }
+      return d;
+    }
+
+    function isOwn(prop) {
+      return OWN.indexOf(prop) !== -1;
+    }
+
+    module.exports = { builtinLayer, isOwn, OWN };
+  };
+
   // ---- src/errors.js ----
   __modules['./errors'] = function (module, exports, require) {
     // Error type for every rejection of the typed `despia.<feature>.<action>()`
@@ -2291,6 +2327,7 @@
     const catalog = require('./features');
     const { readSurface } = require('./surface');
     const { createNative } = require('./native');
+    const { builtinLayer, isOwn } = require('./builtin');
 
     let self;   // the proxy below, so a read can tell window.despia is this package and not the native object
     const native = createNative(() => self);
@@ -2314,7 +2351,7 @@
     // New members are non-enumerable so the function object looks as it did.
     function define(name, value) {
       Object.defineProperty(despiaFunction, name, {
-        value, enumerable: false, writable: false, configurable: false
+        value, enumerable: false, writable: false, configurable: true   // configurable: the entry may return the built-in layer's own member of that name
       });
     }
 
@@ -2344,6 +2381,14 @@
         // Create proxy for window access
         const despia = self = new Proxy(despiaFunction, {
           get(target, prop) {
+            // The built-in layer first (SPEC 17): its member is returned as it is, so the page behaves as without this package.
+            if (typeof prop === 'string' && prop !== 'then' && !isOwn(prop)) {
+              const builtin = builtinLayer(() => self);
+              if (builtin) {
+                const held = builtin[prop];
+                if (held !== undefined) return held;
+              }
+            }
             if (prop in target || prop === 'then' || typeof prop === 'symbol') {
               return target[prop];
             }
@@ -2366,6 +2411,9 @@
             return target(...args);
           }
         });
+
+    // import { despia } from 'despia-native' (SPEC 20): the same object as the default export.
+    Object.defineProperty(despiaFunction, 'despia', { value: despia, enumerable: false, writable: false, configurable: true });
 
     module.exports = despia;
   };

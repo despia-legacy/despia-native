@@ -61,6 +61,9 @@
         },
         "./types": {
             "types": "./elements.d.ts"
+        },
+        "./despia": {
+            "types": "./despia.d.ts"
         }
     },
     "keywords": [
@@ -95,6 +98,7 @@
         "index.d.ts",
         "features.d.ts",
         "elements.d.ts",
+        "despia.d.ts",
         "README.md",
         "adapters"
     ],
