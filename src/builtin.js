@@ -7,7 +7,7 @@
 
 // Members the package keeps for itself: its own words about where the page runs, the element helpers, the surface helper
 // and the pieces of the old form. Everything else the built-in layer holds is read from the built-in layer.
-const OWN = ['isNative', 'platform', 'ui', 'module', 'surface', 'LIMITS', 'legacy', 'jobs', 'bridge', 'ready'];
+const OWN = ['isNative', 'platform', 'ui', 'module', 'surface', 'legacy'];
 
 function isObjectLike(value) {
   return value !== null && (typeof value === 'object' || typeof value === 'function');

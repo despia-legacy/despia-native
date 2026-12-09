@@ -2,32 +2,17 @@
 
 const { despiaFunction, observeDespiaVariable } = require('./legacy');
 const { DespiaError } = require('./errors');
-const { createEventHub } = require('./events');
-const { createBridge } = require('./bridge');
-const { createApi } = require('./api');
-const catalog = require('./features');
+const { exposedNameOK } = require('./names');
 const { readSurface } = require('./surface');
 const { createNative } = require('./native');
 const { builtinLayer, isOwn } = require('./builtin');
 
+// despia-native 3: a window onto the built-in `despia` layer the app injects (convert SPEC sections 17 and 20). Every call, event and
+// typed package member (despia.<id>.<action>, despia.on, DespiaError) is the layer's own; this package keeps the original
+// `despia(command, watch)` form, `despia.legacy`, the page words (isNative, platform), the element helpers (ui, module) and surface.
+
 let self;   // the proxy below, so a read can tell window.despia is this package and not the native object
 const native = createNative(() => self);
-
-const LIMITS = Object.freeze({
-  maxMessageBytes: 4194304,
-  maxDepth: 32,
-  maxNodes: 100000,
-  maxKeyLength: 128,
-  maxInFlight: 64,
-  maxPerSecond: 200,
-  newStringMaxBytes: 262144
-});
-
-const hub = createEventHub();
-const bridge = createBridge(hub);
-const api = createApi({
-  catalog, bridge, hub, despiaFunction, observeVariable: observeDespiaVariable
-});
 
 // New members are non-enumerable so the function object looks as it did.
 function define(name, value) {
@@ -36,12 +21,27 @@ function define(name, value) {
   });
 }
 
-// Resolution order for despia.<x>: the SDK's own words, then a catalog
-// feature, then (in the proxy below) the old window pass-through.
-Object.keys(api.words).forEach((name) => define(name, api.words[name]));
-Object.keys(api.features).forEach((name) => define(name, api.features[name]));
-define('DespiaError', DespiaError);
-define('LIMITS', LIMITS);
+const legacy = {
+  // despia.legacy.variable(name)            -> window[name] now
+  // despia.legacy.variable(name, { wait })  -> resolves when it changes
+  variable(name, opts) {
+    if (!exposedNameOK(name)) throw new TypeError('Despia: "' + String(name) + '" is not a valid window variable name');
+    if (opts && opts.wait === true) {
+      return new Promise((resolve) => {
+        const timeout = typeof opts.timeoutMs === 'number' ? opts.timeoutMs : undefined;
+        observeDespiaVariable(name, resolve, timeout);
+      });
+    }
+    return typeof window !== 'undefined' ? window[name] : undefined;
+  },
+  // Same as despia(command, watch).
+  call(command, watch) {
+    return despiaFunction(command, watch);
+  }
+};
+
+define('legacy', Object.freeze(legacy));
+define('DespiaError', DespiaError);   // only seen where there is no built-in layer; with one, the layer's class is returned
 define('ui', native.ui);
 define('module', native.module);
 Object.defineProperty(despiaFunction, 'isNative', { get: native.isNative, enumerable: false, configurable: false });

@@ -1,5 +1,8 @@
 # [Despia Native](https://despia.com)
 
+> **3.0.0 (breaking).** The package no longer carries its own catalog, bridge, jobs or events: `despia.<id>.<action>(args, opts)`, `despia.on(id, name, fn)` and `DespiaError` are the built-in `despia` the app injects into every page, returned as it is (`import { despia } from 'despia-native'`). The package adds the types (`despia-native/despia`, generated from the package manifests), React hooks (`useDespiaEvent`, `useDespiaAction`), the original `despia(command, watch)` form, `despia.legacy`, `isNative`, `platform`, `ui`, `module` and `surface`. Sections below that describe `despia.jobs`, `despia.bridge`, `despia.ready`, `despia.LIMITS` or the catalog features describe 2.x.
+
+
 > ### Part of Despia Convert
 >
 > This repository supports **Despia Convert** and Despia V4 WebView applications. Despia Convert is the fastest way to turn an existing web application into an iOS or Android app while keeping the existing web codebase.
