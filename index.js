@@ -6,7 +6,9 @@
     } else if (typeof module === 'object' && module.exports) {
       module.exports = factory();
     } else {
-      root.despia = factory();
+      // A script tag must not replace the built-in despia layer the app injected: the page then reads the layer itself.
+      var pkg = factory(), held = root.despia;
+      if (!(held && typeof held.version === 'string' && typeof held.on === 'function')) root.despia = pkg;
     }
   }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';

@@ -119,6 +119,19 @@ test('the package own words stay its own: isNative, platform and the element hel
   assert.notStrictEqual(despia.ui, p.layer.ui);
 });
 
+test('a script tag leaves the built-in layer where it is; without a layer it sets the global as before', () => {
+  const p = page({ withBuiltin: true });
+  const root = { despia: p.layer, navigator: p.w.navigator, document: p.w.document };
+  root.window = root;
+  vm.runInNewContext(bundle, { self: root, window: root, console: { log() {}, error() {}, warn() {} }, setTimeout, clearTimeout, EventTarget, Event, Uint8Array });
+  assert.strictEqual(root.despia, p.layer);
+  const bare = page({ withBuiltin: false });
+  const rootBare = { navigator: bare.w.navigator, document: bare.w.document };
+  rootBare.window = rootBare;
+  vm.runInNewContext(bundle, { self: rootBare, window: rootBare, console: { log() {}, error() {}, warn() {} }, setTimeout, clearTimeout, EventTarget, Event, Uint8Array });
+  assert.strictEqual(typeof rootBare.despia, 'function');
+});
+
 // ---- nothing in the package reimplements a call ----
 
 // The files that still hold the pre-DCA8 transport. The list only shrinks: a new file, or a new use of the transport in the
