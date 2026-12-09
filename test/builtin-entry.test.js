@@ -122,9 +122,9 @@ test('the package own words stay its own: isNative, platform and the element hel
 // ---- nothing in the package reimplements a call ----
 
 // The files that still hold the pre-DCA8 transport. The list only shrinks: a new file, or a new use of the transport in the
-// hooks or in builtin.js, fails here. Deleting surface.js waits for despia.surface.* in the built-in layer (shim.js). bridge.js and the catalog API (api.js) are gone.
+// hooks or in builtin.js, fails here. bridge.js, api.js and surface.js are gone (despia.surface.* is the layer's); names.js only lists reserved names.
 const TRANSPORT = /despiaBridge|__despiaBridgeNative|__despiaSurfaceNative|messageHandlers|\.postMessage\(/;
-const LEGACY_TRANSPORT_FILES = ['src/surface.js', 'src/names.js'];
+const LEGACY_TRANSPORT_FILES = ['src/names.js'];
 
 function files(dir, ext) {
   return fs.readdirSync(path.join(ROOT, dir)).filter((f) => ext.some((e) => f.endsWith(e))).map((f) => dir + '/' + f);

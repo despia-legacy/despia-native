@@ -1,7 +1,6 @@
 # [Despia Native](https://despia.com)
 
-> **3.0.0 (breaking).** The package no longer carries its own catalog, bridge, jobs or events: `despia.<id>.<action>(args, opts)`, `despia.on(id, name, fn)` and `DespiaError` are the built-in `despia` the app injects into every page, returned as it is (`import { despia } from 'despia-native'`). The package adds the types (`despia-native/despia`, generated from the package manifests), React hooks (`useDespiaEvent`, `useDespiaAction`), the original `despia(command, watch)` form, `despia.legacy`, `isNative`, `platform`, `ui`, `module` and `surface`. Sections below that describe `despia.jobs`, `despia.bridge`, `despia.ready`, `despia.LIMITS` or the catalog features describe 2.x.
-
+> **3.0.0 (breaking).** `despia-native` is the types and conveniences of the built-in `despia` object the app injects into every page. The package carries no catalog, bridge, job, event or surface code of its own: `despia.<id>.<action>(args, opts)`, `despia.on(id, name, fn)`, `despia.surface.open(options)` and `despia.DespiaError` are the app's own members, returned as they are, and a page works the same with and without this package. What the package adds: the `despia` import, the types (`despia-native/despia`, generated from the package manifests), React hooks (`useDespiaEvent`, `useDespiaAction`), the original `despia(command, watch)` form, `despia.legacy`, `isNative`, `platform`, `ui`, `module` and the framework adapters. Upgrading from 2.x: see [Upgrading from 2.x](#upgrading-from-2x).
 
 > ### Part of Despia Convert
 >
@@ -52,22 +51,19 @@ Or via CDN:
 ## Quick Start
 
 ```js
-import despia from 'despia-native';
-
-// Launch a RevenueCat paywall
-await despia.revenuecat.paywall({ externalId: userId, offering: 'default' });
+import { despia } from 'despia-native';   // the app's own `despia`, typed (the default export is the same object)
 
 // Store a session token behind Face ID / Touch ID (survives reinstall)
-await despia.vault.set({ key: 'sessionToken', value: 'abc123', locked: true });
+await despia.vault.write({ key: 'sessionToken', value: 'abc123', locked: true });
 
 // Read it back later (prompts biometric)
-const sessionToken = await despia.vault.get({ key: 'sessionToken' });
+const { value } = await despia.vault.read({ key: 'sessionToken' });
 
-// Listen for native events; the return value unsubscribes
-const off = despia.gps.on('change', (point) => console.log(point.latitude, point.longitude));
+// Listen for a package's event; the return value unsubscribes
+const off = despia.on('state', 'change', (change) => console.log(change.keys));
 ```
 
-No initialization. Open your app in the Despia runtime and it works. Every call is typed: TypeScript checks action names, arguments and results at compile time.
+No initialization. Open your app in the Despia runtime and it works; the app injects `despia` before your scripts. Every call is typed: TypeScript checks package ids, action names, arguments and results at compile time (the types come from the package manifests, so a package the app does not include is simply absent from a build's typings).
 
 ---
 
@@ -104,17 +100,13 @@ Push, monetization, ads, and attribution are built in: OneSignal, RevenueCat, Ad
 
 ## Environment Detection
 
-The SDK only activates inside the Despia runtime. In a plain browser every typed call rejects with a `DespiaError` whose `code` is `'not_in_app'`, so you can fall back in one place:
+The built-in `despia` exists only inside the Despia runtime. In a plain browser `despia.isNative` is `false` and the package members (`despia.haptics`, `despia.on`, ...) are `undefined`, so gate native calls in one place:
 
 ```js
-try {
-  await despia.revenuecat.purchase({ externalId: userId, product: 'monthly_premium' });
-} catch (err) {
-  if (err instanceof despia.DespiaError && err.code === 'not_in_app') {
-    window.location.href = webCheckoutUrl;
-  } else {
-    throw err;
-  }
+if (despia.isNative) {
+  await despia.haptics.impact({ style: 'light' });
+} else {
+  window.location.href = webCheckoutUrl;
 }
 ```
 
@@ -130,7 +122,7 @@ const isDespiaIOS = isDespia && (
 
 const isDespiaAndroid = isDespia && navigator.userAgent.toLowerCase().includes('android');
 
-if (isDespia) despia.haptics.light();
+if (isDespia) despia.haptics.impact({ style: 'light' });
 ```
 
 ---
@@ -139,14 +131,14 @@ if (isDespia) despia.haptics.light();
 
 Full API context: [`llms.txt`](https://setup.despia.com/llms.txt).
 
-- Import as default: `import despia from 'despia-native'`
-- Use the typed form `despia.<feature>.<action>({ ...args })`; it returns a Promise and rejects with `despia.DespiaError`
+- Import the named export: `import { despia } from 'despia-native'` (the default export is the same object). It is the app's built-in `window.despia`; do not reimplement it
+- Use `despia.<id>.<action>({ ...args })` with the snake_case ids and action names of the manifests; it returns a Promise and rejects with `despia.DespiaError`
 - Pass plain JSON objects as arguments; do not build query strings or URL-encode values
-- Subscribe with `despia.<feature>.on(event, fn)` and call the returned function to unsubscribe
-- Never write `window.despia` directly; the SDK uses it internally
-- There is no `.init()`, `.ready()`, or `.setup()`; the SDK needs no initialization
+- Subscribe with `despia.on(id, name, fn)` or `despia.<id>.on(name, fn)` and call the returned function to unsubscribe
+- Never write `window.despia` directly; the original `despia(command, watch)` form is the only supported way to send a protocol URL
+- There is no `.init()`, `.ready()`, or `.setup()`; nothing needs initialization
 - Do not mock or reimplement the SDK; mock implementations will not trigger the native runtime on real devices
-- Gate native calls with the environment check above
+- Gate native calls with the environment check above (`despia.isNative`)
 - For Local Server apps, install via a package manager so the SDK ships with the build
 - Do not `await` `localcdn://write` with a watch key; use `window.contentServerChange`
 - For the upload API, read `window.location.host`; don't hardcode ports
@@ -155,109 +147,45 @@ Full API context: [`llms.txt`](https://setup.despia.com/llms.txt).
 
 ## API Reference
 
-### `despia.<feature>.<action>(args?, opts?)`
+Everything in this section except `despia.legacy`, `isNative`, `platform`, `ui` and `module` is the built-in `despia` of the app (the package returns it as it is). The types are in `despia-native/despia`, generated from the package manifests: one interface per package with each action's arguments and result and each event's payload.
 
-Calls a native action with a plain JSON object and returns a `Promise` of its result. It rejects with a `DespiaError` (`code`, `message`, and `path` when the app names the offending argument).
+### `despia.<id>.<action>(args?, opts?)`
 
-An action that ends once with a user-facing outcome (a sign-in, a picker, a purchase, a scan) resolves with `{ status, ...payload }`. A user who backs out is a status (`cancelled`), never a rejection; only a real failure rejects. When the app answers with plain data and no `status`, the SDK adds the action's default status (`success` unless the feature names another). The statuses an action can end with are typed per action.
+Calls a package's action with a plain JSON object and returns a `Promise` of its result. Package ids and action names are the manifests' snake_case names, unchanged. It rejects with a `DespiaError` (`code`, `message`, `data`). `opts` is `{ onEvent(name, value), signal, timeoutMs }`: `onEvent` hears the events of that call (a job reports `progress`, `log` and `done` through it), `signal` stops the wait locally, and `timeoutMs` bounds it.
 
 ```ts
-// illustrative: any action whose feature declares `returns`
-const result = await despia.auth.signIn({ provider: 'google' });
-if (result.status === 'success') save(result.token);
-else if (result.status === 'cancelled') showLogin();   // not an exception
+const { value } = await despia.vault.read({ key: 'sessionToken' });
+await despia.haptics.impact({ style: 'light' });
+const job = await despia.ffmpeg.run({ input: file }, { onEvent: (name, v) => name === 'progress' && bar.set(v.percent) });
 ```
 
-On an app without the JSON bridge, the same action resolves with the legacy answer as the payload and the default status.
+A call to an action the app does not export to pages (a native-only action, or one that does not exist) rejects with `unknown_action`, the same reply for both.
+
+### `despia.on(id, name, listener)` and `despia.<id>.on(name, listener)`
+
+Subscribes to one page event of a package. Both return an `off()` function.
 
 ```ts
-const token: string = await despia.vault.get({ key: 'sessionToken' });
-const { versionNumber, bundleNumber } = await despia.device.appVersion();
-await despia.haptics.success();
-```
-
-Pass `{ signal }` as the last argument to stop waiting: the promise rejects locally with `code: 'aborted'` while the app keeps running the call.
-
-Argument types, limits and bounds are checked by the app, which answers `bad_args` with the argument's path. The SDK checks only that `args` is a plain object.
-
-### Long-running actions: jobs
-
-An action that runs for a while answers at once with a `Job`. Pass callbacks for the events you want; `done` fires last and carries the job's `status`, and `error` fires only when the job failed (a cancel is not a failure).
-
-```ts
-const job = await despia.ffmpeg.run({ input: file }, {
-  progress: ({ percent }) => bar.set(percent),
-  log: ({ line }) => console.log(line),
-  error: ({ code, message }) => console.error(code, message)
-});
-
-const outcome = await job.result;  // { status, ...payload }; `await job.result()` is the same
-if (outcome.status === 'cancelled') { /* resolved, not rejected */ }
-await job.cancel();                // { cancelled, state }
-```
-
-| Member                          | Meaning                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `job.id`                        | The job id                                                                 |
-| `job.on(event, fn, { since })`  | Another listener for this job; returns `off()`                             |
-| `job.result`                    | The outcome `{ status, ...payload }`. Resolves for `success`, `cancelled`, `navigated` and any status the feature declares; rejects with `DespiaError` only when the job failed. A function and a thenable at once: `await job.result` and `await job.result()` are the same |
-| `job.cancel()`                  | Asks the app to cancel                                                     |
-| `job.ack(seq)`                  | Tells the app it may forget stored events up to `seq`                      |
-
-Events carry a per-job `seq`. The SDK delivers them in that order and drops duplicates. Pass the callbacks to the call itself to see the very first events: they are attached before anything is delivered, while a listener added with `job.on()` after the call returns hears what comes next. The SDK removes a job's own callbacks once its `done` has been delivered.
-
-### `despia.<feature>.on(event, listener, opts?)`
-
-Subscribes to one event of a feature. Returns an `off()` function. Events come from the JSON bridge; in an older app build that only has protocol URLs, the callbacks the app calls on `window` (for example `onRevenueCatPurchase`) keep working as before and are not forwarded to `on()`.
-
-```ts
-const off = despia.gps.on('change', (point) => updateMap(point.latitude, point.longitude));
+const off = despia.on('state', 'change', (change) => render(change));
+const offToo = despia.state.on('change', (change) => render(change));
 off();
 ```
 
-Jobs that the app keeps in a durable log can be picked up again after a reload. The page keeps the last `seq` it handled; the SDK keeps no cursor across reloads.
+In React, the hooks do the subscription for the life of a component:
 
-```ts
-// Everything after seq 41 of this job, then live events:
-despia.ffmpeg.on('progress', render, { jobId, since: 41 });
-// Every stored job of the feature:
-despia.ffmpeg.on('done', record, { since: 'all' });
+```tsx
+import { useDespiaEvent, useDespiaAction } from 'despia-native/react';
+
+useDespiaEvent('state', 'change', (change) => setKeys(change.keys));          // despia.on, unsubscribed on unmount
+const impact = useDespiaAction('haptics', 'impact');                           // { run, status, value, error }
+<button onClick={() => impact.run({ style: 'light' })}>Tap</button>
 ```
 
-Replayed events reach only listeners that passed `since`, and each of them gets a given event once.
-
-### `despia.on(listener)`
-
-Hears every event packet the page receives: `{ feature, event, data, jobId?, seq?, replay? }`. Returns an `off()` function. It is for debugging, logging and chat-style streams; it is not how a feature delivers anything. Results come from the call's promise and `job.result`, repeating things from `despia.<feature>.on(event, fn)`. No feature needs `despia.on` to work.
-
-```ts
-const off = despia.on((packet) => console.log(packet.feature, packet.event, packet.data));
-```
-
-### `despia.jobs`
-
-```ts
-await despia.jobs.list({ feature: 'ffmpeg', states: ['running'] });   // JobInfo[]
-await despia.jobs.get(jobId);                                         // JobInfo
-await despia.jobs.cancel(jobId);                                      // { cancelled, state }
-```
-
-### `despia.ready()`
-
-Resolves once the page knows how it talks to the app: `{ bridge: true, hello }` with the JSON bridge, `{ bridge: false }` with legacy protocol URLs only. `hello` lists the app's installed features, their actions and events, and its limits.
-
-### `despia.bridge`
-
-The bridge's own actions: `hello`, `subscribe`, `unsubscribe`, `jobs`, `job`, `cancel`, `ack`, `status` and `assets`, plus `despia.bridge.on('job' | 'dropped', fn)`.
-
-```ts
-const { baseUrl } = await despia.bridge.assets({ feature: 'ffmpeg' });
-const { installed, active, permissions } = await despia.bridge.status({ feature: 'vault' });
-```
+`useDespiaAction(id, action).run(args, opts)` calls `despia.<id>.<action>(args, opts)`, settles `status` (`'idle' | 'pending' | 'done' | 'error'`), and rejects as the call does. The hooks call the built-in layer and nothing else; a test fails the package if any of its code touches the app's transport directly.
 
 ### `despia.surface.open(options)`
 
-Opens a surface: a second area of the same page, shown in a native host. It shares the page's JavaScript runtime and state, so there is nothing to sync. It needs an app build that supports surfaces.
+Opens a surface: a second area of the same page, shown in a native host. `despia.surface` is a member of the app's built-in `despia`; the package returns it as it is. It shares the page's JavaScript runtime and state, so there is nothing to sync. It needs an app build that supports surfaces.
 
 ```js
 try {
@@ -370,48 +298,40 @@ await despia.legacy.call('getappversion://', ['versionNumber']);         // same
 
 `name` must be a plain identifier (letters, digits, `_`, `$`, up to 64 characters) or the call throws a `TypeError`. Names the browser or the SDK's own channels use are refused too, as is every name that begins with `__`. These rules are for `despia.legacy.variable` only; they do not apply to vault keys.
 
-`despia.<name>` resolves in this order: the SDK's own words (`legacy`, `on`, `jobs`, `bridge`, `ready`, and [`surface`](#despiasurfaceopenoptions)), then a feature, then a window variable the app injected.
+`despia.<name>` resolves in this order: the built-in layer's members (packages, `on`, `surface`, `version`, `DespiaError`), then the package's own words (`legacy`, `isNative`, `platform`, `ui`, `module`), then the object the app merged into `window.despia`, then a window variable the app injected. A member a page assigned (`despia.surface = x`) wins over all of them.
 
-**Upgrading from 1.0.28:** `despia.legacy`, `despia.on`, `despia.jobs`, `despia.bridge`, `despia.ready`, `despia.DespiaError`, `despia.LIMITS` and every feature name (`despia.vault`, `despia.gps` and so on) used to read a window variable of that name. They are now members of the SDK. Feature names added later will shadow a window variable the same way. Read your own variables as `window.<name>`.
+### Upgrading from 2.x
+
+2.x shipped its own catalog and bridge client. 3.0 removes them; the built-in layer does the work.
+
+| 2.x | 3.0 |
+| --- | --- |
+| `despia.vault.get({ key })`, `despia.haptics.success()` (the package's catalog) | `despia.vault.read({ key })`, `despia.haptics.notification({ style: 'success' })`: the app's package names, typed by `despia-native/despia` |
+| camelCase aliases (`appVersion`) | snake_case action names only (`app_version`) |
+| `despia.<feature>.run(args, callbacks)` returning a `Job` with `job.result`, `job.cancel()` | `await despia.<id>.<action>(args, { onEvent, signal })`; the job events arrive through `onEvent` |
+| `{ status, ...payload }` outcomes | the value the action returns |
+| `despia.on(listener)` (every packet) | `despia.on(id, name, fn)` (one event of one package) |
+| `despia.jobs`, `despia.bridge`, `despia.ready()`, `despia.LIMITS` | removed |
+| `not_in_app` and the SDK-made codes | none: in a browser `despia.isNative` is `false` and the members are `undefined` |
+| a call over a protocol URL when the app lacks the action | `despia(command, watch)` and `despia.legacy.call`, unchanged |
+| `features.d.ts`, `npm run generate` for features | `despia.d.ts`, regenerated from the app's manifests (`node scripts/sync-despia-types.js <convert checkout>`) |
 
 ### Errors
 
-Rejections are `despia.DespiaError` instances with a `code` and a `message`. Codes from the app pass through unchanged (`bad_args`, `feature_not_installed`, `feature_disabled`, `permission_denied`, `busy`, `timeout`, `cancelled`, `not_found`, `undeclared_dependency`, and codes features define). The SDK itself adds:
-
-| Code           | Meaning                                                                   |
-| -------------- | ------------------------------------------------------------------------- |
-| `not_in_app`   | Running in a plain browser, outside the Despia app                        |
-| `aborted`      | Your `AbortSignal` fired                                                  |
-| `timeout`      | No reply within the action's `timeoutMs` plus 5 seconds                   |
-| `feature_not_installed` | This app build has no JSON route for the action and no protocol URL |
-| `bad_args`     | `args` was not a plain object                                             |
-| `unsupported_platform` | `despia.module`: in a browser, or a build with no `ui.call`     |
-| `internal`     | The app sent a malformed reply                                            |
-
-### Typed features
-
-| Feature              | Actions                                           | Events     |
-| -------------------- | ------------------------------------------------- | ---------- |
-| `despia.haptics`     | `light`, `heavy`, `success`, `warning`, `error`   |            |
-| `despia.vault`       | `set`, `get`                                      |            |
-| `despia.device`      | `appVersion`, `uuid`, `storeLocation`           |            |
-| `despia.revenuecat`  | `purchase`, `paywall`, `history`                  | `purchase` |
-| `despia.gps`         | `start`, `stop`                                   | `change`   |
-
-More features join the typed map as the app publishes them; the map is generated from the app's feature catalog (`npm run generate`). Features not listed yet are called with a protocol URL, shown in their sections below; that form keeps working.
+Rejections are `despia.DespiaError` instances (the app's class) with a `code`, a `message` and `data`. The codes are the app's: `bad_args`, `unknown_action`, `permission_denied`, `timeout`, `cancelled`, and the codes a package defines. `despia.module` (the element methods, below) rejects with this package's own `DespiaError` where there is no built-in layer.
 
 ### TypeScript
 
-Types ship with the package. Helper types are exported for your own wrappers:
+Types ship with the package. `import { despia } from 'despia-native'` is typed by `despia-native/despia`, so an action's arguments and result and an event's payload are checked at compile time:
 
 ```ts
-import despia, { type DespiaArgs, type DespiaResult, type Job, type EventPacket } from 'despia-native';
+import { despia } from 'despia-native';
+import type { Despia, Despia_vault } from 'despia-native/despia';
 
-type VaultGetArgs = DespiaArgs<'vault', 'get'>;   // { key: string }
-type Version = DespiaResult<'device', 'appVersion'>;
+const read: Despia_vault['read'] = despia.vault.read;
 ```
 
-`despia.LIMITS` holds the hard limits the app enforces (message size 4 MiB, in-flight requests, and so on). The SDK does not re-check them.
+`despia.d.ts` lists every package of the app's catalog (a build's own typings carry only the packages it includes). It is generated, never edited: `node scripts/sync-despia-types.js [--check] <convert checkout>` copies it from the convert repository's generator, and `catalog/DESPIA-TYPES-SOURCE` names the commit.
 
 ---
 
@@ -435,28 +355,22 @@ import { VersionGuard } from 'despia-version-guard';
 
 ## Features
 
-Haptics, Identity Vault, device info, RevenueCat and GPS use the typed API. The other features below are not in the typed map yet and are called with a protocol URL, `despia('feature://action?…')`, until they are.
+Examples that call `despia.<id>.<action>` use the app's built-in layer: they work in an app build that includes the package (see `despia-native/despia` for every name, argument and result). The other features below are called with a protocol URL, `despia('feature://action?…')`, which keeps working.
 
 ### RevenueCat In-App Purchases
 
 ```js
-// Paywall
-await despia.revenuecat.paywall({ externalId: userId, offering: 'default' });
-
 // Direct purchase
-await despia.revenuecat.purchase({ externalId: userId, product: 'monthly_premium_ios' });
+await despia('revenuecat://purchase?external_id=' + userId + '&product=monthly_premium_ios');
 ```
 
-The `purchase` event fires when the store confirms a transaction. Verify entitlement before unlocking (via your backend webhook, or by reading the store directly):
+The built-in layer exposes the full RevenueCat surface as `despia.revenuecat.*` (`present_paywall`, `purchase`, `customer_info`, `restore`, `offerings`, ... all typed in `despia-native/despia`), and a `customer_info` event when the customer changes. Verify entitlement before unlocking (via your backend webhook, or by reading the store directly):
 
 ```js
-despia.revenuecat.on('purchase', async () => {
-  const history = await despia.revenuecat.history();
-  if (history.some(p => p.isActive && p.entitlementId === 'premium')) unlockPremium();
+despia.on('revenuecat', 'customer_info', ({ customer }) => {
+  if (customer.active_subscriptions.includes('monthly_premium_ios')) unlockPremium();
 });
 ```
-
-Events need a current app build. Older builds report the purchase through `window.onRevenueCatPurchase()` instead.
 
 In the browser, fall back to a RevenueCat Web Purchase Link.
 
@@ -491,17 +405,13 @@ Encrypted key-value storage backed by iCloud KV (iOS) and Android App Backup. Va
 
 ```js
 // Write
-await despia.vault.set({ key: 'sessionToken', value: 'abc123', locked: true });
+await despia.vault.write({ key: 'sessionToken', value: 'abc123', locked: true });
 
 // Read (prompts biometric if locked)
-const sessionToken = await despia.vault.get({ key: 'sessionToken' });
+const { value: sessionToken } = await despia.vault.read({ key: 'sessionToken' });
 ```
 
-`vault.get` rejects if the key doesn't exist. Wrap in try/catch.
-
-Without the JSON bridge the app answers in `window[key]`, and the SDK deletes that variable before it waits, as `despia(command, [key])` always has. `vault.get` refuses exactly three keys, `despia`, `_despia` and `virtual`, with `bad_args` and sends nothing: they belong to the app, and reading one back would cut the page off from it. Every other key works as in 1.0.28, and so does what that means for the page: whatever it holds in `window[key]` (for example your own `window.userId`, or a browser global such as `window.fetch`) is deleted and replaced by the answer. A key naming a property the page can neither delete nor overwrite rejects with `bad_args` after the command is sent. Use vault keys your page does not use as global variables.
-
-**Known limit:** the three refusals are in `vault.get` only. A direct `despia('readvault://?key=despia', ['despia'])` is unchanged from 1.0.28 and still removes the command channel until the next page load.
+`vault.read` rejects if the key doesn't exist. Wrap in try/catch.
 
 [Docs](https://setup.despia.com/native-features/storage-vault)
 
@@ -566,18 +476,9 @@ despia('appsflyer://log_event?event_name=af_purchase&event_values=' + encodeURIC
 ### GPS Location
 
 ```js
-const off = despia.gps.on('change', (point) => {
-  if (point.active) console.log(point.latitude, point.longitude);
-});
-
-// buffer in seconds, movement threshold in centimetres
-await despia.gps.start({ buffer: 60, movement: 100 });
-
-const session = await despia.gps.stop();
-off();
+// The built-in layer's location package: see despia.location in despia-native/despia (its calls and the `fix` event).
+const off = despia.on('location', 'fix', (point) => console.log(point));
 ```
-
-Add `server: 'https://api.example.com/track'` to POST each point as it's recorded. The `change` event needs a current app build; older builds call `window.onLocationChange` instead.
 
 [Docs](https://setup.despia.com/native-features/gps-location)
 
@@ -708,11 +609,8 @@ The app runs on a real origin, so `localStorage`, `IndexedDB`, and Web Crypto wo
 ### Haptic Feedback
 
 ```js
-despia.haptics.light();   // Subtle
-despia.haptics.heavy();   // Strong
-despia.haptics.success(); // Success
-despia.haptics.warning(); // Warning
-despia.haptics.error();   // Error
+await despia.haptics.impact({ style: 'light' });          // 'light' | 'medium' | 'heavy'
+await despia.haptics.notification({ style: 'success' });   // 'success' | 'warning' | 'error'
 ```
 
 [Docs](https://setup.despia.com/native-features/haptic-feedback)
@@ -739,11 +637,9 @@ despia('reset://');
 ### App Information and Device Data
 
 ```js
-const { versionNumber, bundleNumber } = await despia.device.appVersion();
-const uuid          = await despia.device.uuid();
-const storeLocation = await despia.device.storeLocation();
-
-// Not in the typed map yet:
+const { versionNumber, bundleNumber } = await despia('getappversion://', ['versionNumber', 'bundleNumber']);
+const uuid          = await despia('get-uuid://', ['uuid']);
+const storeLocation = await despia('getstorelocation://', ['storeLocation']);
 const { trackingDisabled } = await despia('user-disable-tracking://', ['trackingDisabled']);
 ```
 
@@ -783,7 +679,7 @@ const { contacts } = await despia('readcontacts://', ['contacts']);
 
 ---
 
-## Native Members (2.0)
+## Native Members
 
 ```js
 import despia from 'despia-native';
@@ -872,25 +768,16 @@ For web builders (Lovable, Bolt, v0), paste: `https://setup.despia.com/mcp`.
 
 ## How It Works
 
-The app gives each page one object, `window.despiaBridge`. Every typed call goes through it:
+The app injects one object, `window.despia`, into every page before your scripts (the built-in layer). The package does not talk to the app; it hands you that object, typed:
 
 ```js
 // When you call:
-await despia.vault.get({ key: 'sessionToken' });
+await despia.vault.read({ key: 'sessionToken' });
 
-// the SDK runs:
-const reply = await window.despiaBridge.call('vault', 'get', { key: 'sessionToken' });
-// { ok: true, value: 'abc123' }  or  { ok: false, error: { code, message, path? } }
+// the app's own `despia` runs the call and answers with the value, or rejects with a DespiaError.
 ```
 
-The payload is real JSON, so there is no URL encoding. Files cross as references (`{ url, name, type, size }`), never as bytes.
-
-Once per page the SDK asks the app what it has (`bridge.hello`) and then picks the channel for each call:
-
-1. **JSON bridge** when the app lists the action.
-2. **Protocol URL** when the bridge is missing or does not list the action, and the action has one: the call is translated to the feature's original scheme (for example `vault.get` becomes `readvault://?key=sessionToken`) and the result is read from the window variable the app writes back.
-3. **`feature_not_installed`** when neither exists.
-4. **`not_in_app`** in a plain browser.
+A page that never imports the package behaves the same: `window.despia.vault.read(...)` is the same function. The package adds the types, the React hooks and the conveniences listed at the top, and it never calls native code itself; a test scans its source to keep it that way.
 
 The original `despia('scheme://…', ['variable'])` call is still supported and behaves exactly as before.
 

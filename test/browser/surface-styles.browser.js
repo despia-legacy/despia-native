@@ -15,12 +15,16 @@ const assert = require('assert');
 const { chromium, webkit } = require('playwright-core');
 
 const ROOT = path.join(__dirname, '..', '..');
+// The built-in despia layer (it carries despia.surface), injected before the package as the app does.
+const LAYER = '(' + fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'despia-builtin-shim.js'), 'utf8') +
+  ")(window, { platform: 'android', send: function () { return Promise.reject(new Error('no native')); } });";
 
 const PAGE = `<!doctype html><html lang="en" data-theme="light"><head>
 <link rel="stylesheet" href="/plain.css">
 <style id="inline">.inline { color: rgb(0, 0, 255); }</style>
 <style id="cssinjs"></style>
 <link rel="stylesheet" href="/tailwind.css">
+<script src="/layer.js"></script>
 <script src="/index.js"></script>
 </head><body><p>page</p>
 <script>
@@ -36,6 +40,7 @@ const PAGE = `<!doctype html><html lang="en" data-theme="light"><head>
 
 const FILES = {
   '/': ['text/html', PAGE],
+  '/layer.js': ['text/javascript', LAYER],
   '/index.js': ['text/javascript', fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8')],
   '/plain.css': ['text/css', '.plain { color: rgb(255, 0, 0); } .own { color: rgb(1, 1, 1); }'],
   '/tailwind.css': ['text/css',

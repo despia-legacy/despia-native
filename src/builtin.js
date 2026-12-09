@@ -5,9 +5,9 @@
 // event subscription or a DespiaError behaves exactly as on a page that never imported the package. This module never calls
 // native code and never reads a transport; it only hands back the injected object.
 
-// Members the package keeps for itself: its own words about where the page runs, the element helpers, the surface helper
+// Members the package keeps for itself: its own words about where the page runs, the element helpers,
 // and the pieces of the old form. Everything else the built-in layer holds is read from the built-in layer.
-const OWN = ['isNative', 'platform', 'ui', 'module', 'surface', 'legacy'];
+const OWN = ['isNative', 'platform', 'ui', 'module', 'legacy'];
 
 function isObjectLike(value) {
   return value !== null && (typeof value === 'object' || typeof value === 'function');

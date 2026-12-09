@@ -3,13 +3,12 @@
 const { despiaFunction, observeDespiaVariable } = require('./legacy');
 const { DespiaError } = require('./errors');
 const { exposedNameOK } = require('./names');
-const { readSurface } = require('./surface');
 const { createNative } = require('./native');
 const { builtinLayer, isOwn } = require('./builtin');
 
 // despia-native 3: a window onto the built-in `despia` layer the app injects (convert SPEC sections 17 and 20). Every call, event and
 // typed package member (despia.<id>.<action>, despia.on, DespiaError) is the layer's own; this package keeps the original
-// `despia(command, watch)` form, `despia.legacy`, the page words (isNative, platform), the element helpers (ui, module) and surface.
+// `despia(command, watch)` form, `despia.legacy`, the page words (isNative, platform), and the element helpers (ui, module). despia.surface.* is the layer's too (a read of it returns the layer's).
 
 let self;   // the proxy below, so a read can tell window.despia is this package and not the native object
 const native = createNative(() => self);
@@ -48,20 +47,18 @@ Object.defineProperty(despiaFunction, 'isNative', { get: native.isNative, enumer
 Object.defineProperty(despiaFunction, 'platform', { get: native.platform, enumerable: false, configurable: false });
 native.markWeb();
 
-// despia.surface is an accessor: despia.surface.open, or the window.surface a page already has.
-// Assigning to it still replaces it, as assigning to any member did.
-Object.defineProperty(despiaFunction, 'surface', {
-  enumerable: false,
-  configurable: true,
-  get: readSurface,
-  set(value) {
-    Object.defineProperty(despiaFunction, 'surface', { value, enumerable: true, writable: true, configurable: true });
-  }
-});
+    // Members a page assigned (despia.surface = x replaced the member before this package, and still does): they win over the layer's.
+    const assigned = new Set();
 
     // Create proxy for window access
     const despia = self = new Proxy(despiaFunction, {
+      set(target, prop, value, receiver) {
+        if (typeof prop === 'string') assigned.add(prop);
+        return Reflect.set(target, prop, value, receiver);
+      },
+
       get(target, prop) {
+        if (typeof prop === 'string' && assigned.has(prop) && prop in target) return target[prop];
         // The built-in layer first (SPEC 17): its member is returned as it is, so the page behaves as without this package.
         if (typeof prop === 'string' && prop !== 'then' && !isOwn(prop)) {
           const builtin = builtinLayer(() => self);

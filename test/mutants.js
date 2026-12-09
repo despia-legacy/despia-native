@@ -1,13 +1,15 @@
-// Removes each rule of despia.surface from a copy of index.js and requires test/surface.test.js to fail.
+// Removes each rule of despia.surface from a copy of the built-in layer (test/fixtures/despia-builtin-shim.js, where surface lives)
+// and requires test/surface.test.js to fail.
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, 'fixtures', 'despia-builtin-shim.js'), 'utf8');
+const indexSource = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
 
-// [rule, text in index.js, replacement]
+// [rule, text in the layer's shim, replacement]
 const rules = [
   ['options must be an object', "if (!o || typeof o !== 'object') return true;", 'if (!o) return true;'],
   ['host is one of three', "if (o.host !== 'sheet' && o.host !== 'drawer' && o.host !== 'slot') return true;", ''],
@@ -69,13 +71,13 @@ const rules = [
   ['a host close does not tell the app', 'then(() => gone(false)', 'then(() => gone(true)'],
   ['a host close is watched', 'env.whenClosed(id).then(() => gone(false), () => {});', ''],
   ['close closes the window', 'try { win.close(); }', 'try { }'],
-  ['close fires the event', "surface.dispatchEvent(new Event('close'));", ''],
+  ['close fires the event', "surface.dispatchEvent(new pageWin.Event('close'));", ''],
   ['the gesture is sent', "if (typeof tap === 'boolean') args.gesture = tap;", ''],
   ['no gesture where the engine cannot tell', 'return activation ? !!activation.isActive : undefined;', 'return !!(activation && activation.isActive);'],
   ['no gesture on iOS', "const tap = env.platform === 'android' ? env.userActivation() : undefined;", 'const tap = env.userActivation();'],
   ['the gesture is read right before the send', 'const run = surfaceQueue.then(() => openOneSurface(env, options));',
     'const early = env.userActivation(); const run = surfaceQueue.then(() => openOneSurface({ ...env, userActivation: () => early }, options));'],
-  ['a failed claim is named', "console.warn('despia.surface: claim failed.", "String('despia.surface: claim failed."],
+  ['a failed claim is named', "surfaceWarn('despia.surface: claim failed.", "String('despia.surface: claim failed."],
   ['named on Android only', "if (env.platform === 'android' && surfaceError(e && e.code).code === 'claim_failed') {", "if (surfaceError(e && e.code).code === 'claim_failed') {"],
   ['only a claim failure is named', "if (env.platform === 'android' && surfaceError(e && e.code).code === 'claim_failed') {", "if (env.platform === 'android') {"],
   ['a page window.surface is still read', "if (value === undefined || value === surfaceApi) return surfaceApi;", 'return surfaceApi;'],
@@ -89,21 +91,26 @@ const rules = [
   ['the alias has a notice', "notice('alias', ", "String('alias', "],
   ['a collision has a notice', "notice('collision', ", "String('collision', "],
   ['each notice once', 'if (noticed[kind]) return;', ''],
-  ['assignment still works', "Object.defineProperty(despiaFunction, 'surface', { value, enumerable: true, writable: true, configurable: true });", ''],
+  // in the package's own entry (index.js, built), not the layer
+  ['assignment still works', 'if (typeof prop === \'string\') assigned.add(prop);', '', 'index'],
 ];
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'despia-surface-'));
-const copy = path.join(dir, 'index.js');
+const copy = path.join(dir, 'shim.js');
+const indexCopy = path.join(dir, 'index.js');
 const problems = [];
 try {
-  for (const [rule, text, replacement] of rules) {
-    if (source.split(text).length !== 2) {
-      problems.push(rule + ': its text is not in index.js exactly once');
+  for (const [rule, text, replacement, where] of rules) {
+    const from = where === 'index' ? indexSource : source;
+    if (from.split(text).length !== 2) {
+      problems.push(rule + ': its text is not in ' + (where === 'index' ? 'index.js' : 'the shim') + ' exactly once');
       continue;
     }
-    fs.writeFileSync(copy, source.replace(text, () => replacement));
+    fs.writeFileSync(where === 'index' ? indexCopy : copy, from.replace(text, () => replacement));
+    const env = { ...process.env, NODE_TEST_CONTEXT: undefined };
+    if (where === 'index') env.SURFACE_TARGET = indexCopy; else env.SURFACE_SHIM = copy;
     const run = spawnSync(process.execPath, ['--test-reporter=tap', path.join(__dirname, 'surface.test.js')],
-      { env: { ...process.env, SURFACE_TARGET: copy, NODE_TEST_CONTEXT: undefined }, encoding: 'utf8', timeout: 60000 });
+      { env, encoding: 'utf8', timeout: 60000 });
     if (run.status === 0) problems.push(rule + ': removed, and the tests still pass');
     else if (!/^not ok /m.test(run.stdout || '')) problems.push(rule + ': the run broke without a failing test');
   }

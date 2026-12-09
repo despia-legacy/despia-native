@@ -17,6 +17,9 @@ const esbuild = require('esbuild');
 const { chromium, webkit } = require('playwright-core');
 
 const ROOT = path.join(__dirname, '..', '..');
+// The built-in despia layer (it carries despia.surface), injected before the package as the app does.
+const LAYER = '(' + fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'despia-builtin-shim.js'), 'utf8') +
+  ")(window, { platform: 'android', send: function () { return Promise.reject(new Error('no native')); } });";
 const APPS = path.join(__dirname, 'adapters');
 const WORK = path.join(__dirname, '.consumer');
 const SRC = path.join(WORK, 'src');
@@ -173,7 +176,7 @@ function serve(scripts) {
       if (ext === 'js') { res.end(scripts[name]); return; }
       const head = STACKS[name].head ? '<script>' + STACKS[name].head() + '</script>' : '';
       res.end('<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,">' +
-        '<script>' + CHANNEL + '</script>' + head + '</head><body><div id="root"></div>' +
+        '<script>' + LAYER + '</script><script>' + CHANNEL + '</script>' + head + '</head><body><div id="root"></div>' +
         '<script src="/' + name + '.js"></script></body></html>');
     }).listen(0, '127.0.0.1', () => resolve(server));
   });
