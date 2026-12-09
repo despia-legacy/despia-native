@@ -9,21 +9,14 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 const { build } = require('../scripts/build');
-const { generate, readCatalogs } = require('../scripts/generate-features');
 const CURRENT = path.join(ROOT, 'index.js');
 const RELEASE_1_0_28 = path.join(__dirname, 'fixtures', 'index-1.0.28.js');
 
 const BROWSER_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
 const DESPIA_UA = BROWSER_UA + ' despia';
-const FIXTURE_CATALOG = path.join(__dirname, 'fixtures', 'bridge-catalog.json');
 
-// Bundle of the SDK with the fixture catalog compiled in.
-let fixtureBundle = null;
 function fixtureSource() {
-  if (!fixtureBundle) {
-    fixtureBundle = build({ features: generate(readCatalogs([FIXTURE_CATALOG])).js });
-  }
-  return fixtureBundle;
+  return build();   // no catalog is compiled in any more: the typed API is the built-in layer's
 }
 
 const ok = (value) => ({ v: 1, t: 'reply', id: 'x', ok: true, value });
@@ -238,6 +231,6 @@ function outcome(promise) {
 }
 
 module.exports = {
-  ROOT, CURRENT, RELEASE_1_0_28, BROWSER_UA, DESPIA_UA, FIXTURE_CATALOG, HELLO,
+  ROOT, CURRENT, RELEASE_1_0_28, BROWSER_UA, DESPIA_UA, HELLO,
   ok, fail, loadSdk, createClock, plain, outcome
 };

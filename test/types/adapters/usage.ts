@@ -10,7 +10,9 @@ import { injectSurface, injectSurfacePortal } from 'despia-native/angular';
 import { SurfaceController, useSurface as useLitSurface } from 'despia-native/lit';
 import { useSurface as usePreact } from 'despia-native/preact';
 import { useSurface as useQwik, useSurfacePortal } from 'despia-native/qwik';
-import { useSurface as useReact } from 'despia-native/react';
+import { useDespiaAction, useDespiaEvent, useSurface as useReact } from 'despia-native/react';
+import { despia } from 'despia-native';
+import type { Despia, Despia_haptics } from 'despia-native/despia';
 import { useSurface as useSolid } from 'despia-native/solid';
 import { renderInSurface, useSurface as useSvelte } from 'despia-native/svelte';
 import { mountSurface } from 'despia-native/vanilla';
@@ -47,4 +49,18 @@ export function check(component: SvelteComponent<{ title: string }>): void {
   // @ts-expect-error wrong prop type
   renderInSurface(store, component, { props: { title: 1 } });
   void [body, stop, Host];
+}
+
+// DCA8: the named entry, the generated typings of the built-in layer and the hooks over it.
+export function builtinCheck(layer: Despia): void {
+  const haptics: Despia_haptics = layer.haptics;
+  void haptics.impact({ style: 'light' }).then((r) => r.requested);
+  const off: () => void = layer.on('haptics', 'x', () => {});
+  off();
+  void despia.isNative;
+  useDespiaEvent<{ keys: string[] }>('state', 'change', (v) => v.keys.length);
+  const action = useDespiaAction<{ requested: boolean }>('haptics', 'impact');
+  void action.run({ style: 'light' }).then((r) => r.requested);
+  const status: 'idle' | 'pending' | 'done' | 'error' = action.status;
+  void status;
 }

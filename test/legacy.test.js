@@ -175,7 +175,7 @@ test('new members are hidden from enumeration, as the 1.0.28 export had none', (
   const env = loadSdk({});
   assert.deepStrictEqual(Object.keys(env.despia), []);
   assert.deepStrictEqual(Object.keys(loadSdk({ file: RELEASE_1_0_28 }).despia), []);
-  for (const name of ['haptics', 'vault', 'device', 'revenuecat', 'gps', 'on', 'legacy', 'jobs', 'bridge', 'ready', 'DespiaError', 'LIMITS']) {
+  for (const name of ['legacy', 'DespiaError', 'ui', 'module', 'isNative', 'platform']) {
     assert.ok(name in env.despia, name);
   }
 });
@@ -263,43 +263,25 @@ test('despia.legacy.variable and call refuse names that are not window variable 
 
 // ---- namespace order ----------------------------------------------------------
 
-test('despia.<x> resolves SDK words first, then catalog features, then window variables', () => {
-  const env = loadSdk({ fixture: true, userAgent: DESPIA_UA });
+test('despia.<x> resolves the package words first, then window variables', () => {
+  const env = loadSdk({ userAgent: DESPIA_UA });
   const d = env.despia;
-  // A window variable with the same name never wins over an SDK word or a feature.
-  for (const word of ['legacy', 'on', 'jobs', 'bridge', 'ready']) env.win[word] = 'window-value';
-  env.win.vault = 'window-value';
-  env.win.notes = 'window-value';
+  // A window variable with the same name never wins over a package word.
+  env.win.legacy = 'window-value';
   env.win.appsFlyerUID = 'af-1';
   env.win.versionNumber = '2.0';
 
-  assert.equal(typeof d.on, 'function');
-  assert.equal(typeof d.ready, 'function');
   assert.equal(typeof d.legacy.variable, 'function');
-  assert.equal(typeof d.jobs.list, 'function');
-  assert.equal(typeof d.bridge.hello, 'function');
-  assert.equal(typeof d.vault.get, 'function');
-  assert.equal(typeof d.notes.get, 'function');
-  assert.equal(typeof d.ffmpeg.run, 'function');
+  assert.equal(d.on, undefined, 'no built-in layer: despia.on is not the package\'s to give');
+  assert.equal(d.haptics, undefined, 'no catalog features in the package');
   // Everything else is the old pass-through.
   assert.equal(d.appsFlyerUID, 'af-1');
   assert.equal(d.versionNumber, '2.0');
   assert.equal(d.notDefined, undefined);
 });
 
-test('the namespaces are frozen and hidden from enumeration', () => {
-  const env = loadSdk({ fixture: true, userAgent: DESPIA_UA });
+test('the legacy namespace is frozen and hidden from enumeration', () => {
+  const env = loadSdk({ userAgent: DESPIA_UA });
   assert.deepStrictEqual(Object.keys(env.despia), []);
-  assert.equal(Object.isFrozen(env.despia.vault), true);
-  assert.equal(Object.isFrozen(env.despia.jobs), true);
-  assert.equal(Object.isFrozen(env.despia.bridge), true);
-  assert.throws(() => { 'use strict'; env.despia.vault = 1; }, TypeError);
-});
-
-test('despia.LIMITS carries the hard limits', () => {
-  const { LIMITS } = loadSdk({}).despia;
-  assert.deepStrictEqual(plain(LIMITS), {
-    maxMessageBytes: 4194304, maxDepth: 32, maxNodes: 100000, maxKeyLength: 128,
-    maxInFlight: 64, maxPerSecond: 200, newStringMaxBytes: 262144
-  });
+  assert.equal(Object.isFrozen(env.despia.legacy), true);
 });

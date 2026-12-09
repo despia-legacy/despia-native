@@ -1,5 +1,5 @@
-// despia.surface.open and the deprecated window.surface read, tested through the package entry point.
-// SURFACE_TARGET points the suite at another copy of index.js (test/mutants.js uses it).
+// despia.surface.open and the deprecated window.surface read, tested through the package entry point, against the built-in layer that
+// carries surface (test/fixtures/despia-builtin-shim.js). SURFACE_SHIM points the suite at another copy of the layer (test/mutants.js uses it).
 'use strict';
 const test = require('node:test');
 const assert = require('assert');
@@ -7,16 +7,22 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const target = process.env.SURFACE_TARGET || path.join(__dirname, '..', 'index.js');
+const { withLayer, layerHere } = require('./fixtures/layer');
+
+const target = process.env.SURFACE_TARGET || path.join(__dirname, '..', 'index.js');   // test/mutants.js points it at a mutated copy
 const source = fs.readFileSync(target, 'utf8');
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-// A fresh copy of the package each time: it keeps one channel per page.
+// A fresh layer and package each time: the layer keeps one channel per page.
 function load(window, warnings = []) {
   const module = { exports: {} };
   const quiet = { log() {}, error() {}, warn: (text) => warnings.push(String(text)) };
   const sandbox = { module, window, console: quiet, setTimeout, clearTimeout, EventTarget, Event, Uint8Array };
-  vm.runInNewContext(source, sandbox, { filename: target });
+  window.console = quiet;   // the layer reads these off the page it is injected into
+  window.EventTarget = EventTarget;
+  window.Event = Event;
+  const context = withLayer(sandbox);
+  vm.runInContext(source, context, { filename: target });
   return module.exports;
 }
 
@@ -291,11 +297,15 @@ const tests = {
 
   async 'outside the app: unsupported, and nothing is touched'() {
     let opened = 0;
-    for (const window of [undefined, { open: () => opened++ }, { open: () => opened++, webkit: { messageHandlers: {} } }]) {
+    for (const window of [{ open: () => opened++ }, { open: () => opened++, webkit: { messageHandlers: {} } }]) {
       const despia = load(window);
       await assert.rejects(despia.surface.open({ host: 'sheet' }), { code: 'unsupported' });
     }
     assert.strictEqual(opened, 0);
+    // No window at all (server rendering): there is no layer to ask, and importing the package touches nothing.
+    const bare = { exports: {} };
+    vm.runInNewContext(source, { module: bare, console, setTimeout }, { filename: target });
+    assert.strictEqual(bare.exports.surface, undefined);
   },
 
   async 'a channel that appears later is used'() {
@@ -424,7 +434,9 @@ const tests = {
   async 'opening queues no protocol command'() {
     const a = app('ios');
     await a.despia.surface.open({ host: 'sheet' });
-    assert.strictEqual('despia' in a.w, false);
+    // the layer is the only thing on window.despia: no command string was ever put there
+    assert.strictEqual(typeof a.w.despia, 'object');
+    assert.strictEqual(typeof a.w.despia.version, 'string');
   },
 
   async 'without a window.surface there is no deprecation notice, and the rest is as before'() {
@@ -432,7 +444,7 @@ const tests = {
     a.w.deviceInfo = { a: 1 };
     await a.despia.surface.open({ host: 'sheet' });
     assert.strictEqual(a.despia.deviceInfo, a.w.deviceInfo);
-    assert.strictEqual(a.despia.missing, undefined);
+    assert.strictEqual(a.despia.Missing, undefined);   // not a package id of the layer (those are lower snake_case)
     assert.strictEqual(a.despia.then, undefined);
     assert.deepStrictEqual(Object.keys(a.despia), []);
     a.w.surface = undefined;
@@ -490,17 +502,26 @@ const tests = {
   },
 
   async 'script tag, AMD, require and import all carry surface.open'() {
+    // In an app page the layer is there before the package is loaded, whichever way the package arrives.
+    const page = () => ({ webkit: { messageHandlers: {} }, console, EventTarget, Event });
     const root = {};
-    vm.runInNewContext(source, { self: root, console, setTimeout });
+    const w1 = page();
+    vm.runInContext(source, withLayer({ self: root, window: w1, console, setTimeout, EventTarget, Event }), { filename: target });
     assert.strictEqual(typeof root.despia.surface.open, 'function');
     let amd;
     const define = (deps, factory) => { amd = factory(); };
     define.amd = true;
-    vm.runInNewContext(source, { define, console, setTimeout });
+    vm.runInContext(source, withLayer({ define, window: page(), console, setTimeout, EventTarget, Event }), { filename: target });
     assert.strictEqual(typeof amd.surface.open, 'function');
-    if (!process.env.SURFACE_TARGET) {
+    // require and import run in this realm: the layer goes on a page window here first
+    const here = { webkit: { messageHandlers: {} }, console, EventTarget, Event };
+    layerHere(here);
+    globalThis.window = here;
+    try {
       assert.strictEqual(typeof require('despia-native').surface.open, 'function');
       assert.strictEqual(typeof (await import('despia-native')).default.surface.open, 'function');
+    } finally {
+      delete globalThis.window;
     }
   },
 };

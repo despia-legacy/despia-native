@@ -1,6 +1,6 @@
 {
     "name": "despia-native",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "description": "Web-native iOS and Android SDK. Biometrics, GPS, in-app purchases, push notifications, and 50+ native APIs - no Swift, no Kotlin.",
     "main": "index.js",
     "module": "index.js",
@@ -61,6 +61,9 @@
         },
         "./types": {
             "types": "./elements.d.ts"
+        },
+        "./despia": {
+            "types": "./despia.d.ts"
         }
     },
     "keywords": [
@@ -85,16 +88,16 @@
     "license": "MIT",
     "scripts": {
         "build": "node scripts/build.js",
-        "generate": "node scripts/generate-features.js && node scripts/generate-elements.js",
-        "test": "node scripts/generate-features.js --check && node scripts/generate-elements.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types && tsc -p test/types/adapters && tsc -p test/types/react-elements && tsc -p test/types/react-elements/tsconfig.nodenext.json && tsc -p test/types/vue-svelte && tsc -p test/types/solid-elements && tsc -p test/types/preact-elements && tsc -p test/types/elements-alq",
+        "generate": "node scripts/generate-elements.js",
+        "test": "node scripts/generate-elements.js --check && node scripts/build.js --check && node --test \"test/*.test.js\" && node test/mutants.js && tsc -p test/types && tsc -p test/types/adapters && tsc -p test/types/react-elements && tsc -p test/types/react-elements/tsconfig.nodenext.json && tsc -p test/types/vue-svelte && tsc -p test/types/solid-elements && tsc -p test/types/preact-elements && tsc -p test/types/elements-alq",
         "prepublishOnly": "npm test",
         "test:browser": "node test/browser/surface-styles.browser.js && node test/browser/adapters.browser.js && node test/browser/react-elements.browser.js && node test/browser/elements-vue-svelte.browser.js && node test/browser/elements-solid-preact-alpine.browser.js && node test/browser/elements-angular-lit-qwik.browser.js && node test/browser/web-elements.browser.js"
     },
     "files": [
         "index.js",
         "index.d.ts",
-        "features.d.ts",
         "elements.d.ts",
+        "despia.d.ts",
         "README.md",
         "adapters"
     ],

@@ -50,6 +50,7 @@ function build(overrides = {}) {
     "    } else if (typeof module === 'object' && module.exports) {",
     '      module.exports = factory();',
     '    } else {',
+    '      // The package keeps the layer it found (src/builtin.js) and answers for it: the callable that becomes window.despia carries the layer.',
     '      root.despia = factory();',
     '    }',
     "  }(typeof self !== 'undefined' ? self : this, function () {",
