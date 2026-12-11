@@ -7,7 +7,7 @@ export default {
   words: ['instant-launch'],
   section: 'Instant Launch (/.well-known/despia/instant-launch.json)',
   help: [
-    'instant-launch generate --dir <build> [--entry /index.html] [--mode spa|assets] [--version N] [--size-cap-mb 40]',
+    'instant-launch generate --dir <build> [--entry /index.html] [--mode spa|assets] [--version N] [--size-cap-mb 40] [--store .despia/instant-launch]',
     'instant-launch revoke <generation id> [--dir <build> | --manifest <file>]',
     'instant-launch min-version <N> [--dir <build> | --manifest <file>]',
     'instant-launch rollback [--dir <build> | --manifest <file>] [--no-revoke]',
@@ -15,6 +15,8 @@ export default {
   run(ctx, flags, rest, api) {
     const opts = { ...flags, dir: flags.dir === undefined ? undefined : resolve(ctx.cwd, String(flags.dir)), manifest: flags.manifest === undefined ? undefined : resolve(ctx.cwd, String(flags.manifest)) };
     if (opts.dir === undefined && opts.manifest === undefined) opts.dir = ctx.cwd;
+    // Published versions also live outside the build, so a wiped build folder never restarts the version.
+    opts.store = flags.store === undefined ? resolve(ctx.cwd, '.despia', 'instant-launch') : resolve(ctx.cwd, String(flags.store));
     const [sub, arg] = rest;
     let res;
     try {

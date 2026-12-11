@@ -342,13 +342,13 @@ const read: Despia_vault['read'] = despia.vault.read;
 Publish `/.well-known/despia/instant-launch.json` (schema `despia.convert.instant-launch/1`) from your build folder, so the app saves exactly your files and checks each one against its SHA-256 and size:
 
 ```sh
-despia instant-launch generate dist            # every file hashed, version one above the last published
-despia instant-launch revoke <generation id>   # devices drop that version now
-despia instant-launch min-version 12           # devices drop any saved version below 12
-despia instant-launch rollback --dir dist      # the previous version's files again, with a higher version; the current one is revoked
+npx despia instant-launch generate --dir dist                 # every file hashed, version one above the last published
+npx despia instant-launch revoke <generation id> --dir dist   # devices drop that version now
+npx despia instant-launch min-version 12 --dir dist           # devices drop any saved version below 12
+npx despia instant-launch rollback --dir dist                 # the previous unrevoked build's files again, with a higher version; the current one is revoked
 ```
 
-Until the `despia` command ships, run the same file directly: `node node_modules/despia-native/cli/instant-launch.js generate dist`. Every manifest is checked with the app's own rules before it is written (a device would drop anything else), and each published version is kept in `.despia/instant-launch/` (commit it or keep it in CI cache), which `rollback` reads and which keeps versions rising after the build folder is wiped. `--json` prints a machine-readable result, `--dry-run` writes nothing, `--help` lists every option.
+Every manifest is checked with the app's own rules before it is written (a device would drop anything else). Each published version is also kept in `.despia/instant-launch/` in the working folder (`--store` moves it; commit it or keep it in CI cache): it keeps versions rising after the build folder is wiped, and `rollback` reads it. `--json` prints a machine-readable result.
 
 ---
 

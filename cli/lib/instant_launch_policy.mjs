@@ -1,11 +1,11 @@
-'use strict';
+
 
 // despia.convert.instant-launch/1: the device's rules for an Instant Launch manifest, ported step for step from the app's
 // InstantLaunchManifest (Swift: ios/packages/core/instant_launch/ios/InstantLaunchManifest.swift; Java: its Android twin)
 // and the ManifestPolicy path and host rules it calls. Same order, same refusal codes, same generation id, so the CLI
-// refuses to write anything a device would drop. test/instant-launch.test.js runs the apps' shared corpus against it.
+// refuses to write anything a device would drop. tests/cli_test.mjs runs the apps' shared corpus (ios/packages/core/instant_launch/tests/contract/) against it.
 
-const crypto = require('crypto');
+import crypto from 'node:crypto';
 
 const SCHEMA = 'despia.convert.instant-launch/1';
 const MAX_MANIFEST_BYTES = 1048576;
@@ -422,4 +422,4 @@ function generationId(bytes) {
   } catch { return null; }
 }
 
-module.exports = { SCHEMA, MAX_MANIFEST_BYTES, MAX_MEDIA_BYTES, check, generationId, isPath, isSha256, isHost, isOrigin };
+export { SCHEMA, MAX_MANIFEST_BYTES, MAX_MEDIA_BYTES, check, generationId, isPath, isSha256, isHost, isOrigin };
