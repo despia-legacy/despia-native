@@ -85,6 +85,7 @@ Push, monetization, ads, and attribution are built in: OneSignal, RevenueCat, Ad
 - [Environment Detection](#environment-detection)
 - [For AI Coding](#for-ai-coding)
 - [API Reference](#api-reference)
+- [Instant Launch manifest (CLI)](#instant-launch-manifest-cli)
 - [Deployment Models](#deployment-models)
 - [Features](#features)
 - [Capability Reference](#capability-reference)
@@ -333,6 +334,21 @@ const read: Despia_vault['read'] = despia.vault.read;
 ```
 
 `despia.d.ts` lists every package of the app's catalog (a build's own typings carry only the packages it includes). It is generated, never edited: `node scripts/sync-despia-types.js [--check] <convert checkout>` copies it from the convert repository's generator, and `catalog/DESPIA-TYPES-SOURCE` names the commit.
+
+---
+
+## Instant Launch manifest (CLI)
+
+Publish `/.well-known/despia/instant-launch.json` (schema `despia.convert.instant-launch/1`) from your build folder, so the app saves exactly your files and checks each one against its SHA-256 and size:
+
+```sh
+despia instant-launch generate dist            # every file hashed, version one above the last published
+despia instant-launch revoke <generation id>   # devices drop that version now
+despia instant-launch min-version 12           # devices drop any saved version below 12
+despia instant-launch rollback --dir dist      # the previous version's files again, with a higher version; the current one is revoked
+```
+
+Until the `despia` command ships, run the same file directly: `node node_modules/despia-native/cli/instant-launch.js generate dist`. Every manifest is checked with the app's own rules before it is written (a device would drop anything else), and each published version is kept in `.despia/instant-launch/` (commit it or keep it in CI cache), which `rollback` reads and which keeps versions rising after the build folder is wiped. `--json` prints a machine-readable result, `--dry-run` writes nothing, `--help` lists every option.
 
 ---
 

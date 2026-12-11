@@ -99,7 +99,9 @@
         "elements.d.ts",
         "despia.d.ts",
         "README.md",
-        "adapters"
+        "adapters",
+        "cli/instant-launch.js",
+        "cli/instant-launch-policy.js"
     ],
     "devDependencies": {
         "@angular/common": "21.2.25",
