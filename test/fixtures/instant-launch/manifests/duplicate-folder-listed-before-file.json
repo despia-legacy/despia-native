@@ -1,0 +1,46 @@
+{
+ "schema": "despia.convert.instant-launch/1",
+ "version": 7,
+ "generated_at": "2026-12-04T10:00:00Z",
+ "mode": "spa",
+ "entry": "/index.html",
+ "files": [
+  {
+   "path": "/index.html",
+   "sha256": "213456c5dc963e03ec1f27600c46c954c70224985fa62603db2fb2ab1ca06d35",
+   "size": 812,
+   "content_type": "text/html; charset=utf-8",
+   "csp": "default-src 'self'"
+  },
+  {
+   "path": "/assets/app-9f3a.js",
+   "sha256": "d90f60d4f210cc51623570531cc8fc8b0cccc1d9e046eef24a8c256892a4cbec",
+   "size": 4096,
+   "content_type": "text/javascript"
+  },
+  {
+   "path": "/assets/app-9f3a.css",
+   "sha256": "16df4b9d936512f42f1a4146cacdce806305a4baa168893a21a4d4b052a94603",
+   "size": 900,
+   "content_type": "text/css"
+  },
+  {
+   "path": "/a/b.js",
+   "sha256": "7ff6ad18ccf132679a7105ef342b983eced7ec52432cb90f28dc8731284ada1b",
+   "size": 100,
+   "content_type": "text/javascript"
+  },
+  {
+   "path": "/a",
+   "sha256": "6a50dc8584134c7de537c0052ff6d236bf874355e050c90523e0c5ff2a543a28",
+   "size": 100,
+   "content_type": "text/javascript"
+  }
+ ],
+ "preconnect": [
+  "https://api.example.com"
+ ],
+ "critical": [
+  "/assets/app-9f3a.js"
+ ]
+}

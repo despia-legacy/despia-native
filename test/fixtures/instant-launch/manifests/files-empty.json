@@ -1,0 +1,11 @@
+{
+ "schema": "despia.convert.instant-launch/1",
+ "version": 7,
+ "generated_at": "2026-12-04T10:00:00Z",
+ "mode": "assets",
+ "files": [],
+ "preconnect": [
+  "https://api.example.com"
+ ],
+ "critical": []
+}
