@@ -1,9 +1,13 @@
 // CLI2: the published Instant Launch manifest (/.well-known/despia/instant-launch.json, schema despia.convert.instant-launch/1).
 // The rules are the device's (InstantLaunchManifest.java / .swift): a file list with SHA-256 and size, a strictly increasing version, revoke[] and
-// min_version. Every manifest this writes is also kept in instant-launch.d/v<version>.json beside it, so `rollback` can republish the one before.
+// min_version. Every manifest this writes is also kept in instant-launch.d/v<version>.json beside it, so `rollback` can republish the one before,
+// and in the store (opts.store, .despia/instant-launch in the working folder), so a build folder wiped on every deploy never restarts the
+// version (phones refuse that as a downgrade). Before anything is written the manifest goes through instant_launch_policy.mjs, a port of the
+// device's InstantLaunchManifest: a manifest a phone would drop is never published.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import * as policy from './instant_launch_policy.mjs';
 
 export const SCHEMA = 'despia.convert.instant-launch/1';
 export const MANIFEST_PATH = '.well-known/despia/instant-launch.json';
@@ -53,15 +57,36 @@ function readJson(path) {
 }
 
 /** The manifest a command starts from: --manifest, or the one inside --dir. */
+/** Manifests kept in a history folder (v<N>.json), oldest first. */
+function kept(folder) {
+  if (!folder || !existsSync(folder)) return [];
+  return readdirSync(folder).map((f) => /^v([0-9]+)\.json$/.exec(f)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b)
+    .map((v) => readJson(join(folder, `v${v}.json`)));
+}
+
+/** The highest version in the store: the floor of the next one. */
+const storeFloor = (opts) => Math.max(0, ...kept(opts.store).map((m) => m.version));
+
 export function current(opts) {
   const path = opts.manifest ?? join(opts.dir ?? '.', MANIFEST_PATH);
-  if (!existsSync(path)) return { path, manifest: null };
+  if (!existsSync(path)) {
+    const stored = kept(opts.store);
+    return { path, manifest: stored.length ? stored[stored.length - 1] : null };
+  }
   const m = readJson(path);
   if (m.schema !== SCHEMA) throw new IlError(`${path}: schema is ${JSON.stringify(m.schema)}, want ${SCHEMA}`);
   return { path, manifest: m };
 }
 
-function write(path, m) {
+function write(path, m, opts = {}) {
+  const hosts = new Set(m.files.map((f) => f.host).filter(Boolean));
+  const capMb = Number(opts['size-cap-mb'] ?? 40);
+  const verdict = policy.check(Buffer.from(JSON.stringify(m, null, 2) + '\n'), { startHost: '', captureHosts: hosts, sizeCapBytes: capMb * 1_048_576, currentVersion: 0 });
+  if (verdict.error) { const e = new IlError(`a phone would refuse this manifest (${verdict.error}); nothing written`); e.code = 1; e.refusal = verdict.error; throw e; }
+  if (opts.store) {
+    mkdirSync(opts.store, { recursive: true });
+    writeFileSync(join(opts.store, `v${m.version}.json`), JSON.stringify(m, null, 2) + '\n');
+  }
   const history = join(path, '..', 'instant-launch.d');
   mkdirSync(history, { recursive: true });
   const text = JSON.stringify(m, null, 2) + '\n';
@@ -72,9 +97,10 @@ function write(path, m) {
 
 const now = (opts) => opts.now ?? new Date().toISOString();
 const nextVersion = (m, opts) => {
-  const v = opts.version !== undefined ? Number(opts.version) : (m ? m.version + 1 : 1);
+  const floor = Math.max(m ? m.version : 0, storeFloor(opts));
+  const v = opts.version !== undefined ? Number(opts.version) : floor + 1;
   if (!Number.isSafeInteger(v) || v < 1) throw new IlError('--version must be a whole number of 1 or more');
-  if (m && v <= m.version) throw new IlError(`version ${v} is not above the published ${m.version}; devices refuse a downgrade`);
+  if (v <= floor) throw new IlError(`version ${v} is not above the published ${floor}; devices refuse a downgrade`);
   return v;
 };
 
@@ -92,7 +118,7 @@ export function generate(opts) {
     const media = type.split(';')[0];
     if (bytes.length > MAX_MEDIA_BYTES && /^(audio|video|image)\//.test(media)) { warnings.push(`${rel}: media over 2 MiB is never bundled (loads live)`); continue; }
     const p = urlPath(rel);
-    if (p.length > 1024) { warnings.push(`${rel}: path over 1024 characters, skipped`); continue; }
+    if (!policy.isPath(p)) { warnings.push(`${rel}: a name the app cannot address (over 1024 characters, a segment over 255, or a backslash), skipped`); continue; }
     files.push({ path: p, sha256: createHash('sha256').update(bytes).digest('hex'), size: bytes.length, content_type: type });
   }
   if (!files.length) throw new IlError(`${dir}: no files to bundle`);
@@ -112,7 +138,7 @@ export function generate(opts) {
   // A kill switch already published stays in force for the next build.
   if (prev?.min_version) m.min_version = prev.min_version;
   if (prev?.revoke?.length) m.revoke = [...prev.revoke];
-  return { ...write(path, m), warnings };
+  return { ...write(path, m, opts), warnings };
 }
 
 function republish(opts, edit) {
@@ -121,7 +147,7 @@ function republish(opts, edit) {
   const next = { ...m, version: nextVersion(m, opts), generated_at: now(opts) };
   delete next.signature;   // a signature covers the old bytes; re-sign after editing
   edit(next, m);
-  return write(path, next);
+  return write(path, next, opts);
 }
 
 /** revoke <generation>: devices drop that generation now. */
@@ -149,10 +175,13 @@ export function rollback(opts) {
   const { path, manifest: m } = current(opts);
   if (!m) throw new IlError(`${path}: no published manifest yet`);
   const history = join(path, '..', 'instant-launch.d');
-  const versions = existsSync(history) ? readdirSync(history).map((f) => /^v([0-9]+)\.json$/.exec(f)?.[1]).filter(Boolean).map(Number) : [];
-  // The newest kept manifest whose files differ from the current ones (a revoke or min-version republish keeps the files).
+  const byVersion = new Map();
+  for (const k of [...kept(opts.store), ...kept(history)]) byVersion.set(k.version, k);
+  // The newest kept manifest whose files differ from the current ones (a revoke or min-version republish keeps the files) and that is not revoked.
   const same = (a) => canonical(a.files) === canonical(m.files) && a.entry === m.entry && a.mode === m.mode;
-  const prior = versions.filter((v) => v < m.version).sort((a, b) => b - a).map((v) => readJson(join(history, `v${v}.json`))).find((p) => !same(p));
+  const revoked = new Set(m.revoke ?? []);
+  const prior = [...byVersion.values()].filter((p) => p.version < m.version).sort((a, b) => b.version - a.version)
+    .find((p) => !same(p) && !revoked.has(generationId(p)));
   if (!prior) throw new IlError('no earlier build to roll back to in instant-launch.d');
   return republish(opts, (n) => {
     n.mode = prior.mode; n.files = prior.files; n.preconnect = prior.preconnect ?? []; n.critical = prior.critical ?? [];

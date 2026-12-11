@@ -208,8 +208,9 @@ test('instant-launch generate, revoke, min-version and rollback keep the schema 
     writeFileSync(join(dir, 'build/index.html'), '<!doctype html><title>v2</title>');
     const g2 = await il('generate');
     assert.equal(read().version, 2);
-    await il('revoke', g1.generation);
-    assert.deepEqual(read().revoke, [g1.generation]);
+    const other = 'a'.repeat(64);   // not g1: rollback never restores a revoked build
+    await il('revoke', other);
+    assert.deepEqual(read().revoke, [other]);
     assert.equal(read().version, 3);
     await il('min-version', '2');
     assert.equal(read().min_version, 2);
@@ -218,7 +219,7 @@ test('instant-launch generate, revoke, min-version and rollback keep the schema 
     const m5 = read();
     assert.equal(m5.version, 5);
     assert.deepEqual(m5.files, m1.files, 'the build before the current one');
-    assert.ok(m5.revoke.includes(g1.generation) && m5.revoke.includes(generationId(JSON.parse(readFileSync(join(dir, 'build/.well-known/despia/instant-launch.d/v4.json'), 'utf8')))));
+    assert.ok(m5.revoke.includes(other) && m5.revoke.includes(generationId(JSON.parse(readFileSync(join(dir, 'build/.well-known/despia/instant-launch.d/v4.json'), 'utf8')))));
     assert.notEqual(r.generation, g2.generation);
     t.out.length = 0;
     assert.equal(await run(['instant-launch', 'revoke', 'nothex', '--dir', 'build'], t.ctx), 1);
@@ -228,5 +229,69 @@ test('instant-launch generate, revoke, min-version and rollback keep the schema 
     t.out.length = 0;
     assert.equal(await run(['instant-launch', 'min-version', '1', '--dir', join(dir, 'build'), '--json'], t.ctx), 0, 'an absolute --dir');
     assert.equal(read().version, 6);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// CLI2: the ported device rules give exactly what the apps' shared corpus says (the Swift and Java validators run the same files).
+test('instant-launch policy port: the shared corpus answers as on the device', async () => {
+  const policy = await import('../cli/lib/instant_launch_policy.mjs');
+  const contract = join(import.meta.dirname, 'fixtures', 'instant-launch');
+  const lines = readFileSync(join(contract, 'cases.tsv'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
+  assert.ok(lines.length >= 100);
+  const failures = [];
+  for (const line of lines) {
+    const [name, expect, current, cap, hosts, pad] = line.split('\t');
+    let bytes = readFileSync(join(contract, 'manifests', name + '.json'));
+    if (pad !== '-') bytes = Buffer.concat([bytes, Buffer.alloc(Number(pad) - bytes.length, 0x20)]);
+    const v = policy.check(bytes, { startHost: 'app.example.com', captureHosts: hosts === '-' ? [] : hosts.split(','),
+      sizeCapBytes: (cap === '-' ? 40 : Number(cap)) * 1048576, currentVersion: current === '-' ? 0 : Number(current) });
+    const got = v.error || 'ok:' + v.manifest.generation;
+    if (got !== expect) failures.push(`${name}: expected ${expect}, got ${got}`);
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('instant-launch: a wiped build folder keeps the version rising, every manifest passes the device rules, rollback skips revoked builds', async () => {
+  const policy = await import('../cli/lib/instant_launch_policy.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'despia-il2-'));
+  try {
+    const t = ctxWith({ cwd: dir });
+    const il = async (...a) => { t.out.length = 0; assert.equal(await run(['instant-launch', ...a, '--dir', 'build', '--json'], t.ctx), 0, t.errText()); return JSON.parse(t.text()); };
+    const manifest = () => readFileSync(join(dir, 'build/.well-known/despia/instant-launch.json'));
+    const deploy = (label) => {
+      rmSync(join(dir, 'build'), { recursive: true, force: true });
+      mkdirSync(join(dir, 'build/assets'), { recursive: true });
+      writeFileSync(join(dir, 'build/index.html'), `<!doctype html><title>${label}</title>`);
+      writeFileSync(join(dir, 'build/assets/a\\b.js'), 'x');   // a backslash: no URL path the app accepts
+    };
+    let previous = 0;
+    const accepted = () => {
+      const v = policy.check(manifest(), { startHost: 'app.example.com', captureHosts: [], sizeCapBytes: 40 * 1048576, currentVersion: previous });
+      assert.equal(v.error, null);
+      previous = v.manifest.version;
+      return v.manifest;
+    };
+    deploy('one');
+    const g1 = await il('generate');
+    assert.ok(g1.warnings.some((w) => w.includes('cannot address')));
+    assert.equal(accepted().version, 1);
+    deploy('two');
+    await il('generate');
+    assert.equal(accepted().version, 2, 'the store keeps the count after the folder was wiped');
+    deploy('three');
+    const g3 = await il('generate');
+    assert.equal(accepted().version, 3);
+    await il('revoke', g1.generation);
+    assert.equal(accepted().version, 4);
+    const r = await il('rollback');
+    const m = accepted();
+    assert.equal(m.version, 5);
+    assert.ok(m.files.some((f) => f.path === '/index.html'));
+    assert.ok(m.revoke.includes(g1.generation));
+    assert.notEqual(r.generation, g3.generation);
+    // The restored build is two (version 2), not the revoked one.
+    const two = JSON.parse(readFileSync(join(dir, '.despia/instant-launch/v2.json'), 'utf8'));
+    const restored = JSON.parse(manifest());
+    assert.deepEqual(restored.files, two.files);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
