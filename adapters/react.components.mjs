@@ -2,4 +2,4 @@
 
 import { DespiaElements } from './react.elements.mjs';
 
-export const { DespiaCameraAr, DespiaCameraView, DespiaMapsApple, DespiaMapsGoogle, DespiaMapsMapbox, DespiaMapsView } = DespiaElements;
+export const { DespiaAppleSigninButton, DespiaBlurEdge, DespiaCameraAr, DespiaCameraView, DespiaGoogleLoginButton, DespiaJsonKitSurface, DespiaMapsApple, DespiaMapsGoogle, DespiaMapsMapbox, DespiaMapsView, DespiaPayAppleButton, DespiaPayButton, DespiaPayElement, DespiaPayGoogleButton, DespiaRevenuecatPaywall, DespiaRtcPreview, DespiaRtcVideo, DespiaStripeEmbedded, DespiaSuperwallPaywall, DespiaUiButton, DespiaUiDrop, DespiaUiGlassButton, DespiaUiGlassSegmented, DespiaUiGlassSlider, DespiaUiGlassSwitch, DespiaUiMaterialButton, DespiaUiMaterialSegmented, DespiaUiMaterialSlider, DespiaUiMaterialSwitch, DespiaUiMenu, DespiaUiPickerColor, DespiaUiPickerDate, DespiaUiPickerTime, DespiaUiSegmented, DespiaUiSlider, DespiaUiSwitch, DespiaVisionOcrLiveText, DespiaWalletButton } = DespiaElements;

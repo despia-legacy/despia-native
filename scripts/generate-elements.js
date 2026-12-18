@@ -68,7 +68,7 @@ function validate(catalog) {
   }
   const seen = new Map();
   for (const [key, c] of Object.entries(catalog.components)) {
-    if (!c || typeof c.tag !== 'string' || !/^despia-[a-z0-9]+(-[a-z0-9]+)*$/.test(c.tag)) throw new Error(`catalog: ${key} has no valid despia- tag`);
+    if (!c || typeof c.tag !== 'string' || !/^despia-[a-z0-9_]+(-[a-z0-9_]+)*$/.test(c.tag)) throw new Error(`catalog: ${key} has no valid despia- tag`);
     const name = pascal(c.tag);
     if (seen.has(name)) throw new Error(`catalog: ${key} and ${seen.get(name)} both give ${name}`);
     seen.set(name, key);
@@ -184,7 +184,9 @@ function generate(catalog) {
     const eventProps = {};
     for (const e of Object.keys(events).sort()) eventProps['on' + e[0].toUpperCase() + e.slice(1)] = events[e].type;
     table.push(`  ${name}: { tag: ${JSON.stringify(c.tag)}, props: ${JSON.stringify(props)}, events: ${JSON.stringify(eventProps)} },`);
-    react.push(`export interface ${name}Props extends Base {`);
+    // An attribute or an event prop of the element replaces the HTML attribute of the same name (onClick, onLoad).
+    const own = [...props, ...Object.keys(eventProps)].map((k) => JSON.stringify(k));
+    react.push(`export interface ${name}Props extends Omit<Base, ${own.length ? own.join(' | ') : 'never'}> {`);
     for (const a of props) react.push(`  ${a}?: E.${name}Element[${JSON.stringify(a)}];`);
     for (const p of Object.keys(eventProps)) react.push(`  ${p}?: (event: E.${name}EventMap[${JSON.stringify(eventProps[p])}]) => void;`);
     react.push('}');

@@ -7,8 +7,30 @@ type Handler<Ev, El> = ((event: Ev, element: El) => unknown) | QRL<(event: Ev, e
 type Base<El extends Element> = Omit<HTMLAttributes<El>, 'ref'>;
 
 /** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaAppleSigninButtonQwikProps extends Base<E.DespiaAppleSigninButtonElement> {
+  ref?: Signal<E.DespiaAppleSigninButtonElement | undefined> | ((element: E.DespiaAppleSigninButtonElement) => void);
+  a11yLabel?: E.DespiaAppleSigninButtonElement["a11yLabel"];
+  buttonStyle?: E.DespiaAppleSigninButtonElement["buttonStyle"];
+  buttonType?: E.DespiaAppleSigninButtonElement["buttonType"];
+  cornerRadius?: E.DespiaAppleSigninButtonElement["cornerRadius"];
+  "on-click$"?: Handler<E.DespiaAppleSigninButtonEventMap["click"], E.DespiaAppleSigninButtonElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaBlurEdgeQwikProps extends Base<E.DespiaBlurEdgeElement> {
+  ref?: Signal<E.DespiaBlurEdgeElement | undefined> | ((element: E.DespiaBlurEdgeElement) => void);
+  edge?: E.DespiaBlurEdgeElement["edge"];
+  effect?: E.DespiaBlurEdgeElement["effect"];
+  radius?: E.DespiaBlurEdgeElement["radius"];
+  tint?: E.DespiaBlurEdgeElement["tint"];
+  "on-load$"?: Handler<E.DespiaBlurEdgeEventMap["load"], E.DespiaBlurEdgeElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
 export interface DespiaCameraArQwikProps extends Base<E.DespiaCameraArElement> {
   ref?: Signal<E.DespiaCameraArElement | undefined> | ((element: E.DespiaCameraArElement) => void);
+  a11yLabel?: E.DespiaCameraArElement["a11yLabel"];
+  layer?: E.DespiaCameraArElement["layer"];
   mode?: E.DespiaCameraArElement["mode"];
   planes?: E.DespiaCameraArElement["planes"];
   "on-anchors$"?: Handler<E.DespiaCameraArEventMap["anchors"], E.DespiaCameraArElement>;
@@ -19,18 +41,47 @@ export interface DespiaCameraArQwikProps extends Base<E.DespiaCameraArElement> {
 /** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
 export interface DespiaCameraViewQwikProps extends Base<E.DespiaCameraViewElement> {
   ref?: Signal<E.DespiaCameraViewElement | undefined> | ((element: E.DespiaCameraViewElement) => void);
+  a11yLabel?: E.DespiaCameraViewElement["a11yLabel"];
   facing?: E.DespiaCameraViewElement["facing"];
   filter?: E.DespiaCameraViewElement["filter"];
   fit?: E.DespiaCameraViewElement["fit"];
+  layer?: E.DespiaCameraViewElement["layer"];
+  lens?: E.DespiaCameraViewElement["lens"];
   torch?: E.DespiaCameraViewElement["torch"];
   zoom?: E.DespiaCameraViewElement["zoom"];
+  "on-code$"?: Handler<E.DespiaCameraViewEventMap["code"], E.DespiaCameraViewElement>;
+  "on-recording$"?: Handler<E.DespiaCameraViewEventMap["recording"], E.DespiaCameraViewElement>;
   "on-state$"?: Handler<E.DespiaCameraViewEventMap["state"], E.DespiaCameraViewElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaGoogleLoginButtonQwikProps extends Base<E.DespiaGoogleLoginButtonElement> {
+  ref?: Signal<E.DespiaGoogleLoginButtonElement | undefined> | ((element: E.DespiaGoogleLoginButtonElement) => void);
+  a11yLabel?: E.DespiaGoogleLoginButtonElement["a11yLabel"];
+  disabled?: E.DespiaGoogleLoginButtonElement["disabled"];
+  size?: E.DespiaGoogleLoginButtonElement["size"];
+  theme?: E.DespiaGoogleLoginButtonElement["theme"];
+  "on-click$"?: Handler<E.DespiaGoogleLoginButtonEventMap["click"], E.DespiaGoogleLoginButtonElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaJsonKitSurfaceQwikProps extends Base<E.DespiaJsonKitSurfaceElement> {
+  ref?: Signal<E.DespiaJsonKitSurfaceElement | undefined> | ((element: E.DespiaJsonKitSurfaceElement) => void);
+  a11yLabel?: E.DespiaJsonKitSurfaceElement["a11yLabel"];
+  src?: E.DespiaJsonKitSurfaceElement["src"];
+  "on-action$"?: Handler<E.DespiaJsonKitSurfaceEventMap["action"], E.DespiaJsonKitSurfaceElement>;
+  "on-error$"?: Handler<E.DespiaJsonKitSurfaceEventMap["error"], E.DespiaJsonKitSurfaceElement>;
+  "on-ready$"?: Handler<E.DespiaJsonKitSurfaceEventMap["ready"], E.DespiaJsonKitSurfaceElement>;
 }
 
 /** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
 export interface DespiaMapsAppleQwikProps extends Base<E.DespiaMapsAppleElement> {
   ref?: Signal<E.DespiaMapsAppleElement | undefined> | ((element: E.DespiaMapsAppleElement) => void);
+  a11yLabel?: E.DespiaMapsAppleElement["a11yLabel"];
+  cluster?: E.DespiaMapsAppleElement["cluster"];
+  mapStyle?: E.DespiaMapsAppleElement["mapStyle"];
   mapType?: E.DespiaMapsAppleElement["mapType"];
+  traffic?: E.DespiaMapsAppleElement["traffic"];
   userLocation?: E.DespiaMapsAppleElement["userLocation"];
   "on-maptap$"?: Handler<E.DespiaMapsAppleEventMap["maptap"], E.DespiaMapsAppleElement>;
   "on-markertap$"?: Handler<E.DespiaMapsAppleEventMap["markertap"], E.DespiaMapsAppleElement>;
@@ -40,7 +91,11 @@ export interface DespiaMapsAppleQwikProps extends Base<E.DespiaMapsAppleElement>
 /** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
 export interface DespiaMapsGoogleQwikProps extends Base<E.DespiaMapsGoogleElement> {
   ref?: Signal<E.DespiaMapsGoogleElement | undefined> | ((element: E.DespiaMapsGoogleElement) => void);
+  a11yLabel?: E.DespiaMapsGoogleElement["a11yLabel"];
+  cluster?: E.DespiaMapsGoogleElement["cluster"];
+  mapStyle?: E.DespiaMapsGoogleElement["mapStyle"];
   mapType?: E.DespiaMapsGoogleElement["mapType"];
+  traffic?: E.DespiaMapsGoogleElement["traffic"];
   userLocation?: E.DespiaMapsGoogleElement["userLocation"];
   "on-maptap$"?: Handler<E.DespiaMapsGoogleEventMap["maptap"], E.DespiaMapsGoogleElement>;
   "on-markertap$"?: Handler<E.DespiaMapsGoogleEventMap["markertap"], E.DespiaMapsGoogleElement>;
@@ -50,9 +105,14 @@ export interface DespiaMapsGoogleQwikProps extends Base<E.DespiaMapsGoogleElemen
 /** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
 export interface DespiaMapsMapboxQwikProps extends Base<E.DespiaMapsMapboxElement> {
   ref?: Signal<E.DespiaMapsMapboxElement | undefined> | ((element: E.DespiaMapsMapboxElement) => void);
+  a11yLabel?: E.DespiaMapsMapboxElement["a11yLabel"];
   accessToken?: E.DespiaMapsMapboxElement["accessToken"];
+  cluster?: E.DespiaMapsMapboxElement["cluster"];
+  mapStyle?: E.DespiaMapsMapboxElement["mapStyle"];
   mapType?: E.DespiaMapsMapboxElement["mapType"];
+  traffic?: E.DespiaMapsMapboxElement["traffic"];
   userLocation?: E.DespiaMapsMapboxElement["userLocation"];
+  "on-error$"?: Handler<E.DespiaMapsMapboxEventMap["error"], E.DespiaMapsMapboxElement>;
   "on-maptap$"?: Handler<E.DespiaMapsMapboxEventMap["maptap"], E.DespiaMapsMapboxElement>;
   "on-markertap$"?: Handler<E.DespiaMapsMapboxEventMap["markertap"], E.DespiaMapsMapboxElement>;
   "on-regionchange$"?: Handler<E.DespiaMapsMapboxEventMap["regionchange"], E.DespiaMapsMapboxElement>;
@@ -61,33 +121,537 @@ export interface DespiaMapsMapboxQwikProps extends Base<E.DespiaMapsMapboxElemen
 /** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
 export interface DespiaMapsViewQwikProps extends Base<E.DespiaMapsViewElement> {
   ref?: Signal<E.DespiaMapsViewElement | undefined> | ((element: E.DespiaMapsViewElement) => void);
+  a11yLabel?: E.DespiaMapsViewElement["a11yLabel"];
+  cluster?: E.DespiaMapsViewElement["cluster"];
+  mapStyle?: E.DespiaMapsViewElement["mapStyle"];
   mapType?: E.DespiaMapsViewElement["mapType"];
+  traffic?: E.DespiaMapsViewElement["traffic"];
   userLocation?: E.DespiaMapsViewElement["userLocation"];
   "on-maptap$"?: Handler<E.DespiaMapsViewEventMap["maptap"], E.DespiaMapsViewElement>;
   "on-markertap$"?: Handler<E.DespiaMapsViewEventMap["markertap"], E.DespiaMapsViewElement>;
   "on-regionchange$"?: Handler<E.DespiaMapsViewEventMap["regionchange"], E.DespiaMapsViewElement>;
 }
 
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaPayAppleButtonQwikProps extends Base<E.DespiaPayAppleButtonElement> {
+  ref?: Signal<E.DespiaPayAppleButtonElement | undefined> | ((element: E.DespiaPayAppleButtonElement) => void);
+  a11yLabel?: E.DespiaPayAppleButtonElement["a11yLabel"];
+  buttonTheme?: E.DespiaPayAppleButtonElement["buttonTheme"];
+  buttonType?: E.DespiaPayAppleButtonElement["buttonType"];
+  session?: E.DespiaPayAppleButtonElement["session"];
+  sheet?: E.DespiaPayAppleButtonElement["sheet"];
+  update?: E.DespiaPayAppleButtonElement["update"];
+  "on-cancel$"?: Handler<E.DespiaPayAppleButtonEventMap["cancel"], E.DespiaPayAppleButtonElement>;
+  "on-click$"?: Handler<E.DespiaPayAppleButtonEventMap["click"], E.DespiaPayAppleButtonElement>;
+  "on-error$"?: Handler<E.DespiaPayAppleButtonEventMap["error"], E.DespiaPayAppleButtonElement>;
+  "on-pending$"?: Handler<E.DespiaPayAppleButtonEventMap["pending"], E.DespiaPayAppleButtonElement>;
+  "on-ready$"?: Handler<E.DespiaPayAppleButtonEventMap["ready"], E.DespiaPayAppleButtonElement>;
+  "on-shippingaddress$"?: Handler<E.DespiaPayAppleButtonEventMap["shippingaddress"], E.DespiaPayAppleButtonElement>;
+  "on-shippingmethod$"?: Handler<E.DespiaPayAppleButtonEventMap["shippingmethod"], E.DespiaPayAppleButtonElement>;
+  "on-success$"?: Handler<E.DespiaPayAppleButtonEventMap["success"], E.DespiaPayAppleButtonElement>;
+  "on-unavailable$"?: Handler<E.DespiaPayAppleButtonEventMap["unavailable"], E.DespiaPayAppleButtonElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaPayButtonQwikProps extends Base<E.DespiaPayButtonElement> {
+  ref?: Signal<E.DespiaPayButtonElement | undefined> | ((element: E.DespiaPayButtonElement) => void);
+  a11yLabel?: E.DespiaPayButtonElement["a11yLabel"];
+  buttonTheme?: E.DespiaPayButtonElement["buttonTheme"];
+  buttonType?: E.DespiaPayButtonElement["buttonType"];
+  session?: E.DespiaPayButtonElement["session"];
+  sheet?: E.DespiaPayButtonElement["sheet"];
+  update?: E.DespiaPayButtonElement["update"];
+  wallet?: E.DespiaPayButtonElement["wallet"];
+  "on-cancel$"?: Handler<E.DespiaPayButtonEventMap["cancel"], E.DespiaPayButtonElement>;
+  "on-click$"?: Handler<E.DespiaPayButtonEventMap["click"], E.DespiaPayButtonElement>;
+  "on-error$"?: Handler<E.DespiaPayButtonEventMap["error"], E.DespiaPayButtonElement>;
+  "on-pending$"?: Handler<E.DespiaPayButtonEventMap["pending"], E.DespiaPayButtonElement>;
+  "on-ready$"?: Handler<E.DespiaPayButtonEventMap["ready"], E.DespiaPayButtonElement>;
+  "on-shippingaddress$"?: Handler<E.DespiaPayButtonEventMap["shippingaddress"], E.DespiaPayButtonElement>;
+  "on-shippingmethod$"?: Handler<E.DespiaPayButtonEventMap["shippingmethod"], E.DespiaPayButtonElement>;
+  "on-success$"?: Handler<E.DespiaPayButtonEventMap["success"], E.DespiaPayButtonElement>;
+  "on-unavailable$"?: Handler<E.DespiaPayButtonEventMap["unavailable"], E.DespiaPayButtonElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaPayElementQwikProps extends Base<E.DespiaPayElementElement> {
+  ref?: Signal<E.DespiaPayElementElement | undefined> | ((element: E.DespiaPayElementElement) => void);
+  a11yLabel?: E.DespiaPayElementElement["a11yLabel"];
+  session?: E.DespiaPayElementElement["session"];
+  theme?: E.DespiaPayElementElement["theme"];
+  "on-cancel$"?: Handler<E.DespiaPayElementEventMap["cancel"], E.DespiaPayElementElement>;
+  "on-change$"?: Handler<E.DespiaPayElementEventMap["change"], E.DespiaPayElementElement>;
+  "on-error$"?: Handler<E.DespiaPayElementEventMap["error"], E.DespiaPayElementElement>;
+  "on-pending$"?: Handler<E.DespiaPayElementEventMap["pending"], E.DespiaPayElementElement>;
+  "on-ready$"?: Handler<E.DespiaPayElementEventMap["ready"], E.DespiaPayElementElement>;
+  "on-success$"?: Handler<E.DespiaPayElementEventMap["success"], E.DespiaPayElementElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaPayGoogleButtonQwikProps extends Base<E.DespiaPayGoogleButtonElement> {
+  ref?: Signal<E.DespiaPayGoogleButtonElement | undefined> | ((element: E.DespiaPayGoogleButtonElement) => void);
+  a11yLabel?: E.DespiaPayGoogleButtonElement["a11yLabel"];
+  buttonTheme?: E.DespiaPayGoogleButtonElement["buttonTheme"];
+  buttonType?: E.DespiaPayGoogleButtonElement["buttonType"];
+  session?: E.DespiaPayGoogleButtonElement["session"];
+  sheet?: E.DespiaPayGoogleButtonElement["sheet"];
+  update?: E.DespiaPayGoogleButtonElement["update"];
+  "on-cancel$"?: Handler<E.DespiaPayGoogleButtonEventMap["cancel"], E.DespiaPayGoogleButtonElement>;
+  "on-click$"?: Handler<E.DespiaPayGoogleButtonEventMap["click"], E.DespiaPayGoogleButtonElement>;
+  "on-error$"?: Handler<E.DespiaPayGoogleButtonEventMap["error"], E.DespiaPayGoogleButtonElement>;
+  "on-pending$"?: Handler<E.DespiaPayGoogleButtonEventMap["pending"], E.DespiaPayGoogleButtonElement>;
+  "on-ready$"?: Handler<E.DespiaPayGoogleButtonEventMap["ready"], E.DespiaPayGoogleButtonElement>;
+  "on-shippingaddress$"?: Handler<E.DespiaPayGoogleButtonEventMap["shippingaddress"], E.DespiaPayGoogleButtonElement>;
+  "on-shippingmethod$"?: Handler<E.DespiaPayGoogleButtonEventMap["shippingmethod"], E.DespiaPayGoogleButtonElement>;
+  "on-success$"?: Handler<E.DespiaPayGoogleButtonEventMap["success"], E.DespiaPayGoogleButtonElement>;
+  "on-unavailable$"?: Handler<E.DespiaPayGoogleButtonEventMap["unavailable"], E.DespiaPayGoogleButtonElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaRevenuecatPaywallQwikProps extends Base<E.DespiaRevenuecatPaywallElement> {
+  ref?: Signal<E.DespiaRevenuecatPaywallElement | undefined> | ((element: E.DespiaRevenuecatPaywallElement) => void);
+  a11yLabel?: E.DespiaRevenuecatPaywallElement["a11yLabel"];
+  offeringId?: E.DespiaRevenuecatPaywallElement["offeringId"];
+  placementId?: E.DespiaRevenuecatPaywallElement["placementId"];
+  "on-error$"?: Handler<E.DespiaRevenuecatPaywallEventMap["error"], E.DespiaRevenuecatPaywallElement>;
+  "on-purchasecancelled$"?: Handler<E.DespiaRevenuecatPaywallEventMap["purchasecancelled"], E.DespiaRevenuecatPaywallElement>;
+  "on-purchasecompleted$"?: Handler<E.DespiaRevenuecatPaywallEventMap["purchasecompleted"], E.DespiaRevenuecatPaywallElement>;
+  "on-purchasefailed$"?: Handler<E.DespiaRevenuecatPaywallEventMap["purchasefailed"], E.DespiaRevenuecatPaywallElement>;
+  "on-purchasestarted$"?: Handler<E.DespiaRevenuecatPaywallEventMap["purchasestarted"], E.DespiaRevenuecatPaywallElement>;
+  "on-ready$"?: Handler<E.DespiaRevenuecatPaywallEventMap["ready"], E.DespiaRevenuecatPaywallElement>;
+  "on-restorecompleted$"?: Handler<E.DespiaRevenuecatPaywallEventMap["restorecompleted"], E.DespiaRevenuecatPaywallElement>;
+  "on-restorefailed$"?: Handler<E.DespiaRevenuecatPaywallEventMap["restorefailed"], E.DespiaRevenuecatPaywallElement>;
+  "on-restorestarted$"?: Handler<E.DespiaRevenuecatPaywallEventMap["restorestarted"], E.DespiaRevenuecatPaywallElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaRtcPreviewQwikProps extends Base<E.DespiaRtcPreviewElement> {
+  ref?: Signal<E.DespiaRtcPreviewElement | undefined> | ((element: E.DespiaRtcPreviewElement) => void);
+  a11yLabel?: E.DespiaRtcPreviewElement["a11yLabel"];
+  fit?: E.DespiaRtcPreviewElement["fit"];
+  layer?: E.DespiaRtcPreviewElement["layer"];
+  mirror?: E.DespiaRtcPreviewElement["mirror"];
+  track?: E.DespiaRtcPreviewElement["track"];
+  "on-error$"?: Handler<E.DespiaRtcPreviewEventMap["error"], E.DespiaRtcPreviewElement>;
+  "on-ready$"?: Handler<E.DespiaRtcPreviewEventMap["ready"], E.DespiaRtcPreviewElement>;
+  "on-state$"?: Handler<E.DespiaRtcPreviewEventMap["state"], E.DespiaRtcPreviewElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaRtcVideoQwikProps extends Base<E.DespiaRtcVideoElement> {
+  ref?: Signal<E.DespiaRtcVideoElement | undefined> | ((element: E.DespiaRtcVideoElement) => void);
+  a11yLabel?: E.DespiaRtcVideoElement["a11yLabel"];
+  fit?: E.DespiaRtcVideoElement["fit"];
+  mirror?: E.DespiaRtcVideoElement["mirror"];
+  muted?: E.DespiaRtcVideoElement["muted"];
+  participant?: E.DespiaRtcVideoElement["participant"];
+  track?: E.DespiaRtcVideoElement["track"];
+  "on-error$"?: Handler<E.DespiaRtcVideoEventMap["error"], E.DespiaRtcVideoElement>;
+  "on-ready$"?: Handler<E.DespiaRtcVideoEventMap["ready"], E.DespiaRtcVideoElement>;
+  "on-state$"?: Handler<E.DespiaRtcVideoEventMap["state"], E.DespiaRtcVideoElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaStripeEmbeddedQwikProps extends Base<E.DespiaStripeEmbeddedElement> {
+  ref?: Signal<E.DespiaStripeEmbeddedElement | undefined> | ((element: E.DespiaStripeEmbeddedElement) => void);
+  a11yLabel?: E.DespiaStripeEmbeddedElement["a11yLabel"];
+  accentColor?: E.DespiaStripeEmbeddedElement["accentColor"];
+  backgroundColor?: E.DespiaStripeEmbeddedElement["backgroundColor"];
+  billingAttached?: E.DespiaStripeEmbeddedElement["billingAttached"];
+  billingCity?: E.DespiaStripeEmbeddedElement["billingCity"];
+  billingCountry?: E.DespiaStripeEmbeddedElement["billingCountry"];
+  billingEmail?: E.DespiaStripeEmbeddedElement["billingEmail"];
+  billingLine1?: E.DespiaStripeEmbeddedElement["billingLine1"];
+  billingLine2?: E.DespiaStripeEmbeddedElement["billingLine2"];
+  billingName?: E.DespiaStripeEmbeddedElement["billingName"];
+  billingPhone?: E.DespiaStripeEmbeddedElement["billingPhone"];
+  billingPostalCode?: E.DespiaStripeEmbeddedElement["billingPostalCode"];
+  billingState?: E.DespiaStripeEmbeddedElement["billingState"];
+  borderWidth?: E.DespiaStripeEmbeddedElement["borderWidth"];
+  buttonColor?: E.DespiaStripeEmbeddedElement["buttonColor"];
+  buttonLabel?: E.DespiaStripeEmbeddedElement["buttonLabel"];
+  collectAddress?: E.DespiaStripeEmbeddedElement["collectAddress"];
+  collectEmail?: E.DespiaStripeEmbeddedElement["collectEmail"];
+  collectName?: E.DespiaStripeEmbeddedElement["collectName"];
+  collectPhone?: E.DespiaStripeEmbeddedElement["collectPhone"];
+  cornerRadius?: E.DespiaStripeEmbeddedElement["cornerRadius"];
+  currency?: E.DespiaStripeEmbeddedElement["currency"];
+  customerId?: E.DespiaStripeEmbeddedElement["customerId"];
+  dangerColor?: E.DespiaStripeEmbeddedElement["dangerColor"];
+  delayedMethods?: E.DespiaStripeEmbeddedElement["delayedMethods"];
+  ephemeralKey?: E.DespiaStripeEmbeddedElement["ephemeralKey"];
+  fontScale?: E.DespiaStripeEmbeddedElement["fontScale"];
+  mandate?: E.DespiaStripeEmbeddedElement["mandate"];
+  merchantName?: E.DespiaStripeEmbeddedElement["merchantName"];
+  publishableKey?: E.DespiaStripeEmbeddedElement["publishableKey"];
+  session?: E.DespiaStripeEmbeddedElement["session"];
+  textColor?: E.DespiaStripeEmbeddedElement["textColor"];
+  theme?: E.DespiaStripeEmbeddedElement["theme"];
+  "on-cancel$"?: Handler<E.DespiaStripeEmbeddedEventMap["cancel"], E.DespiaStripeEmbeddedElement>;
+  "on-change$"?: Handler<E.DespiaStripeEmbeddedEventMap["change"], E.DespiaStripeEmbeddedElement>;
+  "on-error$"?: Handler<E.DespiaStripeEmbeddedEventMap["error"], E.DespiaStripeEmbeddedElement>;
+  "on-ready$"?: Handler<E.DespiaStripeEmbeddedEventMap["ready"], E.DespiaStripeEmbeddedElement>;
+  "on-resize$"?: Handler<E.DespiaStripeEmbeddedEventMap["resize"], E.DespiaStripeEmbeddedElement>;
+  "on-success$"?: Handler<E.DespiaStripeEmbeddedEventMap["success"], E.DespiaStripeEmbeddedElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaSuperwallPaywallQwikProps extends Base<E.DespiaSuperwallPaywallElement> {
+  ref?: Signal<E.DespiaSuperwallPaywallElement | undefined> | ((element: E.DespiaSuperwallPaywallElement) => void);
+  a11yLabel?: E.DespiaSuperwallPaywallElement["a11yLabel"];
+  params?: E.DespiaSuperwallPaywallElement["params"];
+  placement?: E.DespiaSuperwallPaywallElement["placement"];
+  "on-error$"?: Handler<E.DespiaSuperwallPaywallEventMap["error"], E.DespiaSuperwallPaywallElement>;
+  "on-finished$"?: Handler<E.DespiaSuperwallPaywallEventMap["finished"], E.DespiaSuperwallPaywallElement>;
+  "on-ready$"?: Handler<E.DespiaSuperwallPaywallEventMap["ready"], E.DespiaSuperwallPaywallElement>;
+  "on-skipped$"?: Handler<E.DespiaSuperwallPaywallEventMap["skipped"], E.DespiaSuperwallPaywallElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiButtonQwikProps extends Base<E.DespiaUiButtonElement> {
+  ref?: Signal<E.DespiaUiButtonElement | undefined> | ((element: E.DespiaUiButtonElement) => void);
+  a11yLabel?: E.DespiaUiButtonElement["a11yLabel"];
+  disabled?: E.DespiaUiButtonElement["disabled"];
+  icon?: E.DespiaUiButtonElement["icon"];
+  label?: E.DespiaUiButtonElement["label"];
+  systemImage?: E.DespiaUiButtonElement["systemImage"];
+  tint?: E.DespiaUiButtonElement["tint"];
+  variant?: E.DespiaUiButtonElement["variant"];
+  "on-click$"?: Handler<E.DespiaUiButtonEventMap["click"], E.DespiaUiButtonElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiDropQwikProps extends Base<E.DespiaUiDropElement> {
+  ref?: Signal<E.DespiaUiDropElement | undefined> | ((element: E.DespiaUiDropElement) => void);
+  a11yLabel?: E.DespiaUiDropElement["a11yLabel"];
+  accept?: E.DespiaUiDropElement["accept"];
+  disabled?: E.DespiaUiDropElement["disabled"];
+  label?: E.DespiaUiDropElement["label"];
+  multiple?: E.DespiaUiDropElement["multiple"];
+  "on-close$"?: Handler<E.DespiaUiDropEventMap["close"], E.DespiaUiDropElement>;
+  "on-dismiss$"?: Handler<E.DespiaUiDropEventMap["dismiss"], E.DespiaUiDropElement>;
+  "on-drop$"?: Handler<E.DespiaUiDropEventMap["drop"], E.DespiaUiDropElement>;
+  "on-error$"?: Handler<E.DespiaUiDropEventMap["error"], E.DespiaUiDropElement>;
+  "on-hover$"?: Handler<E.DespiaUiDropEventMap["hover"], E.DespiaUiDropElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiGlassButtonQwikProps extends Base<E.DespiaUiGlassButtonElement> {
+  ref?: Signal<E.DespiaUiGlassButtonElement | undefined> | ((element: E.DespiaUiGlassButtonElement) => void);
+  a11yLabel?: E.DespiaUiGlassButtonElement["a11yLabel"];
+  disabled?: E.DespiaUiGlassButtonElement["disabled"];
+  icon?: E.DespiaUiGlassButtonElement["icon"];
+  label?: E.DespiaUiGlassButtonElement["label"];
+  systemImage?: E.DespiaUiGlassButtonElement["systemImage"];
+  tint?: E.DespiaUiGlassButtonElement["tint"];
+  variant?: E.DespiaUiGlassButtonElement["variant"];
+  "on-click$"?: Handler<E.DespiaUiGlassButtonEventMap["click"], E.DespiaUiGlassButtonElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiGlassSegmentedQwikProps extends Base<E.DespiaUiGlassSegmentedElement> {
+  ref?: Signal<E.DespiaUiGlassSegmentedElement | undefined> | ((element: E.DespiaUiGlassSegmentedElement) => void);
+  a11yLabel?: E.DespiaUiGlassSegmentedElement["a11yLabel"];
+  disabled?: E.DespiaUiGlassSegmentedElement["disabled"];
+  haptics?: E.DespiaUiGlassSegmentedElement["haptics"];
+  tint?: E.DespiaUiGlassSegmentedElement["tint"];
+  value?: E.DespiaUiGlassSegmentedElement["value"];
+  "on-change$"?: Handler<E.DespiaUiGlassSegmentedEventMap["change"], E.DespiaUiGlassSegmentedElement>;
+  "on-input$"?: Handler<E.DespiaUiGlassSegmentedEventMap["input"], E.DespiaUiGlassSegmentedElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiGlassSliderQwikProps extends Base<E.DespiaUiGlassSliderElement> {
+  ref?: Signal<E.DespiaUiGlassSliderElement | undefined> | ((element: E.DespiaUiGlassSliderElement) => void);
+  a11yLabel?: E.DespiaUiGlassSliderElement["a11yLabel"];
+  disabled?: E.DespiaUiGlassSliderElement["disabled"];
+  haptics?: E.DespiaUiGlassSliderElement["haptics"];
+  max?: E.DespiaUiGlassSliderElement["max"];
+  min?: E.DespiaUiGlassSliderElement["min"];
+  step?: E.DespiaUiGlassSliderElement["step"];
+  tint?: E.DespiaUiGlassSliderElement["tint"];
+  value?: E.DespiaUiGlassSliderElement["value"];
+  "on-change$"?: Handler<E.DespiaUiGlassSliderEventMap["change"], E.DespiaUiGlassSliderElement>;
+  "on-input$"?: Handler<E.DespiaUiGlassSliderEventMap["input"], E.DespiaUiGlassSliderElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiGlassSwitchQwikProps extends Base<E.DespiaUiGlassSwitchElement> {
+  ref?: Signal<E.DespiaUiGlassSwitchElement | undefined> | ((element: E.DespiaUiGlassSwitchElement) => void);
+  a11yLabel?: E.DespiaUiGlassSwitchElement["a11yLabel"];
+  disabled?: E.DespiaUiGlassSwitchElement["disabled"];
+  haptics?: E.DespiaUiGlassSwitchElement["haptics"];
+  label?: E.DespiaUiGlassSwitchElement["label"];
+  tint?: E.DespiaUiGlassSwitchElement["tint"];
+  value?: E.DespiaUiGlassSwitchElement["value"];
+  "on-change$"?: Handler<E.DespiaUiGlassSwitchEventMap["change"], E.DespiaUiGlassSwitchElement>;
+  "on-input$"?: Handler<E.DespiaUiGlassSwitchEventMap["input"], E.DespiaUiGlassSwitchElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiMaterialButtonQwikProps extends Base<E.DespiaUiMaterialButtonElement> {
+  ref?: Signal<E.DespiaUiMaterialButtonElement | undefined> | ((element: E.DespiaUiMaterialButtonElement) => void);
+  a11yLabel?: E.DespiaUiMaterialButtonElement["a11yLabel"];
+  disabled?: E.DespiaUiMaterialButtonElement["disabled"];
+  icon?: E.DespiaUiMaterialButtonElement["icon"];
+  label?: E.DespiaUiMaterialButtonElement["label"];
+  tint?: E.DespiaUiMaterialButtonElement["tint"];
+  variant?: E.DespiaUiMaterialButtonElement["variant"];
+  "on-click$"?: Handler<E.DespiaUiMaterialButtonEventMap["click"], E.DespiaUiMaterialButtonElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiMaterialSegmentedQwikProps extends Base<E.DespiaUiMaterialSegmentedElement> {
+  ref?: Signal<E.DespiaUiMaterialSegmentedElement | undefined> | ((element: E.DespiaUiMaterialSegmentedElement) => void);
+  a11yLabel?: E.DespiaUiMaterialSegmentedElement["a11yLabel"];
+  disabled?: E.DespiaUiMaterialSegmentedElement["disabled"];
+  haptics?: E.DespiaUiMaterialSegmentedElement["haptics"];
+  tint?: E.DespiaUiMaterialSegmentedElement["tint"];
+  value?: E.DespiaUiMaterialSegmentedElement["value"];
+  "on-change$"?: Handler<E.DespiaUiMaterialSegmentedEventMap["change"], E.DespiaUiMaterialSegmentedElement>;
+  "on-input$"?: Handler<E.DespiaUiMaterialSegmentedEventMap["input"], E.DespiaUiMaterialSegmentedElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiMaterialSliderQwikProps extends Base<E.DespiaUiMaterialSliderElement> {
+  ref?: Signal<E.DespiaUiMaterialSliderElement | undefined> | ((element: E.DespiaUiMaterialSliderElement) => void);
+  a11yLabel?: E.DespiaUiMaterialSliderElement["a11yLabel"];
+  disabled?: E.DespiaUiMaterialSliderElement["disabled"];
+  haptics?: E.DespiaUiMaterialSliderElement["haptics"];
+  max?: E.DespiaUiMaterialSliderElement["max"];
+  min?: E.DespiaUiMaterialSliderElement["min"];
+  step?: E.DespiaUiMaterialSliderElement["step"];
+  tint?: E.DespiaUiMaterialSliderElement["tint"];
+  value?: E.DespiaUiMaterialSliderElement["value"];
+  "on-change$"?: Handler<E.DespiaUiMaterialSliderEventMap["change"], E.DespiaUiMaterialSliderElement>;
+  "on-input$"?: Handler<E.DespiaUiMaterialSliderEventMap["input"], E.DespiaUiMaterialSliderElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiMaterialSwitchQwikProps extends Base<E.DespiaUiMaterialSwitchElement> {
+  ref?: Signal<E.DespiaUiMaterialSwitchElement | undefined> | ((element: E.DespiaUiMaterialSwitchElement) => void);
+  a11yLabel?: E.DespiaUiMaterialSwitchElement["a11yLabel"];
+  disabled?: E.DespiaUiMaterialSwitchElement["disabled"];
+  haptics?: E.DespiaUiMaterialSwitchElement["haptics"];
+  label?: E.DespiaUiMaterialSwitchElement["label"];
+  tint?: E.DespiaUiMaterialSwitchElement["tint"];
+  value?: E.DespiaUiMaterialSwitchElement["value"];
+  "on-change$"?: Handler<E.DespiaUiMaterialSwitchEventMap["change"], E.DespiaUiMaterialSwitchElement>;
+  "on-input$"?: Handler<E.DespiaUiMaterialSwitchEventMap["input"], E.DespiaUiMaterialSwitchElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiMenuQwikProps extends Base<E.DespiaUiMenuElement> {
+  ref?: Signal<E.DespiaUiMenuElement | undefined> | ((element: E.DespiaUiMenuElement) => void);
+  a11yLabel?: E.DespiaUiMenuElement["a11yLabel"];
+  disabled?: E.DespiaUiMenuElement["disabled"];
+  haptics?: E.DespiaUiMenuElement["haptics"];
+  icon?: E.DespiaUiMenuElement["icon"];
+  label?: E.DespiaUiMenuElement["label"];
+  systemImage?: E.DespiaUiMenuElement["systemImage"];
+  tint?: E.DespiaUiMenuElement["tint"];
+  "on-close$"?: Handler<E.DespiaUiMenuEventMap["close"], E.DespiaUiMenuElement>;
+  "on-dismiss$"?: Handler<E.DespiaUiMenuEventMap["dismiss"], E.DespiaUiMenuElement>;
+  "on-select$"?: Handler<E.DespiaUiMenuEventMap["select"], E.DespiaUiMenuElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiPickerColorQwikProps extends Base<E.DespiaUiPickerColorElement> {
+  ref?: Signal<E.DespiaUiPickerColorElement | undefined> | ((element: E.DespiaUiPickerColorElement) => void);
+  a11yLabel?: E.DespiaUiPickerColorElement["a11yLabel"];
+  disabled?: E.DespiaUiPickerColorElement["disabled"];
+  haptics?: E.DespiaUiPickerColorElement["haptics"];
+  label?: E.DespiaUiPickerColorElement["label"];
+  tint?: E.DespiaUiPickerColorElement["tint"];
+  value?: E.DespiaUiPickerColorElement["value"];
+  "on-change$"?: Handler<E.DespiaUiPickerColorEventMap["change"], E.DespiaUiPickerColorElement>;
+  "on-close$"?: Handler<E.DespiaUiPickerColorEventMap["close"], E.DespiaUiPickerColorElement>;
+  "on-dismiss$"?: Handler<E.DespiaUiPickerColorEventMap["dismiss"], E.DespiaUiPickerColorElement>;
+  "on-input$"?: Handler<E.DespiaUiPickerColorEventMap["input"], E.DespiaUiPickerColorElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiPickerDateQwikProps extends Base<E.DespiaUiPickerDateElement> {
+  ref?: Signal<E.DespiaUiPickerDateElement | undefined> | ((element: E.DespiaUiPickerDateElement) => void);
+  a11yLabel?: E.DespiaUiPickerDateElement["a11yLabel"];
+  disabled?: E.DespiaUiPickerDateElement["disabled"];
+  haptics?: E.DespiaUiPickerDateElement["haptics"];
+  max?: E.DespiaUiPickerDateElement["max"];
+  min?: E.DespiaUiPickerDateElement["min"];
+  tint?: E.DespiaUiPickerDateElement["tint"];
+  value?: E.DespiaUiPickerDateElement["value"];
+  "on-change$"?: Handler<E.DespiaUiPickerDateEventMap["change"], E.DespiaUiPickerDateElement>;
+  "on-close$"?: Handler<E.DespiaUiPickerDateEventMap["close"], E.DespiaUiPickerDateElement>;
+  "on-dismiss$"?: Handler<E.DespiaUiPickerDateEventMap["dismiss"], E.DespiaUiPickerDateElement>;
+  "on-input$"?: Handler<E.DespiaUiPickerDateEventMap["input"], E.DespiaUiPickerDateElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiPickerTimeQwikProps extends Base<E.DespiaUiPickerTimeElement> {
+  ref?: Signal<E.DespiaUiPickerTimeElement | undefined> | ((element: E.DespiaUiPickerTimeElement) => void);
+  a11yLabel?: E.DespiaUiPickerTimeElement["a11yLabel"];
+  disabled?: E.DespiaUiPickerTimeElement["disabled"];
+  haptics?: E.DespiaUiPickerTimeElement["haptics"];
+  hour24?: E.DespiaUiPickerTimeElement["hour24"];
+  tint?: E.DespiaUiPickerTimeElement["tint"];
+  value?: E.DespiaUiPickerTimeElement["value"];
+  "on-change$"?: Handler<E.DespiaUiPickerTimeEventMap["change"], E.DespiaUiPickerTimeElement>;
+  "on-close$"?: Handler<E.DespiaUiPickerTimeEventMap["close"], E.DespiaUiPickerTimeElement>;
+  "on-dismiss$"?: Handler<E.DespiaUiPickerTimeEventMap["dismiss"], E.DespiaUiPickerTimeElement>;
+  "on-input$"?: Handler<E.DespiaUiPickerTimeEventMap["input"], E.DespiaUiPickerTimeElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiSegmentedQwikProps extends Base<E.DespiaUiSegmentedElement> {
+  ref?: Signal<E.DespiaUiSegmentedElement | undefined> | ((element: E.DespiaUiSegmentedElement) => void);
+  a11yLabel?: E.DespiaUiSegmentedElement["a11yLabel"];
+  disabled?: E.DespiaUiSegmentedElement["disabled"];
+  haptics?: E.DespiaUiSegmentedElement["haptics"];
+  tint?: E.DespiaUiSegmentedElement["tint"];
+  value?: E.DespiaUiSegmentedElement["value"];
+  "on-change$"?: Handler<E.DespiaUiSegmentedEventMap["change"], E.DespiaUiSegmentedElement>;
+  "on-input$"?: Handler<E.DespiaUiSegmentedEventMap["input"], E.DespiaUiSegmentedElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiSliderQwikProps extends Base<E.DespiaUiSliderElement> {
+  ref?: Signal<E.DespiaUiSliderElement | undefined> | ((element: E.DespiaUiSliderElement) => void);
+  a11yLabel?: E.DespiaUiSliderElement["a11yLabel"];
+  disabled?: E.DespiaUiSliderElement["disabled"];
+  haptics?: E.DespiaUiSliderElement["haptics"];
+  max?: E.DespiaUiSliderElement["max"];
+  min?: E.DespiaUiSliderElement["min"];
+  step?: E.DespiaUiSliderElement["step"];
+  tint?: E.DespiaUiSliderElement["tint"];
+  value?: E.DespiaUiSliderElement["value"];
+  "on-change$"?: Handler<E.DespiaUiSliderEventMap["change"], E.DespiaUiSliderElement>;
+  "on-input$"?: Handler<E.DespiaUiSliderEventMap["input"], E.DespiaUiSliderElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaUiSwitchQwikProps extends Base<E.DespiaUiSwitchElement> {
+  ref?: Signal<E.DespiaUiSwitchElement | undefined> | ((element: E.DespiaUiSwitchElement) => void);
+  a11yLabel?: E.DespiaUiSwitchElement["a11yLabel"];
+  disabled?: E.DespiaUiSwitchElement["disabled"];
+  haptics?: E.DespiaUiSwitchElement["haptics"];
+  label?: E.DespiaUiSwitchElement["label"];
+  tint?: E.DespiaUiSwitchElement["tint"];
+  value?: E.DespiaUiSwitchElement["value"];
+  "on-change$"?: Handler<E.DespiaUiSwitchEventMap["change"], E.DespiaUiSwitchElement>;
+  "on-input$"?: Handler<E.DespiaUiSwitchEventMap["input"], E.DespiaUiSwitchElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaVisionOcrLiveTextQwikProps extends Base<E.DespiaVisionOcrLiveTextElement> {
+  ref?: Signal<E.DespiaVisionOcrLiveTextElement | undefined> | ((element: E.DespiaVisionOcrLiveTextElement) => void);
+  a11yLabel?: E.DespiaVisionOcrLiveTextElement["a11yLabel"];
+  fit?: E.DespiaVisionOcrLiveTextElement["fit"];
+  image?: E.DespiaVisionOcrLiveTextElement["image"];
+  interaction?: E.DespiaVisionOcrLiveTextElement["interaction"];
+  supplementary?: E.DespiaVisionOcrLiveTextElement["supplementary"];
+  "on-analyzed$"?: Handler<E.DespiaVisionOcrLiveTextEventMap["analyzed"], E.DespiaVisionOcrLiveTextElement>;
+  "on-error$"?: Handler<E.DespiaVisionOcrLiveTextEventMap["error"], E.DespiaVisionOcrLiveTextElement>;
+}
+
+/** Scalar properties are attributes here; arrays and objects are set with setDespiaProps in a useVisibleTask$. */
+export interface DespiaWalletButtonQwikProps extends Base<E.DespiaWalletButtonElement> {
+  ref?: Signal<E.DespiaWalletButtonElement | undefined> | ((element: E.DespiaWalletButtonElement) => void);
+  a11yLabel?: E.DespiaWalletButtonElement["a11yLabel"];
+  buttonTheme?: E.DespiaWalletButtonElement["buttonTheme"];
+  jwt?: E.DespiaWalletButtonElement["jwt"];
+  url?: E.DespiaWalletButtonElement["url"];
+  "on-added$"?: Handler<E.DespiaWalletButtonEventMap["added"], E.DespiaWalletButtonElement>;
+  "on-click$"?: Handler<E.DespiaWalletButtonEventMap["click"], E.DespiaWalletButtonElement>;
+  "on-dismissed$"?: Handler<E.DespiaWalletButtonEventMap["dismissed"], E.DespiaWalletButtonElement>;
+  "on-error$"?: Handler<E.DespiaWalletButtonEventMap["error"], E.DespiaWalletButtonElement>;
+  "on-ready$"?: Handler<E.DespiaWalletButtonEventMap["ready"], E.DespiaWalletButtonElement>;
+  "on-unavailable$"?: Handler<E.DespiaWalletButtonEventMap["unavailable"], E.DespiaWalletButtonElement>;
+}
+
 /** The component elements as Qwik JSX sees them. */
 export interface DespiaQwikIntrinsicElements {
+  "despia-apple_signin-button": DespiaAppleSigninButtonQwikProps;
+  "despia-blur-edge": DespiaBlurEdgeQwikProps;
   "despia-camera-ar": DespiaCameraArQwikProps;
   "despia-camera-view": DespiaCameraViewQwikProps;
+  "despia-google_login-button": DespiaGoogleLoginButtonQwikProps;
+  "despia-json_kit-surface": DespiaJsonKitSurfaceQwikProps;
   "despia-maps-apple": DespiaMapsAppleQwikProps;
   "despia-maps-google": DespiaMapsGoogleQwikProps;
   "despia-maps-mapbox": DespiaMapsMapboxQwikProps;
   "despia-maps-view": DespiaMapsViewQwikProps;
+  "despia-pay-apple-button": DespiaPayAppleButtonQwikProps;
+  "despia-pay-button": DespiaPayButtonQwikProps;
+  "despia-pay-element": DespiaPayElementQwikProps;
+  "despia-pay-google-button": DespiaPayGoogleButtonQwikProps;
+  "despia-revenuecat-paywall": DespiaRevenuecatPaywallQwikProps;
+  "despia-rtc-preview": DespiaRtcPreviewQwikProps;
+  "despia-rtc-video": DespiaRtcVideoQwikProps;
+  "despia-stripe-embedded": DespiaStripeEmbeddedQwikProps;
+  "despia-superwall-paywall": DespiaSuperwallPaywallQwikProps;
+  "despia-ui-button": DespiaUiButtonQwikProps;
+  "despia-ui-drop": DespiaUiDropQwikProps;
+  "despia-ui-glass-button": DespiaUiGlassButtonQwikProps;
+  "despia-ui-glass-segmented": DespiaUiGlassSegmentedQwikProps;
+  "despia-ui-glass-slider": DespiaUiGlassSliderQwikProps;
+  "despia-ui-glass-switch": DespiaUiGlassSwitchQwikProps;
+  "despia-ui-material-button": DespiaUiMaterialButtonQwikProps;
+  "despia-ui-material-segmented": DespiaUiMaterialSegmentedQwikProps;
+  "despia-ui-material-slider": DespiaUiMaterialSliderQwikProps;
+  "despia-ui-material-switch": DespiaUiMaterialSwitchQwikProps;
+  "despia-ui-menu": DespiaUiMenuQwikProps;
+  "despia-ui-picker-color": DespiaUiPickerColorQwikProps;
+  "despia-ui-picker-date": DespiaUiPickerDateQwikProps;
+  "despia-ui-picker-time": DespiaUiPickerTimeQwikProps;
+  "despia-ui-segmented": DespiaUiSegmentedQwikProps;
+  "despia-ui-slider": DespiaUiSliderQwikProps;
+  "despia-ui-switch": DespiaUiSwitchQwikProps;
+  "despia-vision_ocr-live_text": DespiaVisionOcrLiveTextQwikProps;
+  "despia-wallet-button": DespiaWalletButtonQwikProps;
 }
 
 // Members declared here win over the ones Qwik derives from HTMLElementTagNameMap, which type a handler's event as Event.
 declare module '@builder.io/qwik' {
   namespace QwikJSX {
     interface IntrinsicElements {
+    "despia-apple_signin-button": DespiaAppleSigninButtonQwikProps;
+    "despia-blur-edge": DespiaBlurEdgeQwikProps;
     "despia-camera-ar": DespiaCameraArQwikProps;
     "despia-camera-view": DespiaCameraViewQwikProps;
+    "despia-google_login-button": DespiaGoogleLoginButtonQwikProps;
+    "despia-json_kit-surface": DespiaJsonKitSurfaceQwikProps;
     "despia-maps-apple": DespiaMapsAppleQwikProps;
     "despia-maps-google": DespiaMapsGoogleQwikProps;
     "despia-maps-mapbox": DespiaMapsMapboxQwikProps;
     "despia-maps-view": DespiaMapsViewQwikProps;
+    "despia-pay-apple-button": DespiaPayAppleButtonQwikProps;
+    "despia-pay-button": DespiaPayButtonQwikProps;
+    "despia-pay-element": DespiaPayElementQwikProps;
+    "despia-pay-google-button": DespiaPayGoogleButtonQwikProps;
+    "despia-revenuecat-paywall": DespiaRevenuecatPaywallQwikProps;
+    "despia-rtc-preview": DespiaRtcPreviewQwikProps;
+    "despia-rtc-video": DespiaRtcVideoQwikProps;
+    "despia-stripe-embedded": DespiaStripeEmbeddedQwikProps;
+    "despia-superwall-paywall": DespiaSuperwallPaywallQwikProps;
+    "despia-ui-button": DespiaUiButtonQwikProps;
+    "despia-ui-drop": DespiaUiDropQwikProps;
+    "despia-ui-glass-button": DespiaUiGlassButtonQwikProps;
+    "despia-ui-glass-segmented": DespiaUiGlassSegmentedQwikProps;
+    "despia-ui-glass-slider": DespiaUiGlassSliderQwikProps;
+    "despia-ui-glass-switch": DespiaUiGlassSwitchQwikProps;
+    "despia-ui-material-button": DespiaUiMaterialButtonQwikProps;
+    "despia-ui-material-segmented": DespiaUiMaterialSegmentedQwikProps;
+    "despia-ui-material-slider": DespiaUiMaterialSliderQwikProps;
+    "despia-ui-material-switch": DespiaUiMaterialSwitchQwikProps;
+    "despia-ui-menu": DespiaUiMenuQwikProps;
+    "despia-ui-picker-color": DespiaUiPickerColorQwikProps;
+    "despia-ui-picker-date": DespiaUiPickerDateQwikProps;
+    "despia-ui-picker-time": DespiaUiPickerTimeQwikProps;
+    "despia-ui-segmented": DespiaUiSegmentedQwikProps;
+    "despia-ui-slider": DespiaUiSliderQwikProps;
+    "despia-ui-switch": DespiaUiSwitchQwikProps;
+    "despia-vision_ocr-live_text": DespiaVisionOcrLiveTextQwikProps;
+    "despia-wallet-button": DespiaWalletButtonQwikProps;
     }
   }
 }
