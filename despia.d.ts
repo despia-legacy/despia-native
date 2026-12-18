@@ -23,6 +23,18 @@ export interface DespiaGlobal {
   set(path: string, value: unknown): Promise<void>;
   watch(path: string, fn: (value: unknown, path: string) => void): () => void;
 }
+export interface DespiaViewport {
+  readonly v: 1;
+  readonly seq: number;
+  readonly keyboard: { height: number; visible: boolean; overlay: boolean; animMs: number };
+  readonly chrome: { top: number; topRest: number; bottom: number; left: number };
+  readonly orientation: "portrait" | "landscape";
+  readonly split: boolean;
+}
+export interface DespiaViewportApi {
+  get(): DespiaViewport | null;
+  on(name: "change", fn: (state: DespiaViewport, prev: DespiaViewport | null) => void): () => void;
+}
 export interface DespiaCallOptions<E = Record<string, unknown>> {
   onEvent?: <K extends keyof E & string>(name: K, value: E[K]) => void;
   signal?: AbortSignal;
@@ -235,6 +247,7 @@ export interface Despia_apple_signin {
   sign_in_any(args?: { nonce?: string; scope?: string; silent?: boolean; state?: string }, opts?: DespiaCallOptions<Despia_apple_signin_events>): Promise<{ authorization?: { code?: string; id_token: string; nonce: string; real_user_status: string; state: string; user_id: string }; password?: string; profile?: { email?: string; name?: { firstName: string; lastName: string } }; type: string; user?: string }>;
   sign_out(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_apple_signin_events>): Promise<{ ok: boolean }>;
   status(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_apple_signin_events>): Promise<{ available: boolean; platform: string }>;
+  web_sign_in(args?: { mode: "always" | "popup" | "native"; nonce?: string; scope?: string; state?: string }, opts?: DespiaCallOptions<Despia_apple_signin_events>): Promise<{ authorization: { code: string; id_token: string; nonce?: string; state: string }; user?: { email?: string; name?: { firstName: string; lastName: string } } }>;
   on<K extends keyof Despia_apple_signin_events & string>(name: K, fn: (value: Despia_apple_signin_events[K]) => void): () => void;
 }
 
@@ -247,6 +260,7 @@ export interface Despia_appsflyer {
   attribution(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ attribution?: unknown; referrer?: string }>;
   configure(args?: { androidIdData?: string; appId?: string; attWaitSeconds?: number; collectAndroidId?: boolean; currencyCode?: string; currentDeviceLanguage?: string; deepLinkParameters?: { contains: string; parameters: unknown }; deepLinkTimeoutMs?: number; disableAppleAdsAttribution?: boolean; disableIdfvCollection?: boolean; disableNetworkData?: boolean; disableSkAdNetwork?: boolean; facebookDeferredAppLink?: string; facebookDeferredLinks?: boolean; host?: { name: string; prefix?: string }; imeiData?: string; isUpdate?: boolean; logLevel?: "none" | "error" | "warning" | "info" | "debug" | "verbose"; minTimeBetweenSessionsSec?: number; oaidData?: string; oneLinkDomains?: Array<string>; oneLinkId?: string; outOfStore?: string; preinstall?: { campaign?: string; mediaSource: string; siteId?: string }; pushDeepLinkPaths?: Array<string>; resolveDeepLinkUrls?: Array<string>; sharingFilter?: Array<string>; shouldCollectDeviceName?: boolean; tcfDataCollection?: boolean; useReceiptValidationSandbox?: boolean; useUninstallSandbox?: boolean }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ appliesFrom: "start" | "next_launch" }>;
   consent(args?: { adStorage?: boolean; adsPersonalization?: boolean; dataUsage?: boolean; hasConsent?: boolean; isGdpr?: boolean }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ allowed: boolean; started: boolean; tracking?: boolean; trackingError?: string }>;
+  consent_status(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ choice: "unknown" | "granted" | "denied" | "unmanaged"; required: boolean; started: boolean }>;
   cross_promotion(args?: { appId: string; campaign: string; mode: "impression" | "open_store"; parameters?: unknown }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<Record<string, unknown>>;
   identify(args?: { clear?: boolean; customerUserId?: string; email?: string; facebookLoginId?: string; firstName?: string; lastName?: string; phone?: { countryCode: string; number: string } }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ state: "applied" | "held_pending_consent" }>;
   invite_link(args?: { baseDeeplink?: string; brandDomain?: string; campaign?: string; channel?: string; parameters?: unknown; referrerCustomerId?: string; referrerImageUrl?: string; referrerName?: string }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ url: string }>;
@@ -260,7 +274,7 @@ export interface Despia_appsflyer {
   push_measurement(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ delivery: "sent" | "queued" }>;
   resolve_deep_link(args?: { url: string }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<Record<string, unknown>>;
   set_additional_data(args?: { data: unknown }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ state: "applied" | "held" }>;
-  status(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ allowed?: boolean; anonymized?: boolean; consent?: "undecided" | "granted" | "declined"; decided?: boolean; platform: "ios" | "android"; preInstalled?: boolean; sdkVersion?: string; skan: { available: boolean; conversionValues: "sdk_managed" | "none"; enabled?: boolean; postbacks: boolean }; started?: boolean; stopped?: boolean; supported: boolean; tracking?: boolean; trackingCapability?: boolean; trackingError?: string; trackingRequested?: boolean; uid?: string; unsupported_options: Array<string> }>;
+  status(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ allowed?: boolean; anonymized?: boolean; consent?: "undecided" | "granted" | "declined"; decided?: boolean; platform: "ios" | "android"; preInstalled?: boolean; sdkVersion?: string; skan: { available: boolean; conversionValues: "sdk_managed" | "none"; enabled?: boolean; postbacks: boolean }; started?: boolean; stopped?: boolean; strict?: boolean; supported: boolean; tracking?: boolean; trackingCapability?: boolean; trackingError?: string; trackingRequested?: boolean; uid?: string; unsupported_options: Array<string> }>;
   stop(args?: { stopped: boolean }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ stopped: boolean }>;
   uninstall_token(args?: { token: string }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<Record<string, unknown>>;
   validate_purchase(args?: { extra?: unknown; kind: "subscription" | "oneTime"; productId: string; purchaseToken: string }, opts?: DespiaCallOptions<Despia_appsflyer_events>): Promise<{ result: unknown }>;
@@ -311,6 +325,7 @@ export interface Despia_audio_player_events {
 }
 export interface Despia_audio_player {
   cast(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ casting: boolean; device?: string; picker: boolean }>;
+  configure(args?: { controls?: Array<"next" | "previous" | "skip_forward" | "skip_back" | "seek">; skip_interval_s?: number }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   insert(args?: { index?: number; items: Array<{ artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string }> }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   move(args?: { from: number; to: number }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   next(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
@@ -320,12 +335,16 @@ export interface Despia_audio_player {
   queue(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ items: Array<{ artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string }> }>;
   remove(args?: { indices: Array<number> }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   seek(args?: { position_ms: number }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
+  set_feed(args?: { controls?: Array<"next" | "previous" | "skip_forward" | "skip_back" | "seek">; prefetch_threshold?: number; skip_interval_s?: number; start_index?: number; url: string }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   set_queue(args?: { autoplay?: boolean; items: Array<{ artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string }>; start_index?: number }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   set_rate(args?: { rate: number }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   set_repeat(args?: { mode: "off" | "one" | "all" }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   set_shuffle(args?: { enabled: boolean }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
+  set_webhook(args?: { url?: string }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
+  skip(args?: { direction: "forward" | "back"; seconds?: number }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   sleep_timer(args?: { duration_ms?: number; end_of_track?: boolean }, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ active: boolean; end_of_track: boolean; remaining_ms?: number }>;
   state(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
+  terminate(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_audio_player_events>): Promise<{ chapter?: number; duration_ms?: number; ended: boolean; error?: string; index: number; position_ms: number; queue_length: number; rate: number; repeat: "off" | "one" | "all"; shuffle: boolean; sleep_timer?: { active: boolean; end_of_track: boolean; remaining_ms?: number }; status: "stopped" | "paused" | "buffering" | "playing"; track?: { artist?: string; artwork_url?: string; chapters?: Array<{ start_ms: number; title: string }>; duration_ms?: number; id: string; title: string; url: string } }>;
   on<K extends keyof Despia_audio_player_events & string>(name: K, fn: (value: Despia_audio_player_events[K]) => void): () => void;
 }
 
@@ -961,6 +980,7 @@ export interface Despia_json_kit {
   chrome_present(args?: { document: unknown; entry?: unknown; route?: string; state?: unknown }, opts?: DespiaCallOptions<Despia_json_kit_events>): Promise<{ downgrades: Array<unknown>; issues: Array<{ code: string; message: string; path: string }>; presented: boolean; render: unknown; status: "success"; surfaceId: string }>;
   chrome_state(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_json_kit_events>): Promise<{ entry: unknown; mounted: boolean; render: unknown; state: unknown; status: "success"; surfaceId: string }>;
   chrome_update(args?: { document?: unknown; entry?: unknown; patch?: unknown; state?: unknown }, opts?: DespiaCallOptions<Despia_json_kit_events>): Promise<{ downgrades: Array<unknown>; issues: Array<{ code: string; message: string; path: string }>; render: unknown; status: "success"; surfaceId: string; updated: boolean }>;
+  history_moved(args?: { index: number }, opts?: DespiaCallOptions<Despia_json_kit_events>): Promise<{ ok: boolean }>;
   validate(args?: { document: unknown }, opts?: DespiaCallOptions<Despia_json_kit_events>): Promise<{ issues: Array<{ code: string; message: string; path: string }>; status: "success"; valid: boolean }>;
   on<K extends keyof Despia_json_kit_events & string>(name: K, fn: (value: Despia_json_kit_events[K]) => void): () => void;
 }
@@ -1087,11 +1107,14 @@ export interface Despia_location_events {
   geofence: { id: string; kind: "enter" | "exit" | "dwell"; latitude: number; longitude: number; radius_m: number; timestamp_ms: number };
   heading: { accuracy: number; magnetic: number; timestamp_ms: number; true: number };
   nearby: { auth?: string; bytes?: number; data?: string; disconnected?: number; error?: string; kind: "peer_found" | "peer_lost" | "connecting" | "connected" | "disconnected" | "payload" | "result" | "error"; peer?: { id: string; name: string }; sent?: number; timestamp_ms: number };
+  position: { accuracy: number; altitude?: number; altitude_accuracy?: number; heading?: number; latitude: number; longitude: number; speed?: number; timestamp_ms: number };
+  position_error: { code: "permission_denied" | "unavailable"; message: string };
   visit: { arrival_ms?: number; departure_ms?: number; horizontal_accuracy?: number; latitude?: number; location_unavailable?: "no_fix" | "background_location_required"; longitude?: number; phase: "arrival" | "departure"; timestamp_ms: number };
 }
 export interface Despia_location {
   beacons_start(args?: { major?: number; minor?: number; uuid: string }, opts?: DespiaCallOptions<Despia_location_events>): Promise<{ active: boolean }>;
   beacons_stop(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_location_events>): Promise<{ active: boolean }>;
+  clear_watch(args?: { token: string }, opts?: DespiaCallOptions<Despia_location_events>): Promise<Record<string, unknown>>;
   current(args?: { accuracy?: "navigation" | "best" | "high" | "balanced" | "low" | "passive" }, opts?: DespiaCallOptions<Despia_location_events>): Promise<{ fix: { altitude: number; battery: number; course: number; gps_timestamp_ms: number; horizontal_accuracy: number; latitude: number; longitude: number; speed: number; timestamp_ms: number; vertical_accuracy: number } }>;
   geocode(args?: { address?: string; addresses?: Array<string>; locale?: string; max?: number }, opts?: DespiaCallOptions<Despia_location_events>): Promise<{ places?: Array<{ areas_of_interest?: string; country?: string; country_code?: string; formatted?: string; house_number?: string; inland_water?: string; latitude: number; locality?: string; longitude: number; name?: string; ocean?: string; phone?: string; postal_code?: string; premises?: string; region?: string; street?: string; sub_locality?: string; sub_region?: string; time_zone?: string; url?: string }>; results?: Array<{ address: string; error?: string; index: number; message?: string; ok: boolean; places?: Array<{ areas_of_interest?: string; country?: string; country_code?: string; formatted?: string; house_number?: string; inland_water?: string; latitude: number; locality?: string; longitude: number; name?: string; ocean?: string; phone?: string; postal_code?: string; premises?: string; region?: string; street?: string; sub_locality?: string; sub_region?: string; time_zone?: string; url?: string }> }> }>;
   geofence_add(args?: { dwell_ms?: number; id: string; latitude: number; longitude: number; notify_on_enter?: boolean; notify_on_exit?: boolean; radius_m: number }, opts?: DespiaCallOptions<Despia_location_events>): Promise<{ active: boolean; id: string; permission_pending?: boolean }>;
@@ -1115,6 +1138,7 @@ export interface Despia_location {
   stop(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_location_events>): Promise<{ fixes: Array<{ altitude: number; battery: number; course: number; gps_timestamp_ms: number; horizontal_accuracy: number; latitude: number; longitude: number; speed: number; timestamp_ms: number; vertical_accuracy: number }> }>;
   visits_start(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_location_events>): Promise<{ active: boolean; permission_pending?: boolean }>;
   visits_stop(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_location_events>): Promise<Record<string, unknown>>;
+  watch(args?: { high_accuracy?: boolean; token: string }, opts?: DespiaCallOptions<Despia_location_events>): Promise<{ watching: boolean }>;
   on<K extends keyof Despia_location_events & string>(name: K, fn: (value: Despia_location_events[K]) => void): () => void;
 }
 
@@ -1433,6 +1457,7 @@ export interface Despia_onesignal_events {
   in_app_did_display: { message_id: string };
   in_app_will_dismiss: { message_id: string };
   in_app_will_display: { message_id: string };
+  jwt_invalidated: { external_id: string; session_id: string; status: string };
   notification_click: { action_id?: string; body?: string; data?: unknown; id?: string; launch_url?: string; title?: string; url?: string };
   notification_will_display: { body?: string; data?: unknown; held: boolean; id?: string; launch_url?: string; title?: string };
   permission_changed: { granted: boolean };
@@ -1456,10 +1481,14 @@ export interface Despia_onesignal {
   consent(args?: { given?: boolean; required?: boolean }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ given?: boolean; required: boolean }>;
   external_id(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ id: string }>;
   get_tags(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ tags: unknown }>;
+  identity_status(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ available: boolean }>;
   in_app_paused(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ paused: boolean }>;
+  legacy_login(args?: { jwt?: string; request_id?: string; user_id?: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ script: string }>;
+  legacy_logout(args?: { request_id?: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ script: string }>;
+  legacy_update_jwt(args?: { jwt?: string; request_id?: string; session_id?: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ script: string }>;
   location_shared(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ shared: boolean }>;
-  login(args?: { user_id?: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ code?: string; error?: string; external_id?: string; ok: boolean; subscription_id?: string }>;
-  logout(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ ok: boolean }>;
+  login(args?: { jwt?: string; request_id?: string; user_id?: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ code?: string; error?: string; external_id?: string; ok: boolean; request_id?: string; session_id?: string; status?: "submitted" | "failed"; subscription_id?: string }>;
+  logout(args?: { request_id?: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ ok: boolean; request_id?: string; status?: "submitted" | "failed" }>;
   notification_discard(args?: { id: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ done: boolean }>;
   notification_display(args?: { id: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ done: boolean }>;
   permission(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ can_request: boolean; granted: boolean }>;
@@ -1480,6 +1509,7 @@ export interface Despia_onesignal {
   set_in_app_paused(args?: { paused: boolean }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ paused: boolean }>;
   set_language(args?: { language: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ ok: boolean }>;
   set_location_shared(args?: { shared: boolean }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ shared: boolean }>;
+  update_jwt(args?: { jwt: string; request_id?: string; session_id: string }, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ external_id: string; ok: boolean; request_id?: string; session_id: string; status: "submitted" | "failed" }>;
   user(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_onesignal_events>): Promise<{ external_id?: string; onesignal_id?: string; subscription_id?: string }>;
   on<K extends keyof Despia_onesignal_events & string>(name: K, fn: (value: Despia_onesignal_events[K]) => void): () => void;
 }
@@ -1534,11 +1564,13 @@ export interface Despia_page_loading {
 }
 
 export interface Despia_passkeys_events {
+  autofill: { mode: "off" | "default" };
 }
 export interface Despia_passkeys {
+  autofill(args?: { mode?: "off" | "default" }, opts?: DespiaCallOptions<Despia_passkeys_events>): Promise<{ excluded: boolean; mode: "off" | "default" }>;
   register(args?: { options: unknown; rpId?: string }, opts?: DespiaCallOptions<Despia_passkeys_events>): Promise<{ credential?: unknown; status: "success" | "cancelled" }>;
   sign_in(args?: { options: unknown; rpId?: string }, opts?: DespiaCallOptions<Despia_passkeys_events>): Promise<{ credential?: unknown; status: "success" | "cancelled" }>;
-  status(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_passkeys_events>): Promise<{ configured: boolean; host?: string; platform: "ios" | "android"; reason?: string; supported: boolean }>;
+  status(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_passkeys_events>): Promise<{ configured: boolean; host?: string; hosts?: Array<string>; platform: "ios" | "android"; reason?: string; supported: boolean }>;
   on<K extends keyof Despia_passkeys_events & string>(name: K, fn: (value: Despia_passkeys_events[K]) => void): () => void;
 }
 
@@ -1827,13 +1859,15 @@ export interface Despia_sheets {
 }
 
 export interface Despia_shortcuts_events {
+  opened: { call?: string; id: string; source: "shortcut" | "app_action" | "search" | "tile"; title: string; url?: string };
 }
 export interface Despia_shortcuts {
   index(args?: { items: Array<{ description?: string; id: string; keywords?: Array<string>; route: string; title: string }> }, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ indexed: number }>;
   last(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ at?: number; id?: string; status?: "opened" | "expired" | "refused" | "duplicate" }>;
-  list(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ items: Array<{ id: string; subtitle?: string; title: string; url: string }>; shown: number }>;
+  list(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ items: Array<{ call?: string; id: string; subtitle?: string; title: string; url?: string }>; shown: number }>;
   pin(args?: { id: string }, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ status: "requested" | "unsupported" }>;
-  set(args?: { items?: Array<{ icon?: string; icon_svg?: string; subtitle?: string; title: string; url: string }> }, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ count: number }>;
+  set(args?: { items?: Array<{ call?: string; icon?: string; icon_svg?: string; id?: string; subtitle?: string; title: string; url?: string }> }, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ count: number }>;
+  take(args?: Record<string, never>, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ call?: string; id?: string }>;
   tile(args?: { active?: boolean; label: string; subtitle?: string; url: string }, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<{ status: "added" | "already_added" | "declined" | "updated" }>;
   unindex(args?: { ids?: Array<string> }, opts?: DespiaCallOptions<Despia_shortcuts_events>): Promise<Record<string, unknown>>;
   on<K extends keyof Despia_shortcuts_events & string>(name: K, fn: (value: Despia_shortcuts_events[K]) => void): () => void;
@@ -2648,9 +2682,11 @@ export interface Despia extends DespiaPackages {
   readonly DespiaError: { new (code: string, message?: string, data?: unknown): DespiaError };
   readonly global: DespiaGlobal;
   readonly surface: { open(options: DespiaSurfaceOptions): Promise<DespiaSurface> };
+  readonly viewport: DespiaViewportApi;
 }
 
 declare global {
   interface Window { despia: Despia }
   const despia: Despia;
+  interface WindowEventMap { despiaviewportchange: CustomEvent<{ state: DespiaViewport; prev: DespiaViewport | null }> }
 }
