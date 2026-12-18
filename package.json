@@ -1,6 +1,6 @@
 {
     "name": "despia-native",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "description": "Web-native iOS and Android SDK. Biometrics, GPS, in-app purchases, push notifications, and 50+ native APIs - no Swift, no Kotlin.",
     "main": "index.js",
     "module": "index.js",
