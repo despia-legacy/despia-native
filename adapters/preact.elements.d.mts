@@ -3,7 +3,27 @@
 import type { JSX } from 'preact';
 import type * as E from '../elements';
 
+export interface DespiaAppleSigninButtonPreactOwn {
+  "a11yLabel"?: E.DespiaAppleSigninButtonElement["a11yLabel"];
+  "buttonStyle"?: E.DespiaAppleSigninButtonElement["buttonStyle"];
+  "buttonType"?: E.DespiaAppleSigninButtonElement["buttonType"];
+  "cornerRadius"?: E.DespiaAppleSigninButtonElement["cornerRadius"];
+  "onclick"?: (event: E.DespiaAppleSigninButtonEventMap["click"]) => void;
+}
+export type DespiaAppleSigninButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaAppleSigninButtonElement>, keyof DespiaAppleSigninButtonPreactOwn> & DespiaAppleSigninButtonPreactOwn;
+
+export interface DespiaBlurEdgePreactOwn {
+  "edge"?: E.DespiaBlurEdgeElement["edge"];
+  "effect"?: E.DespiaBlurEdgeElement["effect"];
+  "radius"?: E.DespiaBlurEdgeElement["radius"];
+  "tint"?: E.DespiaBlurEdgeElement["tint"];
+  "onload"?: (event: E.DespiaBlurEdgeEventMap["load"]) => void;
+}
+export type DespiaBlurEdgePreactProps = Omit<JSX.HTMLAttributes<E.DespiaBlurEdgeElement>, keyof DespiaBlurEdgePreactOwn> & DespiaBlurEdgePreactOwn;
+
 export interface DespiaCameraArPreactOwn {
+  "a11yLabel"?: E.DespiaCameraArElement["a11yLabel"];
+  "layer"?: E.DespiaCameraArElement["layer"];
   "mode"?: E.DespiaCameraArElement["mode"];
   "planes"?: E.DespiaCameraArElement["planes"];
   "onanchors"?: (event: E.DespiaCameraArEventMap["anchors"]) => void;
@@ -13,22 +33,52 @@ export interface DespiaCameraArPreactOwn {
 export type DespiaCameraArPreactProps = Omit<JSX.HTMLAttributes<E.DespiaCameraArElement>, keyof DespiaCameraArPreactOwn> & DespiaCameraArPreactOwn;
 
 export interface DespiaCameraViewPreactOwn {
+  "a11yLabel"?: E.DespiaCameraViewElement["a11yLabel"];
   "facing"?: E.DespiaCameraViewElement["facing"];
   "filter"?: E.DespiaCameraViewElement["filter"];
   "fit"?: E.DespiaCameraViewElement["fit"];
+  "layer"?: E.DespiaCameraViewElement["layer"];
+  "lens"?: E.DespiaCameraViewElement["lens"];
   "torch"?: E.DespiaCameraViewElement["torch"];
   "zoom"?: E.DespiaCameraViewElement["zoom"];
+  "oncode"?: (event: E.DespiaCameraViewEventMap["code"]) => void;
+  "onrecording"?: (event: E.DespiaCameraViewEventMap["recording"]) => void;
   "onstate"?: (event: E.DespiaCameraViewEventMap["state"]) => void;
 }
 export type DespiaCameraViewPreactProps = Omit<JSX.HTMLAttributes<E.DespiaCameraViewElement>, keyof DespiaCameraViewPreactOwn> & DespiaCameraViewPreactOwn;
 
+export interface DespiaGoogleLoginButtonPreactOwn {
+  "a11yLabel"?: E.DespiaGoogleLoginButtonElement["a11yLabel"];
+  "disabled"?: E.DespiaGoogleLoginButtonElement["disabled"];
+  "size"?: E.DespiaGoogleLoginButtonElement["size"];
+  "theme"?: E.DespiaGoogleLoginButtonElement["theme"];
+  "onclick"?: (event: E.DespiaGoogleLoginButtonEventMap["click"]) => void;
+}
+export type DespiaGoogleLoginButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaGoogleLoginButtonElement>, keyof DespiaGoogleLoginButtonPreactOwn> & DespiaGoogleLoginButtonPreactOwn;
+
+export interface DespiaJsonKitSurfacePreactOwn {
+  "a11yLabel"?: E.DespiaJsonKitSurfaceElement["a11yLabel"];
+  "document"?: E.DespiaJsonKitSurfaceElement["document"];
+  "src"?: E.DespiaJsonKitSurfaceElement["src"];
+  "onaction"?: (event: E.DespiaJsonKitSurfaceEventMap["action"]) => void;
+  "onerror"?: (event: E.DespiaJsonKitSurfaceEventMap["error"]) => void;
+  "onready"?: (event: E.DespiaJsonKitSurfaceEventMap["ready"]) => void;
+}
+export type DespiaJsonKitSurfacePreactProps = Omit<JSX.HTMLAttributes<E.DespiaJsonKitSurfaceElement>, keyof DespiaJsonKitSurfacePreactOwn> & DespiaJsonKitSurfacePreactOwn;
+
 export interface DespiaMapsApplePreactOwn {
+  "a11yLabel"?: E.DespiaMapsAppleElement["a11yLabel"];
   "camera"?: E.DespiaMapsAppleElement["camera"];
+  "circles"?: E.DespiaMapsAppleElement["circles"];
+  "cluster"?: E.DespiaMapsAppleElement["cluster"];
   "gestures"?: E.DespiaMapsAppleElement["gestures"];
+  "mapStyle"?: E.DespiaMapsAppleElement["mapStyle"];
   "mapType"?: E.DespiaMapsAppleElement["mapType"];
   "markers"?: E.DespiaMapsAppleElement["markers"];
+  "polygons"?: E.DespiaMapsAppleElement["polygons"];
   "polylines"?: E.DespiaMapsAppleElement["polylines"];
   "region"?: E.DespiaMapsAppleElement["region"];
+  "traffic"?: E.DespiaMapsAppleElement["traffic"];
   "userLocation"?: E.DespiaMapsAppleElement["userLocation"];
   "onmaptap"?: (event: E.DespiaMapsAppleEventMap["maptap"]) => void;
   "onmarkertap"?: (event: E.DespiaMapsAppleEventMap["markertap"]) => void;
@@ -37,12 +87,18 @@ export interface DespiaMapsApplePreactOwn {
 export type DespiaMapsApplePreactProps = Omit<JSX.HTMLAttributes<E.DespiaMapsAppleElement>, keyof DespiaMapsApplePreactOwn> & DespiaMapsApplePreactOwn;
 
 export interface DespiaMapsGooglePreactOwn {
+  "a11yLabel"?: E.DespiaMapsGoogleElement["a11yLabel"];
   "camera"?: E.DespiaMapsGoogleElement["camera"];
+  "circles"?: E.DespiaMapsGoogleElement["circles"];
+  "cluster"?: E.DespiaMapsGoogleElement["cluster"];
   "gestures"?: E.DespiaMapsGoogleElement["gestures"];
+  "mapStyle"?: E.DespiaMapsGoogleElement["mapStyle"];
   "mapType"?: E.DespiaMapsGoogleElement["mapType"];
   "markers"?: E.DespiaMapsGoogleElement["markers"];
+  "polygons"?: E.DespiaMapsGoogleElement["polygons"];
   "polylines"?: E.DespiaMapsGoogleElement["polylines"];
   "region"?: E.DespiaMapsGoogleElement["region"];
+  "traffic"?: E.DespiaMapsGoogleElement["traffic"];
   "userLocation"?: E.DespiaMapsGoogleElement["userLocation"];
   "onmaptap"?: (event: E.DespiaMapsGoogleEventMap["maptap"]) => void;
   "onmarkertap"?: (event: E.DespiaMapsGoogleEventMap["markertap"]) => void;
@@ -51,14 +107,21 @@ export interface DespiaMapsGooglePreactOwn {
 export type DespiaMapsGooglePreactProps = Omit<JSX.HTMLAttributes<E.DespiaMapsGoogleElement>, keyof DespiaMapsGooglePreactOwn> & DespiaMapsGooglePreactOwn;
 
 export interface DespiaMapsMapboxPreactOwn {
+  "a11yLabel"?: E.DespiaMapsMapboxElement["a11yLabel"];
   "accessToken"?: E.DespiaMapsMapboxElement["accessToken"];
   "camera"?: E.DespiaMapsMapboxElement["camera"];
+  "circles"?: E.DespiaMapsMapboxElement["circles"];
+  "cluster"?: E.DespiaMapsMapboxElement["cluster"];
   "gestures"?: E.DespiaMapsMapboxElement["gestures"];
+  "mapStyle"?: E.DespiaMapsMapboxElement["mapStyle"];
   "mapType"?: E.DespiaMapsMapboxElement["mapType"];
   "markers"?: E.DespiaMapsMapboxElement["markers"];
+  "polygons"?: E.DespiaMapsMapboxElement["polygons"];
   "polylines"?: E.DespiaMapsMapboxElement["polylines"];
   "region"?: E.DespiaMapsMapboxElement["region"];
+  "traffic"?: E.DespiaMapsMapboxElement["traffic"];
   "userLocation"?: E.DespiaMapsMapboxElement["userLocation"];
+  "onerror"?: (event: E.DespiaMapsMapboxEventMap["error"]) => void;
   "onmaptap"?: (event: E.DespiaMapsMapboxEventMap["maptap"]) => void;
   "onmarkertap"?: (event: E.DespiaMapsMapboxEventMap["markertap"]) => void;
   "onregionchange"?: (event: E.DespiaMapsMapboxEventMap["regionchange"]) => void;
@@ -66,12 +129,18 @@ export interface DespiaMapsMapboxPreactOwn {
 export type DespiaMapsMapboxPreactProps = Omit<JSX.HTMLAttributes<E.DespiaMapsMapboxElement>, keyof DespiaMapsMapboxPreactOwn> & DespiaMapsMapboxPreactOwn;
 
 export interface DespiaMapsViewPreactOwn {
+  "a11yLabel"?: E.DespiaMapsViewElement["a11yLabel"];
   "camera"?: E.DespiaMapsViewElement["camera"];
+  "circles"?: E.DespiaMapsViewElement["circles"];
+  "cluster"?: E.DespiaMapsViewElement["cluster"];
   "gestures"?: E.DespiaMapsViewElement["gestures"];
+  "mapStyle"?: E.DespiaMapsViewElement["mapStyle"];
   "mapType"?: E.DespiaMapsViewElement["mapType"];
   "markers"?: E.DespiaMapsViewElement["markers"];
+  "polygons"?: E.DespiaMapsViewElement["polygons"];
   "polylines"?: E.DespiaMapsViewElement["polylines"];
   "region"?: E.DespiaMapsViewElement["region"];
+  "traffic"?: E.DespiaMapsViewElement["traffic"];
   "userLocation"?: E.DespiaMapsViewElement["userLocation"];
   "onmaptap"?: (event: E.DespiaMapsViewEventMap["maptap"]) => void;
   "onmarkertap"?: (event: E.DespiaMapsViewEventMap["markertap"]) => void;
@@ -79,15 +148,460 @@ export interface DespiaMapsViewPreactOwn {
 }
 export type DespiaMapsViewPreactProps = Omit<JSX.HTMLAttributes<E.DespiaMapsViewElement>, keyof DespiaMapsViewPreactOwn> & DespiaMapsViewPreactOwn;
 
+export interface DespiaPayAppleButtonPreactOwn {
+  "a11yLabel"?: E.DespiaPayAppleButtonElement["a11yLabel"];
+  "buttonTheme"?: E.DespiaPayAppleButtonElement["buttonTheme"];
+  "buttonType"?: E.DespiaPayAppleButtonElement["buttonType"];
+  "session"?: E.DespiaPayAppleButtonElement["session"];
+  "sheet"?: E.DespiaPayAppleButtonElement["sheet"];
+  "update"?: E.DespiaPayAppleButtonElement["update"];
+  "oncancel"?: (event: E.DespiaPayAppleButtonEventMap["cancel"]) => void;
+  "onclick"?: (event: E.DespiaPayAppleButtonEventMap["click"]) => void;
+  "onerror"?: (event: E.DespiaPayAppleButtonEventMap["error"]) => void;
+  "onpending"?: (event: E.DespiaPayAppleButtonEventMap["pending"]) => void;
+  "onready"?: (event: E.DespiaPayAppleButtonEventMap["ready"]) => void;
+  "onshippingaddress"?: (event: E.DespiaPayAppleButtonEventMap["shippingaddress"]) => void;
+  "onshippingmethod"?: (event: E.DespiaPayAppleButtonEventMap["shippingmethod"]) => void;
+  "onsuccess"?: (event: E.DespiaPayAppleButtonEventMap["success"]) => void;
+  "onunavailable"?: (event: E.DespiaPayAppleButtonEventMap["unavailable"]) => void;
+}
+export type DespiaPayAppleButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaPayAppleButtonElement>, keyof DespiaPayAppleButtonPreactOwn> & DespiaPayAppleButtonPreactOwn;
+
+export interface DespiaPayButtonPreactOwn {
+  "a11yLabel"?: E.DespiaPayButtonElement["a11yLabel"];
+  "buttonTheme"?: E.DespiaPayButtonElement["buttonTheme"];
+  "buttonType"?: E.DespiaPayButtonElement["buttonType"];
+  "session"?: E.DespiaPayButtonElement["session"];
+  "sheet"?: E.DespiaPayButtonElement["sheet"];
+  "update"?: E.DespiaPayButtonElement["update"];
+  "wallet"?: E.DespiaPayButtonElement["wallet"];
+  "oncancel"?: (event: E.DespiaPayButtonEventMap["cancel"]) => void;
+  "onclick"?: (event: E.DespiaPayButtonEventMap["click"]) => void;
+  "onerror"?: (event: E.DespiaPayButtonEventMap["error"]) => void;
+  "onpending"?: (event: E.DespiaPayButtonEventMap["pending"]) => void;
+  "onready"?: (event: E.DespiaPayButtonEventMap["ready"]) => void;
+  "onshippingaddress"?: (event: E.DespiaPayButtonEventMap["shippingaddress"]) => void;
+  "onshippingmethod"?: (event: E.DespiaPayButtonEventMap["shippingmethod"]) => void;
+  "onsuccess"?: (event: E.DespiaPayButtonEventMap["success"]) => void;
+  "onunavailable"?: (event: E.DespiaPayButtonEventMap["unavailable"]) => void;
+}
+export type DespiaPayButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaPayButtonElement>, keyof DespiaPayButtonPreactOwn> & DespiaPayButtonPreactOwn;
+
+export interface DespiaPayElementPreactOwn {
+  "a11yLabel"?: E.DespiaPayElementElement["a11yLabel"];
+  "session"?: E.DespiaPayElementElement["session"];
+  "theme"?: E.DespiaPayElementElement["theme"];
+  "oncancel"?: (event: E.DespiaPayElementEventMap["cancel"]) => void;
+  "onchange"?: (event: E.DespiaPayElementEventMap["change"]) => void;
+  "onerror"?: (event: E.DespiaPayElementEventMap["error"]) => void;
+  "onpending"?: (event: E.DespiaPayElementEventMap["pending"]) => void;
+  "onready"?: (event: E.DespiaPayElementEventMap["ready"]) => void;
+  "onsuccess"?: (event: E.DespiaPayElementEventMap["success"]) => void;
+}
+export type DespiaPayElementPreactProps = Omit<JSX.HTMLAttributes<E.DespiaPayElementElement>, keyof DespiaPayElementPreactOwn> & DespiaPayElementPreactOwn;
+
+export interface DespiaPayGoogleButtonPreactOwn {
+  "a11yLabel"?: E.DespiaPayGoogleButtonElement["a11yLabel"];
+  "buttonTheme"?: E.DespiaPayGoogleButtonElement["buttonTheme"];
+  "buttonType"?: E.DespiaPayGoogleButtonElement["buttonType"];
+  "session"?: E.DespiaPayGoogleButtonElement["session"];
+  "sheet"?: E.DespiaPayGoogleButtonElement["sheet"];
+  "update"?: E.DespiaPayGoogleButtonElement["update"];
+  "oncancel"?: (event: E.DespiaPayGoogleButtonEventMap["cancel"]) => void;
+  "onclick"?: (event: E.DespiaPayGoogleButtonEventMap["click"]) => void;
+  "onerror"?: (event: E.DespiaPayGoogleButtonEventMap["error"]) => void;
+  "onpending"?: (event: E.DespiaPayGoogleButtonEventMap["pending"]) => void;
+  "onready"?: (event: E.DespiaPayGoogleButtonEventMap["ready"]) => void;
+  "onshippingaddress"?: (event: E.DespiaPayGoogleButtonEventMap["shippingaddress"]) => void;
+  "onshippingmethod"?: (event: E.DespiaPayGoogleButtonEventMap["shippingmethod"]) => void;
+  "onsuccess"?: (event: E.DespiaPayGoogleButtonEventMap["success"]) => void;
+  "onunavailable"?: (event: E.DespiaPayGoogleButtonEventMap["unavailable"]) => void;
+}
+export type DespiaPayGoogleButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaPayGoogleButtonElement>, keyof DespiaPayGoogleButtonPreactOwn> & DespiaPayGoogleButtonPreactOwn;
+
+export interface DespiaRevenuecatPaywallPreactOwn {
+  "a11yLabel"?: E.DespiaRevenuecatPaywallElement["a11yLabel"];
+  "offeringId"?: E.DespiaRevenuecatPaywallElement["offeringId"];
+  "placementId"?: E.DespiaRevenuecatPaywallElement["placementId"];
+  "onerror"?: (event: E.DespiaRevenuecatPaywallEventMap["error"]) => void;
+  "onpurchasecancelled"?: (event: E.DespiaRevenuecatPaywallEventMap["purchasecancelled"]) => void;
+  "onpurchasecompleted"?: (event: E.DespiaRevenuecatPaywallEventMap["purchasecompleted"]) => void;
+  "onpurchasefailed"?: (event: E.DespiaRevenuecatPaywallEventMap["purchasefailed"]) => void;
+  "onpurchasestarted"?: (event: E.DespiaRevenuecatPaywallEventMap["purchasestarted"]) => void;
+  "onready"?: (event: E.DespiaRevenuecatPaywallEventMap["ready"]) => void;
+  "onrestorecompleted"?: (event: E.DespiaRevenuecatPaywallEventMap["restorecompleted"]) => void;
+  "onrestorefailed"?: (event: E.DespiaRevenuecatPaywallEventMap["restorefailed"]) => void;
+  "onrestorestarted"?: (event: E.DespiaRevenuecatPaywallEventMap["restorestarted"]) => void;
+}
+export type DespiaRevenuecatPaywallPreactProps = Omit<JSX.HTMLAttributes<E.DespiaRevenuecatPaywallElement>, keyof DespiaRevenuecatPaywallPreactOwn> & DespiaRevenuecatPaywallPreactOwn;
+
+export interface DespiaRtcPreviewPreactOwn {
+  "a11yLabel"?: E.DespiaRtcPreviewElement["a11yLabel"];
+  "fit"?: E.DespiaRtcPreviewElement["fit"];
+  "layer"?: E.DespiaRtcPreviewElement["layer"];
+  "mirror"?: E.DespiaRtcPreviewElement["mirror"];
+  "track"?: E.DespiaRtcPreviewElement["track"];
+  "onerror"?: (event: E.DespiaRtcPreviewEventMap["error"]) => void;
+  "onready"?: (event: E.DespiaRtcPreviewEventMap["ready"]) => void;
+  "onstate"?: (event: E.DespiaRtcPreviewEventMap["state"]) => void;
+}
+export type DespiaRtcPreviewPreactProps = Omit<JSX.HTMLAttributes<E.DespiaRtcPreviewElement>, keyof DespiaRtcPreviewPreactOwn> & DespiaRtcPreviewPreactOwn;
+
+export interface DespiaRtcVideoPreactOwn {
+  "a11yLabel"?: E.DespiaRtcVideoElement["a11yLabel"];
+  "fit"?: E.DespiaRtcVideoElement["fit"];
+  "mirror"?: E.DespiaRtcVideoElement["mirror"];
+  "muted"?: E.DespiaRtcVideoElement["muted"];
+  "participant"?: E.DespiaRtcVideoElement["participant"];
+  "track"?: E.DespiaRtcVideoElement["track"];
+  "onerror"?: (event: E.DespiaRtcVideoEventMap["error"]) => void;
+  "onready"?: (event: E.DespiaRtcVideoEventMap["ready"]) => void;
+  "onstate"?: (event: E.DespiaRtcVideoEventMap["state"]) => void;
+}
+export type DespiaRtcVideoPreactProps = Omit<JSX.HTMLAttributes<E.DespiaRtcVideoElement>, keyof DespiaRtcVideoPreactOwn> & DespiaRtcVideoPreactOwn;
+
+export interface DespiaStripeEmbeddedPreactOwn {
+  "a11yLabel"?: E.DespiaStripeEmbeddedElement["a11yLabel"];
+  "accentColor"?: E.DespiaStripeEmbeddedElement["accentColor"];
+  "backgroundColor"?: E.DespiaStripeEmbeddedElement["backgroundColor"];
+  "billingAttached"?: E.DespiaStripeEmbeddedElement["billingAttached"];
+  "billingCity"?: E.DespiaStripeEmbeddedElement["billingCity"];
+  "billingCountry"?: E.DespiaStripeEmbeddedElement["billingCountry"];
+  "billingEmail"?: E.DespiaStripeEmbeddedElement["billingEmail"];
+  "billingLine1"?: E.DespiaStripeEmbeddedElement["billingLine1"];
+  "billingLine2"?: E.DespiaStripeEmbeddedElement["billingLine2"];
+  "billingName"?: E.DespiaStripeEmbeddedElement["billingName"];
+  "billingPhone"?: E.DespiaStripeEmbeddedElement["billingPhone"];
+  "billingPostalCode"?: E.DespiaStripeEmbeddedElement["billingPostalCode"];
+  "billingState"?: E.DespiaStripeEmbeddedElement["billingState"];
+  "borderWidth"?: E.DespiaStripeEmbeddedElement["borderWidth"];
+  "buttonColor"?: E.DespiaStripeEmbeddedElement["buttonColor"];
+  "buttonLabel"?: E.DespiaStripeEmbeddedElement["buttonLabel"];
+  "collectAddress"?: E.DespiaStripeEmbeddedElement["collectAddress"];
+  "collectEmail"?: E.DespiaStripeEmbeddedElement["collectEmail"];
+  "collectName"?: E.DespiaStripeEmbeddedElement["collectName"];
+  "collectPhone"?: E.DespiaStripeEmbeddedElement["collectPhone"];
+  "cornerRadius"?: E.DespiaStripeEmbeddedElement["cornerRadius"];
+  "currency"?: E.DespiaStripeEmbeddedElement["currency"];
+  "customerId"?: E.DespiaStripeEmbeddedElement["customerId"];
+  "dangerColor"?: E.DespiaStripeEmbeddedElement["dangerColor"];
+  "delayedMethods"?: E.DespiaStripeEmbeddedElement["delayedMethods"];
+  "ephemeralKey"?: E.DespiaStripeEmbeddedElement["ephemeralKey"];
+  "fontScale"?: E.DespiaStripeEmbeddedElement["fontScale"];
+  "mandate"?: E.DespiaStripeEmbeddedElement["mandate"];
+  "merchantName"?: E.DespiaStripeEmbeddedElement["merchantName"];
+  "publishableKey"?: E.DespiaStripeEmbeddedElement["publishableKey"];
+  "session"?: E.DespiaStripeEmbeddedElement["session"];
+  "textColor"?: E.DespiaStripeEmbeddedElement["textColor"];
+  "theme"?: E.DespiaStripeEmbeddedElement["theme"];
+  "oncancel"?: (event: E.DespiaStripeEmbeddedEventMap["cancel"]) => void;
+  "onchange"?: (event: E.DespiaStripeEmbeddedEventMap["change"]) => void;
+  "onerror"?: (event: E.DespiaStripeEmbeddedEventMap["error"]) => void;
+  "onready"?: (event: E.DespiaStripeEmbeddedEventMap["ready"]) => void;
+  "onresize"?: (event: E.DespiaStripeEmbeddedEventMap["resize"]) => void;
+  "onsuccess"?: (event: E.DespiaStripeEmbeddedEventMap["success"]) => void;
+}
+export type DespiaStripeEmbeddedPreactProps = Omit<JSX.HTMLAttributes<E.DespiaStripeEmbeddedElement>, keyof DespiaStripeEmbeddedPreactOwn> & DespiaStripeEmbeddedPreactOwn;
+
+export interface DespiaSuperwallPaywallPreactOwn {
+  "a11yLabel"?: E.DespiaSuperwallPaywallElement["a11yLabel"];
+  "params"?: E.DespiaSuperwallPaywallElement["params"];
+  "placement"?: E.DespiaSuperwallPaywallElement["placement"];
+  "onerror"?: (event: E.DespiaSuperwallPaywallEventMap["error"]) => void;
+  "onfinished"?: (event: E.DespiaSuperwallPaywallEventMap["finished"]) => void;
+  "onready"?: (event: E.DespiaSuperwallPaywallEventMap["ready"]) => void;
+  "onskipped"?: (event: E.DespiaSuperwallPaywallEventMap["skipped"]) => void;
+}
+export type DespiaSuperwallPaywallPreactProps = Omit<JSX.HTMLAttributes<E.DespiaSuperwallPaywallElement>, keyof DespiaSuperwallPaywallPreactOwn> & DespiaSuperwallPaywallPreactOwn;
+
+export interface DespiaUiButtonPreactOwn {
+  "a11yLabel"?: E.DespiaUiButtonElement["a11yLabel"];
+  "disabled"?: E.DespiaUiButtonElement["disabled"];
+  "icon"?: E.DespiaUiButtonElement["icon"];
+  "label"?: E.DespiaUiButtonElement["label"];
+  "systemImage"?: E.DespiaUiButtonElement["systemImage"];
+  "tint"?: E.DespiaUiButtonElement["tint"];
+  "variant"?: E.DespiaUiButtonElement["variant"];
+  "onclick"?: (event: E.DespiaUiButtonEventMap["click"]) => void;
+}
+export type DespiaUiButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiButtonElement>, keyof DespiaUiButtonPreactOwn> & DespiaUiButtonPreactOwn;
+
+export interface DespiaUiDropPreactOwn {
+  "a11yLabel"?: E.DespiaUiDropElement["a11yLabel"];
+  "accept"?: E.DespiaUiDropElement["accept"];
+  "disabled"?: E.DespiaUiDropElement["disabled"];
+  "label"?: E.DespiaUiDropElement["label"];
+  "multiple"?: E.DespiaUiDropElement["multiple"];
+  "onclose"?: (event: E.DespiaUiDropEventMap["close"]) => void;
+  "ondismiss"?: (event: E.DespiaUiDropEventMap["dismiss"]) => void;
+  "ondrop"?: (event: E.DespiaUiDropEventMap["drop"]) => void;
+  "onerror"?: (event: E.DespiaUiDropEventMap["error"]) => void;
+  "onhover"?: (event: E.DespiaUiDropEventMap["hover"]) => void;
+}
+export type DespiaUiDropPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiDropElement>, keyof DespiaUiDropPreactOwn> & DespiaUiDropPreactOwn;
+
+export interface DespiaUiGlassButtonPreactOwn {
+  "a11yLabel"?: E.DespiaUiGlassButtonElement["a11yLabel"];
+  "disabled"?: E.DespiaUiGlassButtonElement["disabled"];
+  "icon"?: E.DespiaUiGlassButtonElement["icon"];
+  "label"?: E.DespiaUiGlassButtonElement["label"];
+  "systemImage"?: E.DespiaUiGlassButtonElement["systemImage"];
+  "tint"?: E.DespiaUiGlassButtonElement["tint"];
+  "variant"?: E.DespiaUiGlassButtonElement["variant"];
+  "onclick"?: (event: E.DespiaUiGlassButtonEventMap["click"]) => void;
+}
+export type DespiaUiGlassButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiGlassButtonElement>, keyof DespiaUiGlassButtonPreactOwn> & DespiaUiGlassButtonPreactOwn;
+
+export interface DespiaUiGlassSegmentedPreactOwn {
+  "a11yLabel"?: E.DespiaUiGlassSegmentedElement["a11yLabel"];
+  "disabled"?: E.DespiaUiGlassSegmentedElement["disabled"];
+  "haptics"?: E.DespiaUiGlassSegmentedElement["haptics"];
+  "items"?: E.DespiaUiGlassSegmentedElement["items"];
+  "tint"?: E.DespiaUiGlassSegmentedElement["tint"];
+  "value"?: E.DespiaUiGlassSegmentedElement["value"];
+  "onchange"?: (event: E.DespiaUiGlassSegmentedEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiGlassSegmentedEventMap["input"]) => void;
+}
+export type DespiaUiGlassSegmentedPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiGlassSegmentedElement>, keyof DespiaUiGlassSegmentedPreactOwn> & DespiaUiGlassSegmentedPreactOwn;
+
+export interface DespiaUiGlassSliderPreactOwn {
+  "a11yLabel"?: E.DespiaUiGlassSliderElement["a11yLabel"];
+  "disabled"?: E.DespiaUiGlassSliderElement["disabled"];
+  "haptics"?: E.DespiaUiGlassSliderElement["haptics"];
+  "max"?: E.DespiaUiGlassSliderElement["max"];
+  "min"?: E.DespiaUiGlassSliderElement["min"];
+  "step"?: E.DespiaUiGlassSliderElement["step"];
+  "tint"?: E.DespiaUiGlassSliderElement["tint"];
+  "value"?: E.DespiaUiGlassSliderElement["value"];
+  "onchange"?: (event: E.DespiaUiGlassSliderEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiGlassSliderEventMap["input"]) => void;
+}
+export type DespiaUiGlassSliderPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiGlassSliderElement>, keyof DespiaUiGlassSliderPreactOwn> & DespiaUiGlassSliderPreactOwn;
+
+export interface DespiaUiGlassSwitchPreactOwn {
+  "a11yLabel"?: E.DespiaUiGlassSwitchElement["a11yLabel"];
+  "disabled"?: E.DespiaUiGlassSwitchElement["disabled"];
+  "haptics"?: E.DespiaUiGlassSwitchElement["haptics"];
+  "label"?: E.DespiaUiGlassSwitchElement["label"];
+  "tint"?: E.DespiaUiGlassSwitchElement["tint"];
+  "value"?: E.DespiaUiGlassSwitchElement["value"];
+  "onchange"?: (event: E.DespiaUiGlassSwitchEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiGlassSwitchEventMap["input"]) => void;
+}
+export type DespiaUiGlassSwitchPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiGlassSwitchElement>, keyof DespiaUiGlassSwitchPreactOwn> & DespiaUiGlassSwitchPreactOwn;
+
+export interface DespiaUiMaterialButtonPreactOwn {
+  "a11yLabel"?: E.DespiaUiMaterialButtonElement["a11yLabel"];
+  "disabled"?: E.DespiaUiMaterialButtonElement["disabled"];
+  "icon"?: E.DespiaUiMaterialButtonElement["icon"];
+  "label"?: E.DespiaUiMaterialButtonElement["label"];
+  "tint"?: E.DespiaUiMaterialButtonElement["tint"];
+  "variant"?: E.DespiaUiMaterialButtonElement["variant"];
+  "onclick"?: (event: E.DespiaUiMaterialButtonEventMap["click"]) => void;
+}
+export type DespiaUiMaterialButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiMaterialButtonElement>, keyof DespiaUiMaterialButtonPreactOwn> & DespiaUiMaterialButtonPreactOwn;
+
+export interface DespiaUiMaterialSegmentedPreactOwn {
+  "a11yLabel"?: E.DespiaUiMaterialSegmentedElement["a11yLabel"];
+  "disabled"?: E.DespiaUiMaterialSegmentedElement["disabled"];
+  "haptics"?: E.DespiaUiMaterialSegmentedElement["haptics"];
+  "items"?: E.DespiaUiMaterialSegmentedElement["items"];
+  "tint"?: E.DespiaUiMaterialSegmentedElement["tint"];
+  "value"?: E.DespiaUiMaterialSegmentedElement["value"];
+  "onchange"?: (event: E.DespiaUiMaterialSegmentedEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiMaterialSegmentedEventMap["input"]) => void;
+}
+export type DespiaUiMaterialSegmentedPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiMaterialSegmentedElement>, keyof DespiaUiMaterialSegmentedPreactOwn> & DespiaUiMaterialSegmentedPreactOwn;
+
+export interface DespiaUiMaterialSliderPreactOwn {
+  "a11yLabel"?: E.DespiaUiMaterialSliderElement["a11yLabel"];
+  "disabled"?: E.DespiaUiMaterialSliderElement["disabled"];
+  "haptics"?: E.DespiaUiMaterialSliderElement["haptics"];
+  "max"?: E.DespiaUiMaterialSliderElement["max"];
+  "min"?: E.DespiaUiMaterialSliderElement["min"];
+  "step"?: E.DespiaUiMaterialSliderElement["step"];
+  "tint"?: E.DespiaUiMaterialSliderElement["tint"];
+  "value"?: E.DespiaUiMaterialSliderElement["value"];
+  "onchange"?: (event: E.DespiaUiMaterialSliderEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiMaterialSliderEventMap["input"]) => void;
+}
+export type DespiaUiMaterialSliderPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiMaterialSliderElement>, keyof DespiaUiMaterialSliderPreactOwn> & DespiaUiMaterialSliderPreactOwn;
+
+export interface DespiaUiMaterialSwitchPreactOwn {
+  "a11yLabel"?: E.DespiaUiMaterialSwitchElement["a11yLabel"];
+  "disabled"?: E.DespiaUiMaterialSwitchElement["disabled"];
+  "haptics"?: E.DespiaUiMaterialSwitchElement["haptics"];
+  "label"?: E.DespiaUiMaterialSwitchElement["label"];
+  "tint"?: E.DespiaUiMaterialSwitchElement["tint"];
+  "value"?: E.DespiaUiMaterialSwitchElement["value"];
+  "onchange"?: (event: E.DespiaUiMaterialSwitchEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiMaterialSwitchEventMap["input"]) => void;
+}
+export type DespiaUiMaterialSwitchPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiMaterialSwitchElement>, keyof DespiaUiMaterialSwitchPreactOwn> & DespiaUiMaterialSwitchPreactOwn;
+
+export interface DespiaUiMenuPreactOwn {
+  "a11yLabel"?: E.DespiaUiMenuElement["a11yLabel"];
+  "disabled"?: E.DespiaUiMenuElement["disabled"];
+  "haptics"?: E.DespiaUiMenuElement["haptics"];
+  "icon"?: E.DespiaUiMenuElement["icon"];
+  "items"?: E.DespiaUiMenuElement["items"];
+  "label"?: E.DespiaUiMenuElement["label"];
+  "systemImage"?: E.DespiaUiMenuElement["systemImage"];
+  "tint"?: E.DespiaUiMenuElement["tint"];
+  "onclose"?: (event: E.DespiaUiMenuEventMap["close"]) => void;
+  "ondismiss"?: (event: E.DespiaUiMenuEventMap["dismiss"]) => void;
+  "onselect"?: (event: E.DespiaUiMenuEventMap["select"]) => void;
+}
+export type DespiaUiMenuPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiMenuElement>, keyof DespiaUiMenuPreactOwn> & DespiaUiMenuPreactOwn;
+
+export interface DespiaUiPickerColorPreactOwn {
+  "a11yLabel"?: E.DespiaUiPickerColorElement["a11yLabel"];
+  "disabled"?: E.DespiaUiPickerColorElement["disabled"];
+  "haptics"?: E.DespiaUiPickerColorElement["haptics"];
+  "label"?: E.DespiaUiPickerColorElement["label"];
+  "palette"?: E.DespiaUiPickerColorElement["palette"];
+  "tint"?: E.DespiaUiPickerColorElement["tint"];
+  "value"?: E.DespiaUiPickerColorElement["value"];
+  "onchange"?: (event: E.DespiaUiPickerColorEventMap["change"]) => void;
+  "onclose"?: (event: E.DespiaUiPickerColorEventMap["close"]) => void;
+  "ondismiss"?: (event: E.DespiaUiPickerColorEventMap["dismiss"]) => void;
+  "oninput"?: (event: E.DespiaUiPickerColorEventMap["input"]) => void;
+}
+export type DespiaUiPickerColorPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiPickerColorElement>, keyof DespiaUiPickerColorPreactOwn> & DespiaUiPickerColorPreactOwn;
+
+export interface DespiaUiPickerDatePreactOwn {
+  "a11yLabel"?: E.DespiaUiPickerDateElement["a11yLabel"];
+  "disabled"?: E.DespiaUiPickerDateElement["disabled"];
+  "haptics"?: E.DespiaUiPickerDateElement["haptics"];
+  "max"?: E.DespiaUiPickerDateElement["max"];
+  "min"?: E.DespiaUiPickerDateElement["min"];
+  "tint"?: E.DespiaUiPickerDateElement["tint"];
+  "value"?: E.DespiaUiPickerDateElement["value"];
+  "onchange"?: (event: E.DespiaUiPickerDateEventMap["change"]) => void;
+  "onclose"?: (event: E.DespiaUiPickerDateEventMap["close"]) => void;
+  "ondismiss"?: (event: E.DespiaUiPickerDateEventMap["dismiss"]) => void;
+  "oninput"?: (event: E.DespiaUiPickerDateEventMap["input"]) => void;
+}
+export type DespiaUiPickerDatePreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiPickerDateElement>, keyof DespiaUiPickerDatePreactOwn> & DespiaUiPickerDatePreactOwn;
+
+export interface DespiaUiPickerTimePreactOwn {
+  "a11yLabel"?: E.DespiaUiPickerTimeElement["a11yLabel"];
+  "disabled"?: E.DespiaUiPickerTimeElement["disabled"];
+  "haptics"?: E.DespiaUiPickerTimeElement["haptics"];
+  "hour24"?: E.DespiaUiPickerTimeElement["hour24"];
+  "tint"?: E.DespiaUiPickerTimeElement["tint"];
+  "value"?: E.DespiaUiPickerTimeElement["value"];
+  "onchange"?: (event: E.DespiaUiPickerTimeEventMap["change"]) => void;
+  "onclose"?: (event: E.DespiaUiPickerTimeEventMap["close"]) => void;
+  "ondismiss"?: (event: E.DespiaUiPickerTimeEventMap["dismiss"]) => void;
+  "oninput"?: (event: E.DespiaUiPickerTimeEventMap["input"]) => void;
+}
+export type DespiaUiPickerTimePreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiPickerTimeElement>, keyof DespiaUiPickerTimePreactOwn> & DespiaUiPickerTimePreactOwn;
+
+export interface DespiaUiSegmentedPreactOwn {
+  "a11yLabel"?: E.DespiaUiSegmentedElement["a11yLabel"];
+  "disabled"?: E.DespiaUiSegmentedElement["disabled"];
+  "haptics"?: E.DespiaUiSegmentedElement["haptics"];
+  "items"?: E.DespiaUiSegmentedElement["items"];
+  "tint"?: E.DespiaUiSegmentedElement["tint"];
+  "value"?: E.DespiaUiSegmentedElement["value"];
+  "onchange"?: (event: E.DespiaUiSegmentedEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiSegmentedEventMap["input"]) => void;
+}
+export type DespiaUiSegmentedPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiSegmentedElement>, keyof DespiaUiSegmentedPreactOwn> & DespiaUiSegmentedPreactOwn;
+
+export interface DespiaUiSliderPreactOwn {
+  "a11yLabel"?: E.DespiaUiSliderElement["a11yLabel"];
+  "disabled"?: E.DespiaUiSliderElement["disabled"];
+  "haptics"?: E.DespiaUiSliderElement["haptics"];
+  "max"?: E.DespiaUiSliderElement["max"];
+  "min"?: E.DespiaUiSliderElement["min"];
+  "step"?: E.DespiaUiSliderElement["step"];
+  "tint"?: E.DespiaUiSliderElement["tint"];
+  "value"?: E.DespiaUiSliderElement["value"];
+  "onchange"?: (event: E.DespiaUiSliderEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiSliderEventMap["input"]) => void;
+}
+export type DespiaUiSliderPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiSliderElement>, keyof DespiaUiSliderPreactOwn> & DespiaUiSliderPreactOwn;
+
+export interface DespiaUiSwitchPreactOwn {
+  "a11yLabel"?: E.DespiaUiSwitchElement["a11yLabel"];
+  "disabled"?: E.DespiaUiSwitchElement["disabled"];
+  "haptics"?: E.DespiaUiSwitchElement["haptics"];
+  "label"?: E.DespiaUiSwitchElement["label"];
+  "tint"?: E.DespiaUiSwitchElement["tint"];
+  "value"?: E.DespiaUiSwitchElement["value"];
+  "onchange"?: (event: E.DespiaUiSwitchEventMap["change"]) => void;
+  "oninput"?: (event: E.DespiaUiSwitchEventMap["input"]) => void;
+}
+export type DespiaUiSwitchPreactProps = Omit<JSX.HTMLAttributes<E.DespiaUiSwitchElement>, keyof DespiaUiSwitchPreactOwn> & DespiaUiSwitchPreactOwn;
+
+export interface DespiaVisionOcrLiveTextPreactOwn {
+  "a11yLabel"?: E.DespiaVisionOcrLiveTextElement["a11yLabel"];
+  "fit"?: E.DespiaVisionOcrLiveTextElement["fit"];
+  "image"?: E.DespiaVisionOcrLiveTextElement["image"];
+  "interaction"?: E.DespiaVisionOcrLiveTextElement["interaction"];
+  "supplementary"?: E.DespiaVisionOcrLiveTextElement["supplementary"];
+  "onanalyzed"?: (event: E.DespiaVisionOcrLiveTextEventMap["analyzed"]) => void;
+  "onerror"?: (event: E.DespiaVisionOcrLiveTextEventMap["error"]) => void;
+}
+export type DespiaVisionOcrLiveTextPreactProps = Omit<JSX.HTMLAttributes<E.DespiaVisionOcrLiveTextElement>, keyof DespiaVisionOcrLiveTextPreactOwn> & DespiaVisionOcrLiveTextPreactOwn;
+
+export interface DespiaWalletButtonPreactOwn {
+  "a11yLabel"?: E.DespiaWalletButtonElement["a11yLabel"];
+  "buttonTheme"?: E.DespiaWalletButtonElement["buttonTheme"];
+  "jwt"?: E.DespiaWalletButtonElement["jwt"];
+  "url"?: E.DespiaWalletButtonElement["url"];
+  "onadded"?: (event: E.DespiaWalletButtonEventMap["added"]) => void;
+  "onclick"?: (event: E.DespiaWalletButtonEventMap["click"]) => void;
+  "ondismissed"?: (event: E.DespiaWalletButtonEventMap["dismissed"]) => void;
+  "onerror"?: (event: E.DespiaWalletButtonEventMap["error"]) => void;
+  "onready"?: (event: E.DespiaWalletButtonEventMap["ready"]) => void;
+  "onunavailable"?: (event: E.DespiaWalletButtonEventMap["unavailable"]) => void;
+}
+export type DespiaWalletButtonPreactProps = Omit<JSX.HTMLAttributes<E.DespiaWalletButtonElement>, keyof DespiaWalletButtonPreactOwn> & DespiaWalletButtonPreactOwn;
+
 declare module 'preact' {
   namespace JSX {
     interface IntrinsicElements {
+      "despia-apple_signin-button": DespiaAppleSigninButtonPreactProps;
+      "despia-blur-edge": DespiaBlurEdgePreactProps;
       "despia-camera-ar": DespiaCameraArPreactProps;
       "despia-camera-view": DespiaCameraViewPreactProps;
+      "despia-google_login-button": DespiaGoogleLoginButtonPreactProps;
+      "despia-json_kit-surface": DespiaJsonKitSurfacePreactProps;
       "despia-maps-apple": DespiaMapsApplePreactProps;
       "despia-maps-google": DespiaMapsGooglePreactProps;
       "despia-maps-mapbox": DespiaMapsMapboxPreactProps;
       "despia-maps-view": DespiaMapsViewPreactProps;
+      "despia-pay-apple-button": DespiaPayAppleButtonPreactProps;
+      "despia-pay-button": DespiaPayButtonPreactProps;
+      "despia-pay-element": DespiaPayElementPreactProps;
+      "despia-pay-google-button": DespiaPayGoogleButtonPreactProps;
+      "despia-revenuecat-paywall": DespiaRevenuecatPaywallPreactProps;
+      "despia-rtc-preview": DespiaRtcPreviewPreactProps;
+      "despia-rtc-video": DespiaRtcVideoPreactProps;
+      "despia-stripe-embedded": DespiaStripeEmbeddedPreactProps;
+      "despia-superwall-paywall": DespiaSuperwallPaywallPreactProps;
+      "despia-ui-button": DespiaUiButtonPreactProps;
+      "despia-ui-drop": DespiaUiDropPreactProps;
+      "despia-ui-glass-button": DespiaUiGlassButtonPreactProps;
+      "despia-ui-glass-segmented": DespiaUiGlassSegmentedPreactProps;
+      "despia-ui-glass-slider": DespiaUiGlassSliderPreactProps;
+      "despia-ui-glass-switch": DespiaUiGlassSwitchPreactProps;
+      "despia-ui-material-button": DespiaUiMaterialButtonPreactProps;
+      "despia-ui-material-segmented": DespiaUiMaterialSegmentedPreactProps;
+      "despia-ui-material-slider": DespiaUiMaterialSliderPreactProps;
+      "despia-ui-material-switch": DespiaUiMaterialSwitchPreactProps;
+      "despia-ui-menu": DespiaUiMenuPreactProps;
+      "despia-ui-picker-color": DespiaUiPickerColorPreactProps;
+      "despia-ui-picker-date": DespiaUiPickerDatePreactProps;
+      "despia-ui-picker-time": DespiaUiPickerTimePreactProps;
+      "despia-ui-segmented": DespiaUiSegmentedPreactProps;
+      "despia-ui-slider": DespiaUiSliderPreactProps;
+      "despia-ui-switch": DespiaUiSwitchPreactProps;
+      "despia-vision_ocr-live_text": DespiaVisionOcrLiveTextPreactProps;
+      "despia-wallet-button": DespiaWalletButtonPreactProps;
     }
   }
 }

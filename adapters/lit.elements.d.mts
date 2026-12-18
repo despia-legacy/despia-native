@@ -2,76 +2,474 @@
 
 import type * as E from '../elements';
 
+export interface DespiaAppleSigninButtonProps {
+  a11yLabel?: E.DespiaAppleSigninButtonElement["a11yLabel"];
+  buttonStyle?: E.DespiaAppleSigninButtonElement["buttonStyle"];
+  buttonType?: E.DespiaAppleSigninButtonElement["buttonType"];
+  cornerRadius?: E.DespiaAppleSigninButtonElement["cornerRadius"];
+}
+
+export interface DespiaBlurEdgeProps {
+  edge?: E.DespiaBlurEdgeElement["edge"];
+  effect?: E.DespiaBlurEdgeElement["effect"];
+  radius?: E.DespiaBlurEdgeElement["radius"];
+  tint?: E.DespiaBlurEdgeElement["tint"];
+}
+
 export interface DespiaCameraArProps {
+  a11yLabel?: E.DespiaCameraArElement["a11yLabel"];
+  layer?: E.DespiaCameraArElement["layer"];
   mode?: E.DespiaCameraArElement["mode"];
   planes?: E.DespiaCameraArElement["planes"];
 }
 
 export interface DespiaCameraViewProps {
+  a11yLabel?: E.DespiaCameraViewElement["a11yLabel"];
   facing?: E.DespiaCameraViewElement["facing"];
   filter?: E.DespiaCameraViewElement["filter"];
   fit?: E.DespiaCameraViewElement["fit"];
+  layer?: E.DespiaCameraViewElement["layer"];
+  lens?: E.DespiaCameraViewElement["lens"];
   torch?: E.DespiaCameraViewElement["torch"];
   zoom?: E.DespiaCameraViewElement["zoom"];
 }
 
+export interface DespiaGoogleLoginButtonProps {
+  a11yLabel?: E.DespiaGoogleLoginButtonElement["a11yLabel"];
+  disabled?: E.DespiaGoogleLoginButtonElement["disabled"];
+  size?: E.DespiaGoogleLoginButtonElement["size"];
+  theme?: E.DespiaGoogleLoginButtonElement["theme"];
+}
+
+export interface DespiaJsonKitSurfaceProps {
+  a11yLabel?: E.DespiaJsonKitSurfaceElement["a11yLabel"];
+  document?: E.DespiaJsonKitSurfaceElement["document"];
+  src?: E.DespiaJsonKitSurfaceElement["src"];
+}
+
 export interface DespiaMapsAppleProps {
+  a11yLabel?: E.DespiaMapsAppleElement["a11yLabel"];
   camera?: E.DespiaMapsAppleElement["camera"];
+  circles?: E.DespiaMapsAppleElement["circles"];
+  cluster?: E.DespiaMapsAppleElement["cluster"];
   gestures?: E.DespiaMapsAppleElement["gestures"];
+  mapStyle?: E.DespiaMapsAppleElement["mapStyle"];
   mapType?: E.DespiaMapsAppleElement["mapType"];
   markers?: E.DespiaMapsAppleElement["markers"];
+  polygons?: E.DespiaMapsAppleElement["polygons"];
   polylines?: E.DespiaMapsAppleElement["polylines"];
   region?: E.DespiaMapsAppleElement["region"];
+  traffic?: E.DespiaMapsAppleElement["traffic"];
   userLocation?: E.DespiaMapsAppleElement["userLocation"];
 }
 
 export interface DespiaMapsGoogleProps {
+  a11yLabel?: E.DespiaMapsGoogleElement["a11yLabel"];
   camera?: E.DespiaMapsGoogleElement["camera"];
+  circles?: E.DespiaMapsGoogleElement["circles"];
+  cluster?: E.DespiaMapsGoogleElement["cluster"];
   gestures?: E.DespiaMapsGoogleElement["gestures"];
+  mapStyle?: E.DespiaMapsGoogleElement["mapStyle"];
   mapType?: E.DespiaMapsGoogleElement["mapType"];
   markers?: E.DespiaMapsGoogleElement["markers"];
+  polygons?: E.DespiaMapsGoogleElement["polygons"];
   polylines?: E.DespiaMapsGoogleElement["polylines"];
   region?: E.DespiaMapsGoogleElement["region"];
+  traffic?: E.DespiaMapsGoogleElement["traffic"];
   userLocation?: E.DespiaMapsGoogleElement["userLocation"];
 }
 
 export interface DespiaMapsMapboxProps {
+  a11yLabel?: E.DespiaMapsMapboxElement["a11yLabel"];
   accessToken?: E.DespiaMapsMapboxElement["accessToken"];
   camera?: E.DespiaMapsMapboxElement["camera"];
+  circles?: E.DespiaMapsMapboxElement["circles"];
+  cluster?: E.DespiaMapsMapboxElement["cluster"];
   gestures?: E.DespiaMapsMapboxElement["gestures"];
+  mapStyle?: E.DespiaMapsMapboxElement["mapStyle"];
   mapType?: E.DespiaMapsMapboxElement["mapType"];
   markers?: E.DespiaMapsMapboxElement["markers"];
+  polygons?: E.DespiaMapsMapboxElement["polygons"];
   polylines?: E.DespiaMapsMapboxElement["polylines"];
   region?: E.DespiaMapsMapboxElement["region"];
+  traffic?: E.DespiaMapsMapboxElement["traffic"];
   userLocation?: E.DespiaMapsMapboxElement["userLocation"];
 }
 
 export interface DespiaMapsViewProps {
+  a11yLabel?: E.DespiaMapsViewElement["a11yLabel"];
   camera?: E.DespiaMapsViewElement["camera"];
+  circles?: E.DespiaMapsViewElement["circles"];
+  cluster?: E.DespiaMapsViewElement["cluster"];
   gestures?: E.DespiaMapsViewElement["gestures"];
+  mapStyle?: E.DespiaMapsViewElement["mapStyle"];
   mapType?: E.DespiaMapsViewElement["mapType"];
   markers?: E.DespiaMapsViewElement["markers"];
+  polygons?: E.DespiaMapsViewElement["polygons"];
   polylines?: E.DespiaMapsViewElement["polylines"];
   region?: E.DespiaMapsViewElement["region"];
+  traffic?: E.DespiaMapsViewElement["traffic"];
   userLocation?: E.DespiaMapsViewElement["userLocation"];
+}
+
+export interface DespiaPayAppleButtonProps {
+  a11yLabel?: E.DespiaPayAppleButtonElement["a11yLabel"];
+  buttonTheme?: E.DespiaPayAppleButtonElement["buttonTheme"];
+  buttonType?: E.DespiaPayAppleButtonElement["buttonType"];
+  session?: E.DespiaPayAppleButtonElement["session"];
+  sheet?: E.DespiaPayAppleButtonElement["sheet"];
+  update?: E.DespiaPayAppleButtonElement["update"];
+}
+
+export interface DespiaPayButtonProps {
+  a11yLabel?: E.DespiaPayButtonElement["a11yLabel"];
+  buttonTheme?: E.DespiaPayButtonElement["buttonTheme"];
+  buttonType?: E.DespiaPayButtonElement["buttonType"];
+  session?: E.DespiaPayButtonElement["session"];
+  sheet?: E.DespiaPayButtonElement["sheet"];
+  update?: E.DespiaPayButtonElement["update"];
+  wallet?: E.DespiaPayButtonElement["wallet"];
+}
+
+export interface DespiaPayElementProps {
+  a11yLabel?: E.DespiaPayElementElement["a11yLabel"];
+  session?: E.DespiaPayElementElement["session"];
+  theme?: E.DespiaPayElementElement["theme"];
+}
+
+export interface DespiaPayGoogleButtonProps {
+  a11yLabel?: E.DespiaPayGoogleButtonElement["a11yLabel"];
+  buttonTheme?: E.DespiaPayGoogleButtonElement["buttonTheme"];
+  buttonType?: E.DespiaPayGoogleButtonElement["buttonType"];
+  session?: E.DespiaPayGoogleButtonElement["session"];
+  sheet?: E.DespiaPayGoogleButtonElement["sheet"];
+  update?: E.DespiaPayGoogleButtonElement["update"];
+}
+
+export interface DespiaRevenuecatPaywallProps {
+  a11yLabel?: E.DespiaRevenuecatPaywallElement["a11yLabel"];
+  offeringId?: E.DespiaRevenuecatPaywallElement["offeringId"];
+  placementId?: E.DespiaRevenuecatPaywallElement["placementId"];
+}
+
+export interface DespiaRtcPreviewProps {
+  a11yLabel?: E.DespiaRtcPreviewElement["a11yLabel"];
+  fit?: E.DespiaRtcPreviewElement["fit"];
+  layer?: E.DespiaRtcPreviewElement["layer"];
+  mirror?: E.DespiaRtcPreviewElement["mirror"];
+  track?: E.DespiaRtcPreviewElement["track"];
+}
+
+export interface DespiaRtcVideoProps {
+  a11yLabel?: E.DespiaRtcVideoElement["a11yLabel"];
+  fit?: E.DespiaRtcVideoElement["fit"];
+  mirror?: E.DespiaRtcVideoElement["mirror"];
+  muted?: E.DespiaRtcVideoElement["muted"];
+  participant?: E.DespiaRtcVideoElement["participant"];
+  track?: E.DespiaRtcVideoElement["track"];
+}
+
+export interface DespiaStripeEmbeddedProps {
+  a11yLabel?: E.DespiaStripeEmbeddedElement["a11yLabel"];
+  accentColor?: E.DespiaStripeEmbeddedElement["accentColor"];
+  backgroundColor?: E.DespiaStripeEmbeddedElement["backgroundColor"];
+  billingAttached?: E.DespiaStripeEmbeddedElement["billingAttached"];
+  billingCity?: E.DespiaStripeEmbeddedElement["billingCity"];
+  billingCountry?: E.DespiaStripeEmbeddedElement["billingCountry"];
+  billingEmail?: E.DespiaStripeEmbeddedElement["billingEmail"];
+  billingLine1?: E.DespiaStripeEmbeddedElement["billingLine1"];
+  billingLine2?: E.DespiaStripeEmbeddedElement["billingLine2"];
+  billingName?: E.DespiaStripeEmbeddedElement["billingName"];
+  billingPhone?: E.DespiaStripeEmbeddedElement["billingPhone"];
+  billingPostalCode?: E.DespiaStripeEmbeddedElement["billingPostalCode"];
+  billingState?: E.DespiaStripeEmbeddedElement["billingState"];
+  borderWidth?: E.DespiaStripeEmbeddedElement["borderWidth"];
+  buttonColor?: E.DespiaStripeEmbeddedElement["buttonColor"];
+  buttonLabel?: E.DespiaStripeEmbeddedElement["buttonLabel"];
+  collectAddress?: E.DespiaStripeEmbeddedElement["collectAddress"];
+  collectEmail?: E.DespiaStripeEmbeddedElement["collectEmail"];
+  collectName?: E.DespiaStripeEmbeddedElement["collectName"];
+  collectPhone?: E.DespiaStripeEmbeddedElement["collectPhone"];
+  cornerRadius?: E.DespiaStripeEmbeddedElement["cornerRadius"];
+  currency?: E.DespiaStripeEmbeddedElement["currency"];
+  customerId?: E.DespiaStripeEmbeddedElement["customerId"];
+  dangerColor?: E.DespiaStripeEmbeddedElement["dangerColor"];
+  delayedMethods?: E.DespiaStripeEmbeddedElement["delayedMethods"];
+  ephemeralKey?: E.DespiaStripeEmbeddedElement["ephemeralKey"];
+  fontScale?: E.DespiaStripeEmbeddedElement["fontScale"];
+  mandate?: E.DespiaStripeEmbeddedElement["mandate"];
+  merchantName?: E.DespiaStripeEmbeddedElement["merchantName"];
+  publishableKey?: E.DespiaStripeEmbeddedElement["publishableKey"];
+  session?: E.DespiaStripeEmbeddedElement["session"];
+  textColor?: E.DespiaStripeEmbeddedElement["textColor"];
+  theme?: E.DespiaStripeEmbeddedElement["theme"];
+}
+
+export interface DespiaSuperwallPaywallProps {
+  a11yLabel?: E.DespiaSuperwallPaywallElement["a11yLabel"];
+  params?: E.DespiaSuperwallPaywallElement["params"];
+  placement?: E.DespiaSuperwallPaywallElement["placement"];
+}
+
+export interface DespiaUiButtonProps {
+  a11yLabel?: E.DespiaUiButtonElement["a11yLabel"];
+  disabled?: E.DespiaUiButtonElement["disabled"];
+  icon?: E.DespiaUiButtonElement["icon"];
+  label?: E.DespiaUiButtonElement["label"];
+  systemImage?: E.DespiaUiButtonElement["systemImage"];
+  tint?: E.DespiaUiButtonElement["tint"];
+  variant?: E.DespiaUiButtonElement["variant"];
+}
+
+export interface DespiaUiDropProps {
+  a11yLabel?: E.DespiaUiDropElement["a11yLabel"];
+  accept?: E.DespiaUiDropElement["accept"];
+  disabled?: E.DespiaUiDropElement["disabled"];
+  label?: E.DespiaUiDropElement["label"];
+  multiple?: E.DespiaUiDropElement["multiple"];
+}
+
+export interface DespiaUiGlassButtonProps {
+  a11yLabel?: E.DespiaUiGlassButtonElement["a11yLabel"];
+  disabled?: E.DespiaUiGlassButtonElement["disabled"];
+  icon?: E.DespiaUiGlassButtonElement["icon"];
+  label?: E.DespiaUiGlassButtonElement["label"];
+  systemImage?: E.DespiaUiGlassButtonElement["systemImage"];
+  tint?: E.DespiaUiGlassButtonElement["tint"];
+  variant?: E.DespiaUiGlassButtonElement["variant"];
+}
+
+export interface DespiaUiGlassSegmentedProps {
+  a11yLabel?: E.DespiaUiGlassSegmentedElement["a11yLabel"];
+  disabled?: E.DespiaUiGlassSegmentedElement["disabled"];
+  haptics?: E.DespiaUiGlassSegmentedElement["haptics"];
+  items?: E.DespiaUiGlassSegmentedElement["items"];
+  tint?: E.DespiaUiGlassSegmentedElement["tint"];
+  value?: E.DespiaUiGlassSegmentedElement["value"];
+}
+
+export interface DespiaUiGlassSliderProps {
+  a11yLabel?: E.DespiaUiGlassSliderElement["a11yLabel"];
+  disabled?: E.DespiaUiGlassSliderElement["disabled"];
+  haptics?: E.DespiaUiGlassSliderElement["haptics"];
+  max?: E.DespiaUiGlassSliderElement["max"];
+  min?: E.DespiaUiGlassSliderElement["min"];
+  step?: E.DespiaUiGlassSliderElement["step"];
+  tint?: E.DespiaUiGlassSliderElement["tint"];
+  value?: E.DespiaUiGlassSliderElement["value"];
+}
+
+export interface DespiaUiGlassSwitchProps {
+  a11yLabel?: E.DespiaUiGlassSwitchElement["a11yLabel"];
+  disabled?: E.DespiaUiGlassSwitchElement["disabled"];
+  haptics?: E.DespiaUiGlassSwitchElement["haptics"];
+  label?: E.DespiaUiGlassSwitchElement["label"];
+  tint?: E.DespiaUiGlassSwitchElement["tint"];
+  value?: E.DespiaUiGlassSwitchElement["value"];
+}
+
+export interface DespiaUiMaterialButtonProps {
+  a11yLabel?: E.DespiaUiMaterialButtonElement["a11yLabel"];
+  disabled?: E.DespiaUiMaterialButtonElement["disabled"];
+  icon?: E.DespiaUiMaterialButtonElement["icon"];
+  label?: E.DespiaUiMaterialButtonElement["label"];
+  tint?: E.DespiaUiMaterialButtonElement["tint"];
+  variant?: E.DespiaUiMaterialButtonElement["variant"];
+}
+
+export interface DespiaUiMaterialSegmentedProps {
+  a11yLabel?: E.DespiaUiMaterialSegmentedElement["a11yLabel"];
+  disabled?: E.DespiaUiMaterialSegmentedElement["disabled"];
+  haptics?: E.DespiaUiMaterialSegmentedElement["haptics"];
+  items?: E.DespiaUiMaterialSegmentedElement["items"];
+  tint?: E.DespiaUiMaterialSegmentedElement["tint"];
+  value?: E.DespiaUiMaterialSegmentedElement["value"];
+}
+
+export interface DespiaUiMaterialSliderProps {
+  a11yLabel?: E.DespiaUiMaterialSliderElement["a11yLabel"];
+  disabled?: E.DespiaUiMaterialSliderElement["disabled"];
+  haptics?: E.DespiaUiMaterialSliderElement["haptics"];
+  max?: E.DespiaUiMaterialSliderElement["max"];
+  min?: E.DespiaUiMaterialSliderElement["min"];
+  step?: E.DespiaUiMaterialSliderElement["step"];
+  tint?: E.DespiaUiMaterialSliderElement["tint"];
+  value?: E.DespiaUiMaterialSliderElement["value"];
+}
+
+export interface DespiaUiMaterialSwitchProps {
+  a11yLabel?: E.DespiaUiMaterialSwitchElement["a11yLabel"];
+  disabled?: E.DespiaUiMaterialSwitchElement["disabled"];
+  haptics?: E.DespiaUiMaterialSwitchElement["haptics"];
+  label?: E.DespiaUiMaterialSwitchElement["label"];
+  tint?: E.DespiaUiMaterialSwitchElement["tint"];
+  value?: E.DespiaUiMaterialSwitchElement["value"];
+}
+
+export interface DespiaUiMenuProps {
+  a11yLabel?: E.DespiaUiMenuElement["a11yLabel"];
+  disabled?: E.DespiaUiMenuElement["disabled"];
+  haptics?: E.DespiaUiMenuElement["haptics"];
+  icon?: E.DespiaUiMenuElement["icon"];
+  items?: E.DespiaUiMenuElement["items"];
+  label?: E.DespiaUiMenuElement["label"];
+  systemImage?: E.DespiaUiMenuElement["systemImage"];
+  tint?: E.DespiaUiMenuElement["tint"];
+}
+
+export interface DespiaUiPickerColorProps {
+  a11yLabel?: E.DespiaUiPickerColorElement["a11yLabel"];
+  disabled?: E.DespiaUiPickerColorElement["disabled"];
+  haptics?: E.DespiaUiPickerColorElement["haptics"];
+  label?: E.DespiaUiPickerColorElement["label"];
+  palette?: E.DespiaUiPickerColorElement["palette"];
+  tint?: E.DespiaUiPickerColorElement["tint"];
+  value?: E.DespiaUiPickerColorElement["value"];
+}
+
+export interface DespiaUiPickerDateProps {
+  a11yLabel?: E.DespiaUiPickerDateElement["a11yLabel"];
+  disabled?: E.DespiaUiPickerDateElement["disabled"];
+  haptics?: E.DespiaUiPickerDateElement["haptics"];
+  max?: E.DespiaUiPickerDateElement["max"];
+  min?: E.DespiaUiPickerDateElement["min"];
+  tint?: E.DespiaUiPickerDateElement["tint"];
+  value?: E.DespiaUiPickerDateElement["value"];
+}
+
+export interface DespiaUiPickerTimeProps {
+  a11yLabel?: E.DespiaUiPickerTimeElement["a11yLabel"];
+  disabled?: E.DespiaUiPickerTimeElement["disabled"];
+  haptics?: E.DespiaUiPickerTimeElement["haptics"];
+  hour24?: E.DespiaUiPickerTimeElement["hour24"];
+  tint?: E.DespiaUiPickerTimeElement["tint"];
+  value?: E.DespiaUiPickerTimeElement["value"];
+}
+
+export interface DespiaUiSegmentedProps {
+  a11yLabel?: E.DespiaUiSegmentedElement["a11yLabel"];
+  disabled?: E.DespiaUiSegmentedElement["disabled"];
+  haptics?: E.DespiaUiSegmentedElement["haptics"];
+  items?: E.DespiaUiSegmentedElement["items"];
+  tint?: E.DespiaUiSegmentedElement["tint"];
+  value?: E.DespiaUiSegmentedElement["value"];
+}
+
+export interface DespiaUiSliderProps {
+  a11yLabel?: E.DespiaUiSliderElement["a11yLabel"];
+  disabled?: E.DespiaUiSliderElement["disabled"];
+  haptics?: E.DespiaUiSliderElement["haptics"];
+  max?: E.DespiaUiSliderElement["max"];
+  min?: E.DespiaUiSliderElement["min"];
+  step?: E.DespiaUiSliderElement["step"];
+  tint?: E.DespiaUiSliderElement["tint"];
+  value?: E.DespiaUiSliderElement["value"];
+}
+
+export interface DespiaUiSwitchProps {
+  a11yLabel?: E.DespiaUiSwitchElement["a11yLabel"];
+  disabled?: E.DespiaUiSwitchElement["disabled"];
+  haptics?: E.DespiaUiSwitchElement["haptics"];
+  label?: E.DespiaUiSwitchElement["label"];
+  tint?: E.DespiaUiSwitchElement["tint"];
+  value?: E.DespiaUiSwitchElement["value"];
+}
+
+export interface DespiaVisionOcrLiveTextProps {
+  a11yLabel?: E.DespiaVisionOcrLiveTextElement["a11yLabel"];
+  fit?: E.DespiaVisionOcrLiveTextElement["fit"];
+  image?: E.DespiaVisionOcrLiveTextElement["image"];
+  interaction?: E.DespiaVisionOcrLiveTextElement["interaction"];
+  supplementary?: E.DespiaVisionOcrLiveTextElement["supplementary"];
+}
+
+export interface DespiaWalletButtonProps {
+  a11yLabel?: E.DespiaWalletButtonElement["a11yLabel"];
+  buttonTheme?: E.DespiaWalletButtonElement["buttonTheme"];
+  jwt?: E.DespiaWalletButtonElement["jwt"];
+  url?: E.DespiaWalletButtonElement["url"];
 }
 
 /** The properties of every component element, by tag: the shapes `.markers=${rows}` takes. */
 export interface DespiaPropsMap {
+  "despia-apple_signin-button": DespiaAppleSigninButtonProps;
+  "despia-blur-edge": DespiaBlurEdgeProps;
   "despia-camera-ar": DespiaCameraArProps;
   "despia-camera-view": DespiaCameraViewProps;
+  "despia-google_login-button": DespiaGoogleLoginButtonProps;
+  "despia-json_kit-surface": DespiaJsonKitSurfaceProps;
   "despia-maps-apple": DespiaMapsAppleProps;
   "despia-maps-google": DespiaMapsGoogleProps;
   "despia-maps-mapbox": DespiaMapsMapboxProps;
   "despia-maps-view": DespiaMapsViewProps;
+  "despia-pay-apple-button": DespiaPayAppleButtonProps;
+  "despia-pay-button": DespiaPayButtonProps;
+  "despia-pay-element": DespiaPayElementProps;
+  "despia-pay-google-button": DespiaPayGoogleButtonProps;
+  "despia-revenuecat-paywall": DespiaRevenuecatPaywallProps;
+  "despia-rtc-preview": DespiaRtcPreviewProps;
+  "despia-rtc-video": DespiaRtcVideoProps;
+  "despia-stripe-embedded": DespiaStripeEmbeddedProps;
+  "despia-superwall-paywall": DespiaSuperwallPaywallProps;
+  "despia-ui-button": DespiaUiButtonProps;
+  "despia-ui-drop": DespiaUiDropProps;
+  "despia-ui-glass-button": DespiaUiGlassButtonProps;
+  "despia-ui-glass-segmented": DespiaUiGlassSegmentedProps;
+  "despia-ui-glass-slider": DespiaUiGlassSliderProps;
+  "despia-ui-glass-switch": DespiaUiGlassSwitchProps;
+  "despia-ui-material-button": DespiaUiMaterialButtonProps;
+  "despia-ui-material-segmented": DespiaUiMaterialSegmentedProps;
+  "despia-ui-material-slider": DespiaUiMaterialSliderProps;
+  "despia-ui-material-switch": DespiaUiMaterialSwitchProps;
+  "despia-ui-menu": DespiaUiMenuProps;
+  "despia-ui-picker-color": DespiaUiPickerColorProps;
+  "despia-ui-picker-date": DespiaUiPickerDateProps;
+  "despia-ui-picker-time": DespiaUiPickerTimeProps;
+  "despia-ui-segmented": DespiaUiSegmentedProps;
+  "despia-ui-slider": DespiaUiSliderProps;
+  "despia-ui-switch": DespiaUiSwitchProps;
+  "despia-vision_ocr-live_text": DespiaVisionOcrLiveTextProps;
+  "despia-wallet-button": DespiaWalletButtonProps;
 }
 
 /** The events of every component element, by tag and DOM event type. */
 export interface DespiaEventMaps {
+  "despia-apple_signin-button": E.DespiaAppleSigninButtonEventMap;
+  "despia-blur-edge": E.DespiaBlurEdgeEventMap;
   "despia-camera-ar": E.DespiaCameraArEventMap;
   "despia-camera-view": E.DespiaCameraViewEventMap;
+  "despia-google_login-button": E.DespiaGoogleLoginButtonEventMap;
+  "despia-json_kit-surface": E.DespiaJsonKitSurfaceEventMap;
   "despia-maps-apple": E.DespiaMapsAppleEventMap;
   "despia-maps-google": E.DespiaMapsGoogleEventMap;
   "despia-maps-mapbox": E.DespiaMapsMapboxEventMap;
   "despia-maps-view": E.DespiaMapsViewEventMap;
+  "despia-pay-apple-button": E.DespiaPayAppleButtonEventMap;
+  "despia-pay-button": E.DespiaPayButtonEventMap;
+  "despia-pay-element": E.DespiaPayElementEventMap;
+  "despia-pay-google-button": E.DespiaPayGoogleButtonEventMap;
+  "despia-revenuecat-paywall": E.DespiaRevenuecatPaywallEventMap;
+  "despia-rtc-preview": E.DespiaRtcPreviewEventMap;
+  "despia-rtc-video": E.DespiaRtcVideoEventMap;
+  "despia-stripe-embedded": E.DespiaStripeEmbeddedEventMap;
+  "despia-superwall-paywall": E.DespiaSuperwallPaywallEventMap;
+  "despia-ui-button": E.DespiaUiButtonEventMap;
+  "despia-ui-drop": E.DespiaUiDropEventMap;
+  "despia-ui-glass-button": E.DespiaUiGlassButtonEventMap;
+  "despia-ui-glass-segmented": E.DespiaUiGlassSegmentedEventMap;
+  "despia-ui-glass-slider": E.DespiaUiGlassSliderEventMap;
+  "despia-ui-glass-switch": E.DespiaUiGlassSwitchEventMap;
+  "despia-ui-material-button": E.DespiaUiMaterialButtonEventMap;
+  "despia-ui-material-segmented": E.DespiaUiMaterialSegmentedEventMap;
+  "despia-ui-material-slider": E.DespiaUiMaterialSliderEventMap;
+  "despia-ui-material-switch": E.DespiaUiMaterialSwitchEventMap;
+  "despia-ui-menu": E.DespiaUiMenuEventMap;
+  "despia-ui-picker-color": E.DespiaUiPickerColorEventMap;
+  "despia-ui-picker-date": E.DespiaUiPickerDateEventMap;
+  "despia-ui-picker-time": E.DespiaUiPickerTimeEventMap;
+  "despia-ui-segmented": E.DespiaUiSegmentedEventMap;
+  "despia-ui-slider": E.DespiaUiSliderEventMap;
+  "despia-ui-switch": E.DespiaUiSwitchEventMap;
+  "despia-vision_ocr-live_text": E.DespiaVisionOcrLiveTextEventMap;
+  "despia-wallet-button": E.DespiaWalletButtonEventMap;
 }

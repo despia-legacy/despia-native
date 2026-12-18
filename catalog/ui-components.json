@@ -1,8 +1,177 @@
 {
   "components": {
+    "apple_signin.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "default": "",
+          "description": "Replaces the button's own accessibility label when not empty.",
+          "type": "string"
+        },
+        "buttonStyle": {
+          "default": "auto",
+          "description": "black for light backgrounds, white for dark ones, white-outline for white backgrounds; auto follows the system appearance. Changes in place.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "black",
+            "white",
+            "white-outline"
+          ]
+        },
+        "buttonType": {
+          "default": "sign-in",
+          "description": "The button's wording: Sign in with Apple, Continue with Apple, Sign up with Apple, or the system default. Changes in place.",
+          "type": "enum",
+          "values": [
+            "sign-in",
+            "continue",
+            "sign-up",
+            "default"
+          ]
+        },
+        "cornerRadius": {
+          "description": "Corner radius in points; Apple's default when not set.",
+          "max": 64,
+          "min": 0,
+          "type": "number"
+        }
+      },
+      "available": {
+        "ios": "16.6"
+      },
+      "description": "The system Sign in with Apple button (ASAuthorizationAppleIDButton), drawn by Apple per the Human Interface Guidelines. A tap fires click; call despia.apple_signin.sign_in from it. Refused with unsupported_platform on Android: sign in with Apple there through the oauth package's web flow.",
+      "events": {
+        "click": {
+          "payload": {},
+          "type": "click"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "unsupported_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-apple_signin-button",
+      "web": null
+    },
+    "blur.edge": {
+      "a11y": "none",
+      "attributes": {
+        "edge": {
+          "default": "top",
+          "description": "The screen edge the box sits at: the blur is strongest there and fades towards the middle of the page.",
+          "type": "enum",
+          "values": [
+            "top",
+            "bottom"
+          ]
+        },
+        "effect": {
+          "default": "system",
+          "description": "system: iOS 26 and later draw the system scroll edge effect at the top edge; the bottom edge, earlier iOS and Android draw the layered blur. layered: the layered blur on every version.",
+          "type": "enum",
+          "values": [
+            "system",
+            "layered"
+          ]
+        },
+        "radius": {
+          "default": 24,
+          "description": "The strongest blur of the layered effect, in CSS pixels at the edge. The system effect sets its own.",
+          "max": 64,
+          "min": 4,
+          "type": "number"
+        },
+        "tint": {
+          "default": true,
+          "description": "A fade of the page colour (white in light, black in dark) under the blur, 72 percent at the edge to none at the far side of the box, so the status bar and text drawn over the edge keep a contrast of at least 4.5:1. Off: the blur alone.",
+          "type": "bool"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "15.0"
+      },
+      "description": "A progressive blur at the top or bottom edge of a full-screen page: the page scrolls under it and fades into a blur, strongest at the screen's edge. iOS 26 and later, top edge: the system scroll edge effect of the page (UIScrollEdgeElementContainerInteraction), the same one the system bars use. The bottom edge, earlier iOS, or effect layered: three stacked blurs, each masked by a gradient. Android 12 and later: the page behind the box blurred three times at rising radii, each faded by a gradient (RenderEffect); Android 11 and earlier: the tint fade alone. It takes no touches: taps go to the page. Light and dark follow the page; with Reduce Transparency (iOS) or reduced transparency, high contrast or battery saver (Android) it draws a solid fade, never a blur. Put it in a fixed box over the edge, sized from --despia-inset-top or --despia-inset-bottom.",
+      "events": {
+        "load": {
+          "payload": {
+            "drawn": "string"
+          },
+          "type": "load"
+        }
+      },
+      "input": "none",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "drawn": {
+          "description": "What the device draws now: system (the iOS scroll edge effect), layered (the blur layers) or fade (the tint alone: reduced transparency, or no blur on this Android version).",
+          "type": "enum",
+          "values": [
+            "system",
+            "layered",
+            "fade"
+          ]
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-blur-edge",
+      "web": null
+    },
     "camera.ar": {
       "a11y": "page",
       "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
+        "layer": {
+          "description": "Where the view sits. above (when the attribute is absent) is in the page with live masks. below puts it under the Hyperview, in a transparent hole: the page background, and every ancestor's, must be transparent where it shows (else the warning opaque_hole). Changing it remounts the view.",
+          "type": "enum",
+          "values": [
+            "above",
+            "below"
+          ]
+        },
         "mode": {
           "default": "world",
           "description": "world tracks the surroundings with the back camera; face tracks faces with the front camera (TrueDepth on iOS). Changing it remounts the view.",
@@ -113,7 +282,8 @@
       "input": "native",
       "knobs": {},
       "layers": [
-        "above"
+        "above",
+        "below"
       ],
       "limits": {
         "perDocument": 1
@@ -129,7 +299,7 @@
         "bad_options",
         "permission_denied",
         "permission_required",
-        "unavailable_platform"
+        "unsupported_platform"
       ],
       "sizing": "fill",
       "slots": {
@@ -145,6 +315,10 @@
     "camera.view": {
       "a11y": "page",
       "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
         "facing": {
           "default": "back",
           "description": "Which camera. Changing it remounts the view.",
@@ -176,6 +350,24 @@
             "fit"
           ]
         },
+        "layer": {
+          "description": "Where the view sits. above (when the attribute is absent) is in the page with live masks. below puts it under the Hyperview, in a transparent hole: the page background, and every ancestor's, must be transparent where it shows (else the warning opaque_hole). Changing it remounts the view.",
+          "type": "enum",
+          "values": [
+            "above",
+            "below"
+          ]
+        },
+        "lens": {
+          "default": "wide",
+          "description": "Which back lens, where the device has it (zoom is then relative to that lens; a device without the lens refuses with unsupported_platform). The front camera has only wide. Changing it remounts the view.",
+          "type": "enum",
+          "values": [
+            "ultrawide",
+            "wide",
+            "tele"
+          ]
+        },
         "torch": {
           "default": false,
           "description": "Torch on, where the camera has one. Changes in place.",
@@ -193,8 +385,46 @@
         "android": "24",
         "ios": "16.6"
       },
-      "description": "A live camera preview drawn by the platform (AVFoundation on iOS, CameraX on Android) inside the slot box, with an optional colour filter, zoom and torch. The view never asks for camera permission: without it the slot fails with permission_required and the page asks first through the permission bridge.",
+      "description": "A live camera preview drawn by the platform (AVFoundation on iOS, CameraX on Android) inside the slot box, with an optional colour filter, zoom and torch. The view never asks for camera permission: without it the slot fails with permission_required and the page asks first through the permission bridge. Row FC1: methods take photos with flash, format and size, record video with pause and resume, list and switch lenses, set zoom, focus point, exposure bias and torch, and read codes inline (scanStart). Photos and videos come back as file references of the app's local-file service.",
       "events": {
+        "code": {
+          "payload": {
+            "bounds": {
+              "type": "object"
+            },
+            "format": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "type": "code"
+        },
+        "recording": {
+          "payload": {
+            "code": {
+              "type": "string"
+            },
+            "durationMs": {
+              "type": "number"
+            },
+            "file": {
+              "type": "object"
+            },
+            "state": {
+              "type": "enum",
+              "values": [
+                "started",
+                "paused",
+                "resumed",
+                "stopped",
+                "failed"
+              ]
+            }
+          },
+          "type": "recording"
+        },
         "state": {
           "payload": {
             "code": {
@@ -238,12 +468,104 @@
       "input": "native",
       "knobs": {},
       "layers": [
-        "above"
+        "above",
+        "below"
       ],
       "limits": {
         "perDocument": 1
       },
-      "methods": {},
+      "methods": {
+        "lenses": {
+          "description": "The lenses of the camera (ultrawide, wide, tele), the one shown now, zoom and its range relative to the wide lens (0.5 is the ultra wide), exposure bias and its range in EV, and whether torch, flash and a focus point are supported.",
+          "result": {
+            "exposureBias": "number",
+            "facing": "string",
+            "flash": "bool",
+            "focusPoint": "bool",
+            "lens": "string",
+            "lenses": "array",
+            "maxExposureBias": "number",
+            "maxZoom": "number",
+            "minExposureBias": "number",
+            "minZoom": "number",
+            "torch": "bool",
+            "zoom": "number"
+          }
+        },
+        "photo": {
+          "args": {
+            "flash": "enum:auto,on,off?",
+            "format": "enum:jpeg,heic,png?",
+            "maxSize": "number?"
+          },
+          "description": "One still with options (el.capture() stays the quick PNG). flash auto|on|off (where the camera has one), format jpeg|heic|png (heic: where the device writes HEVC: iOS cameras that do, Android 9 or later with an HEVC encoder; otherwise refused with unsupported), maxSize caps the longest side in pixels. The view's filter is applied.",
+          "result": {
+            "file": "fileref",
+            "height": "number",
+            "width": "number"
+          }
+        },
+        "recordPause": {
+          "description": "Pauses the recording; the paused time is left out of the file.",
+          "result": {
+            "state": "enum:paused"
+          }
+        },
+        "recordResume": {
+          "description": "Resumes a paused recording.",
+          "result": {
+            "state": "enum:recording"
+          }
+        },
+        "recordStart": {
+          "args": {
+            "audio": "bool?",
+            "maxDuration": "number?"
+          },
+          "description": "Starts a video recording (iOS: .mov through AVAssetWriter, HEVC where the device accepts it, else H.264; Android: CameraX Recorder .mp4). audio true needs microphone_usage in the package settings (else permission_denied) and the permission granted (else permission_required); left out, sound is recorded where the app may. maxDuration in seconds ends it by itself: the recording event stopped then carries the file. The view's colour filter is not burned into the video.",
+          "result": {
+            "audio": "bool",
+            "state": "enum:recording"
+          }
+        },
+        "recordStop": {
+          "description": "Ends the recording and answers the video file and its length.",
+          "result": {
+            "durationMs": "number",
+            "file": "fileref"
+          }
+        },
+        "scanStart": {
+          "args": {
+            "formats": "array?",
+            "multiple": "bool?"
+          },
+          "description": "Reads codes from the live view (iOS AVCaptureMetadataOutput, Android ML Kit barcode scanning): each code is a code event with its box. formats: names as camera.scan takes them, plus code93, itf14 and interleaved2of5 (iOS) / itf, codabar, upca (Android); all when left out. Without multiple reading stops after the first code.",
+          "result": {
+            "scanning": "bool"
+          }
+        },
+        "scanStop": {
+          "description": "Stops reading codes.",
+          "result": {
+            "scanning": "bool"
+          }
+        },
+        "set": {
+          "args": {
+            "exposureBias": "number?",
+            "focusPoint": "object?",
+            "lens": "enum:ultrawide,wide,tele?",
+            "torch": "bool?",
+            "zoom": "number?"
+          },
+          "description": "Changes the running camera in place: lens (moves the zoom to where that lens starts), zoom relative to the wide lens (clamped to the range), focusPoint {x, y} in fractions of the view (focus and exposure meter there), exposureBias in EV (clamped), torch. Answers what lenses answers.",
+          "result": {
+            "lens": "string",
+            "zoom": "number"
+          }
+        }
+      },
       "network": null,
       "platforms": [
         "ios",
@@ -254,7 +576,14 @@
         "bad_options",
         "permission_denied",
         "permission_required",
-        "unavailable_platform"
+        "unsupported_platform",
+        "busy",
+        "capture_failed",
+        "record_failed",
+        "not_recording",
+        "unsupported",
+        "files_unavailable",
+        "bad_args"
       ],
       "sizing": "fill",
       "slots": {
@@ -267,9 +596,155 @@
       "tag": "despia-camera-view",
       "web": null
     },
+    "google_login.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "default": "",
+          "description": "Replaces the button's own accessibility label when not empty.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "Greys the button out and stops taps.",
+          "type": "bool"
+        },
+        "size": {
+          "default": "standard",
+          "description": "standard: Sign in; wide: Sign in with Google; icon-only: the Google G alone. Changes in place.",
+          "type": "enum",
+          "values": [
+            "standard",
+            "wide",
+            "icon-only"
+          ]
+        },
+        "theme": {
+          "default": "auto",
+          "description": "light or dark Google button; auto follows the system appearance. Changes in place.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "Google's own Sign in with Google button: GIDSignInButton on iOS, the Google Play services SignInButton on Android, drawn to Google's branding rules. A tap fires click; call despia.google_login.sign_in from it.",
+      "events": {
+        "click": {
+          "payload": {},
+          "type": "click"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "not_configured"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-google_login-button",
+      "web": null
+    },
+    "json_kit.surface": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
+        "document": {
+          "description": "The surface document: {jsonKit: 1, kind: \"surface\", id, layouts, actions, state}. Set it as a property (el.document = {...}) or as JSON text in the attribute. A change draws the surface again. Wins over src.",
+          "type": "object"
+        },
+        "src": {
+          "description": "The address of a surface document, fetched by the app (https only, no credentials, at most 65536 bytes, on the page's own origin: the same scheme, host and port as the page, anything else is refused with bad_attribute). Used when document is empty. A document that cannot be fetched or is not a surface document reports error with a code.",
+          "origin": "same",
+          "type": "url"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A JSON Kit surface document drawn natively inside the slot box: stock UIKit controls on iOS, Material 3 on Android, light and dark. The document is the page's own JSON (jsonKit 1, kind surface). A tap on one of its controls reaches the page as the action event. Where the platform cannot draw the document (it needs an element or a renderer version the platform lacks), the element refuses with unsupported_platform and shows its children.",
+      "events": {
+        "action": {
+          "payload": {
+            "data": "object",
+            "name": "string"
+          },
+          "type": "action"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:bad_attribute,source_failed,too_large"
+          },
+          "type": "error"
+        },
+        "ready": {
+          "payload": {},
+          "type": "ready"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "bad_attribute",
+        "unsupported_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-json_kit-surface",
+      "web": null
+    },
     "maps.apple": {
       "a11y": "page",
       "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
         "camera": {
           "description": "Where the map looks: centre lat and lng, then either zoom or both spans. It is applied when the slot mounts and again whenever the object changes; an update that leaves it as it was does not move the map the user has panned. `region` is the same object under another name; `camera` wins when both are given. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
           "shape": {
@@ -283,6 +758,26 @@
           },
           "type": "object"
         },
+        "circles": {
+          "description": "Circles on the ground. At most 100. Fields of one: lat (-90 to 90) and lng (-180 to 180): the centre, clamped. radius (1 to 10000000): metres on the ground, clamped. id (1 to 64 characters): unique among the circles; default c<index>. strokeColor (default \"#2F6BFF\"), fillColor (default \"#2F6BFF40\"), strokeWidth (0.5 to 32, default 2). Mapbox draws a circle as its 64-point ring.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "fillColor": "string?",
+            "id": "string?",
+            "lat": "number",
+            "lng": "number",
+            "radius": "number",
+            "strokeColor": "string?",
+            "strokeWidth": "number?"
+          },
+          "type": "array"
+        },
+        "cluster": {
+          "default": false,
+          "description": "Group markers that are close together into one cluster mark that opens into them when tapped. Apple Maps only: maps.google and maps.mapbox refuse true with unavailable (Google's clustering is a separate utility library; Mapbox annotations are not clustered).",
+          "type": "bool"
+        },
         "gestures": {
           "description": "Which map gestures are on. The map takes pans while pan is on and the slot host passes the rest to the page scroll. Fields: pan (default true): One-finger pan. Off, a vertical drag on the map scrolls the page. zoom (default true). rotate (default true). tilt (default true).",
           "shape": {
@@ -292,6 +787,10 @@
             "zoom": "bool?"
           },
           "type": "object"
+        },
+        "mapStyle": {
+          "description": "The vendor's own style, 1 to 100000 characters. maps.google: a Google Maps style document (the JSON array of the styling wizard); one Google cannot read is bad_options. maps.mapbox: a style URL, mapbox:// or https://. maps.apple (and maps.view on iOS) refuses it with unavailable: MapKit has map types, not style documents.",
+          "type": "string"
         },
         "mapType": {
           "default": "standard",
@@ -305,16 +804,31 @@
           ]
         },
         "markers": {
-          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour.",
+          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour. icon (22 to 200000 characters): a PNG or JPEG data URL (data:image/png;base64,...) drawn instead of the pin, centred on the place, at half its pixel size (an @2x image); all icons of a page at most 2000000 characters.",
           "key": "id",
           "of": "object",
           "shape": {
             "color": "string?",
+            "icon": "string?",
             "id": "string?",
             "lat": "number",
             "lng": "number",
             "subtitle": "string?",
             "title": "string?"
+          },
+          "type": "array"
+        },
+        "polygons": {
+          "description": "Filled areas. At most 50. Fields of one: points: the outer ring, 3 to 2000 {lat, lng} (closed by the map; counted with the polylines into 10000 points in all). id (1 to 64 characters): unique among the polygons; default g<index>. holes: at most 10 rings cut out of it, each 3 to 2000 points. strokeColor (default \"#2F6BFF\") and fillColor (default \"#2F6BFF40\"): #RRGGBB or #RRGGBBAA. strokeWidth (0.5 to 32, default 2): CSS pixels.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "fillColor": "string?",
+            "holes": "array?",
+            "id": "string?",
+            "points": "array",
+            "strokeColor": "string?",
+            "strokeWidth": "number?"
           },
           "type": "array"
         },
@@ -343,6 +857,11 @@
           },
           "type": "object"
         },
+        "traffic": {
+          "default": false,
+          "description": "Draw live traffic on the roads (Apple: standard and hybrid maps; Google: every map type). maps.mapbox refuses true with unavailable: Mapbox traffic is a tileset a style adds (use mapStyle).",
+          "type": "bool"
+        },
         "userLocation": {
           "default": false,
           "description": "Show the user's position. The view never asks for location permission: without it the slot is refused with permission_required and the page asks first through the permission bridge. A build without the location feature refuses with permission_denied.",
@@ -352,7 +871,7 @@
       "available": {
         "ios": "16.6"
       },
-      "description": "Apple Maps (MapKit) drawn inside the slot box. iOS only; needs no key. On Android the slot is refused with unavailable_platform. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
+      "description": "Apple Maps (MapKit) drawn inside the slot box. iOS only; needs no key. On Android the slot is refused with unsupported_platform. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
       "events": {
         "mapTap": {
           "payload": {
@@ -400,13 +919,73 @@
         "above"
       ],
       "limits": {
+        "circles": 100,
         "markers": 500,
         "perDocument": 4,
         "points": 10000,
         "pointsPerPolyline": 2000,
+        "polygons": 50,
         "polylines": 50
       },
-      "methods": {},
+      "methods": {
+        "animateCamera": {
+          "args": {
+            "bearing": "number?",
+            "duration": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "description": "Moves the camera to a place in an animation: lat and lng, then a zoom or both spans, with bearing and tilt (the ranges of the camera option). duration in seconds, 0 to 10, default 0.5 (0 moves at once). Answers the camera it came to rest at. An early call waits for the map's size and, on Mapbox, its token; not_ready when they do not come within 5 s.",
+          "result": {
+            "bearing": "number",
+            "lat": "number",
+            "lng": "number",
+            "tilt": "number",
+            "zoom": "number"
+          }
+        },
+        "fitBounds": {
+          "args": {
+            "duration": "number?",
+            "padding": "number?",
+            "points": "array"
+          },
+          "description": "Moves the camera so that every point shows: points is 1 to 10000 {lat, lng}, padding the free edge in CSS pixels (0 to 400, default 0), duration as animateCamera. Answers the camera it came to rest at.",
+          "result": {
+            "bearing": "number",
+            "lat": "number",
+            "lng": "number",
+            "tilt": "number",
+            "zoom": "number"
+          }
+        },
+        "lookAround": {
+          "args": {
+            "lat": "number",
+            "lng": "number"
+          },
+          "description": "Apple Look Around at a place ({lat, lng}), full screen over the app with a Done button. maps.apple and maps.view on iOS; the other vendors answer unavailable. not_found where Apple has no Look Around imagery.",
+          "result": {
+            "shown": "bool"
+          }
+        },
+        "streetView": {
+          "args": {
+            "lat": "number",
+            "lng": "number"
+          },
+          "description": "Google Street View at the nearest panorama within about 50 m of a place ({lat, lng}), full screen over the app with a close button. maps.google, and maps.view on Android; the other vendors answer unavailable. not_found where Google has no panorama. Answers where the panorama is.",
+          "result": {
+            "lat": "number",
+            "lng": "number",
+            "shown": "bool"
+          }
+        }
+      },
       "network": null,
       "platforms": [
         "ios"
@@ -417,7 +996,11 @@
         "limit_reached",
         "permission_denied",
         "permission_required",
-        "unavailable_platform"
+        "unsupported_platform",
+        "not_configured",
+        "unavailable",
+        "not_ready",
+        "not_found"
       ],
       "sizing": "fill",
       "slots": {
@@ -433,6 +1016,10 @@
     "maps.google": {
       "a11y": "page",
       "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
         "camera": {
           "description": "Where the map looks: centre lat and lng, then either zoom or both spans. It is applied when the slot mounts and again whenever the object changes; an update that leaves it as it was does not move the map the user has panned. `region` is the same object under another name; `camera` wins when both are given. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
           "shape": {
@@ -446,6 +1033,26 @@
           },
           "type": "object"
         },
+        "circles": {
+          "description": "Circles on the ground. At most 100. Fields of one: lat (-90 to 90) and lng (-180 to 180): the centre, clamped. radius (1 to 10000000): metres on the ground, clamped. id (1 to 64 characters): unique among the circles; default c<index>. strokeColor (default \"#2F6BFF\"), fillColor (default \"#2F6BFF40\"), strokeWidth (0.5 to 32, default 2). Mapbox draws a circle as its 64-point ring.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "fillColor": "string?",
+            "id": "string?",
+            "lat": "number",
+            "lng": "number",
+            "radius": "number",
+            "strokeColor": "string?",
+            "strokeWidth": "number?"
+          },
+          "type": "array"
+        },
+        "cluster": {
+          "default": false,
+          "description": "Group markers that are close together into one cluster mark that opens into them when tapped. Apple Maps only: maps.google and maps.mapbox refuse true with unavailable (Google's clustering is a separate utility library; Mapbox annotations are not clustered).",
+          "type": "bool"
+        },
         "gestures": {
           "description": "Which map gestures are on. The map takes pans while pan is on and the slot host passes the rest to the page scroll. Fields: pan (default true): One-finger pan. Off, a vertical drag on the map scrolls the page. zoom (default true). rotate (default true). tilt (default true).",
           "shape": {
@@ -455,6 +1062,10 @@
             "zoom": "bool?"
           },
           "type": "object"
+        },
+        "mapStyle": {
+          "description": "The vendor's own style, 1 to 100000 characters. maps.google: a Google Maps style document (the JSON array of the styling wizard); one Google cannot read is bad_options. maps.mapbox: a style URL, mapbox:// or https://. maps.apple (and maps.view on iOS) refuses it with unavailable: MapKit has map types, not style documents.",
+          "type": "string"
         },
         "mapType": {
           "default": "standard",
@@ -468,16 +1079,31 @@
           ]
         },
         "markers": {
-          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour.",
+          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour. icon (22 to 200000 characters): a PNG or JPEG data URL (data:image/png;base64,...) drawn instead of the pin, centred on the place, at half its pixel size (an @2x image); all icons of a page at most 2000000 characters.",
           "key": "id",
           "of": "object",
           "shape": {
             "color": "string?",
+            "icon": "string?",
             "id": "string?",
             "lat": "number",
             "lng": "number",
             "subtitle": "string?",
             "title": "string?"
+          },
+          "type": "array"
+        },
+        "polygons": {
+          "description": "Filled areas. At most 50. Fields of one: points: the outer ring, 3 to 2000 {lat, lng} (closed by the map; counted with the polylines into 10000 points in all). id (1 to 64 characters): unique among the polygons; default g<index>. holes: at most 10 rings cut out of it, each 3 to 2000 points. strokeColor (default \"#2F6BFF\") and fillColor (default \"#2F6BFF40\"): #RRGGBB or #RRGGBBAA. strokeWidth (0.5 to 32, default 2): CSS pixels.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "fillColor": "string?",
+            "holes": "array?",
+            "id": "string?",
+            "points": "array",
+            "strokeColor": "string?",
+            "strokeWidth": "number?"
           },
           "type": "array"
         },
@@ -506,6 +1132,11 @@
           },
           "type": "object"
         },
+        "traffic": {
+          "default": false,
+          "description": "Draw live traffic on the roads (Apple: standard and hybrid maps; Google: every map type). maps.mapbox refuses true with unavailable: Mapbox traffic is a tileset a style adds (use mapStyle).",
+          "type": "bool"
+        },
         "userLocation": {
           "default": false,
           "description": "Show the user's position. The view never asks for location permission: without it the slot is refused with permission_required and the page asks first through the permission bridge. A build without the location feature refuses with permission_denied.",
@@ -516,7 +1147,7 @@
         "android": "24",
         "ios": "16.6"
       },
-      "description": "Google Maps (Google Maps SDK for iOS and for Android) drawn inside the slot box. The API key is the app's, set in the package settings and carried in the app's Info.plist and manifest; the page never sends it. A build with no key refuses with unavailable_platform. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
+      "description": "Google Maps (Google Maps SDK for iOS and for Android) drawn inside the slot box. The API key is the app's, set in the package settings and carried in the app's Info.plist and manifest; the page never sends it. A build with no key refuses with not_configured. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
       "events": {
         "mapTap": {
           "payload": {
@@ -564,13 +1195,73 @@
         "above"
       ],
       "limits": {
+        "circles": 100,
         "markers": 500,
         "perDocument": 4,
         "points": 10000,
         "pointsPerPolyline": 2000,
+        "polygons": 50,
         "polylines": 50
       },
-      "methods": {},
+      "methods": {
+        "animateCamera": {
+          "args": {
+            "bearing": "number?",
+            "duration": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "description": "Moves the camera to a place in an animation: lat and lng, then a zoom or both spans, with bearing and tilt (the ranges of the camera option). duration in seconds, 0 to 10, default 0.5 (0 moves at once). Answers the camera it came to rest at. An early call waits for the map's size and, on Mapbox, its token; not_ready when they do not come within 5 s.",
+          "result": {
+            "bearing": "number",
+            "lat": "number",
+            "lng": "number",
+            "tilt": "number",
+            "zoom": "number"
+          }
+        },
+        "fitBounds": {
+          "args": {
+            "duration": "number?",
+            "padding": "number?",
+            "points": "array"
+          },
+          "description": "Moves the camera so that every point shows: points is 1 to 10000 {lat, lng}, padding the free edge in CSS pixels (0 to 400, default 0), duration as animateCamera. Answers the camera it came to rest at.",
+          "result": {
+            "bearing": "number",
+            "lat": "number",
+            "lng": "number",
+            "tilt": "number",
+            "zoom": "number"
+          }
+        },
+        "lookAround": {
+          "args": {
+            "lat": "number",
+            "lng": "number"
+          },
+          "description": "Apple Look Around at a place ({lat, lng}), full screen over the app with a Done button. maps.apple and maps.view on iOS; the other vendors answer unavailable. not_found where Apple has no Look Around imagery.",
+          "result": {
+            "shown": "bool"
+          }
+        },
+        "streetView": {
+          "args": {
+            "lat": "number",
+            "lng": "number"
+          },
+          "description": "Google Street View at the nearest panorama within about 50 m of a place ({lat, lng}), full screen over the app with a close button. maps.google, and maps.view on Android; the other vendors answer unavailable. not_found where Google has no panorama. Answers where the panorama is.",
+          "result": {
+            "lat": "number",
+            "lng": "number",
+            "shown": "bool"
+          }
+        }
+      },
       "network": null,
       "platforms": [
         "ios",
@@ -582,7 +1273,11 @@
         "limit_reached",
         "permission_denied",
         "permission_required",
-        "unavailable_platform"
+        "unsupported_platform",
+        "not_configured",
+        "unavailable",
+        "not_ready",
+        "not_found"
       ],
       "sizing": "fill",
       "slots": {
@@ -598,8 +1293,12 @@
     "maps.mapbox": {
       "a11y": "page",
       "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
         "accessToken": {
-          "description": "The app's own Mapbox PUBLIC access token (pk.), which the page gets from the app's own server or config. A secret token (sk.) is refused with bad_options and must never be sent to a page. The Mapbox account is the app owner's; Despia holds no token. The token is process-wide in the Mapbox SDK, so one page should use one token. 1 to 512 characters matching ^[A-Za-z0-9._-]{1,512}$.",
+          "description": "The app's own Mapbox PUBLIC access token (pk.), which the page gets from the app's own server or config and sets as a property of the element (el.accessToken = ...), never as an attribute or in the options. The map is drawn when the token arrives; a token that is not a token, or a secret token (sk.), is refused and the slot stays empty. A secret token must never be sent to a page. The Mapbox account is the app owner's; Despia holds no token. The token is process-wide in the Mapbox SDK, so one page should use one token. 1 to 512 characters matching ^[A-Za-z0-9._-]{1,512}$.",
           "required": true,
           "role": "secret",
           "type": "string"
@@ -617,6 +1316,26 @@
           },
           "type": "object"
         },
+        "circles": {
+          "description": "Circles on the ground. At most 100. Fields of one: lat (-90 to 90) and lng (-180 to 180): the centre, clamped. radius (1 to 10000000): metres on the ground, clamped. id (1 to 64 characters): unique among the circles; default c<index>. strokeColor (default \"#2F6BFF\"), fillColor (default \"#2F6BFF40\"), strokeWidth (0.5 to 32, default 2). Mapbox draws a circle as its 64-point ring.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "fillColor": "string?",
+            "id": "string?",
+            "lat": "number",
+            "lng": "number",
+            "radius": "number",
+            "strokeColor": "string?",
+            "strokeWidth": "number?"
+          },
+          "type": "array"
+        },
+        "cluster": {
+          "default": false,
+          "description": "Group markers that are close together into one cluster mark that opens into them when tapped. Apple Maps only: maps.google and maps.mapbox refuse true with unavailable (Google's clustering is a separate utility library; Mapbox annotations are not clustered).",
+          "type": "bool"
+        },
         "gestures": {
           "description": "Which map gestures are on. The map takes pans while pan is on and the slot host passes the rest to the page scroll. Fields: pan (default true): One-finger pan. Off, a vertical drag on the map scrolls the page. zoom (default true). rotate (default true). tilt (default true).",
           "shape": {
@@ -626,6 +1345,10 @@
             "zoom": "bool?"
           },
           "type": "object"
+        },
+        "mapStyle": {
+          "description": "The vendor's own style, 1 to 100000 characters. maps.google: a Google Maps style document (the JSON array of the styling wizard); one Google cannot read is bad_options. maps.mapbox: a style URL, mapbox:// or https://. maps.apple (and maps.view on iOS) refuses it with unavailable: MapKit has map types, not style documents.",
+          "type": "string"
         },
         "mapType": {
           "default": "standard",
@@ -639,16 +1362,31 @@
           ]
         },
         "markers": {
-          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour.",
+          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour. icon (22 to 200000 characters): a PNG or JPEG data URL (data:image/png;base64,...) drawn instead of the pin, centred on the place, at half its pixel size (an @2x image); all icons of a page at most 2000000 characters.",
           "key": "id",
           "of": "object",
           "shape": {
             "color": "string?",
+            "icon": "string?",
             "id": "string?",
             "lat": "number",
             "lng": "number",
             "subtitle": "string?",
             "title": "string?"
+          },
+          "type": "array"
+        },
+        "polygons": {
+          "description": "Filled areas. At most 50. Fields of one: points: the outer ring, 3 to 2000 {lat, lng} (closed by the map; counted with the polylines into 10000 points in all). id (1 to 64 characters): unique among the polygons; default g<index>. holes: at most 10 rings cut out of it, each 3 to 2000 points. strokeColor (default \"#2F6BFF\") and fillColor (default \"#2F6BFF40\"): #RRGGBB or #RRGGBBAA. strokeWidth (0.5 to 32, default 2): CSS pixels.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "fillColor": "string?",
+            "holes": "array?",
+            "id": "string?",
+            "points": "array",
+            "strokeColor": "string?",
+            "strokeWidth": "number?"
           },
           "type": "array"
         },
@@ -677,6 +1415,11 @@
           },
           "type": "object"
         },
+        "traffic": {
+          "default": false,
+          "description": "Draw live traffic on the roads (Apple: standard and hybrid maps; Google: every map type). maps.mapbox refuses true with unavailable: Mapbox traffic is a tileset a style adds (use mapStyle).",
+          "type": "bool"
+        },
         "userLocation": {
           "default": false,
           "description": "Show the user's position. The view never asks for location permission: without it the slot is refused with permission_required and the page asks first through the permission bridge. A build without the location feature refuses with permission_denied.",
@@ -687,8 +1430,20 @@
         "android": "24",
         "ios": "16.6"
       },
-      "description": "Mapbox Maps (Mapbox Maps SDK v11 for iOS and for Android) drawn inside the slot box. The app's public access token is the accessToken option. The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
+      "description": "Mapbox Maps (Mapbox Maps SDK v11 for iOS and for Android) drawn inside the slot box. The app's public access token is the accessToken property of the element (a secret property: it never travels as an option or an attribute). The view never asks for location permission (userLocation is read, never requested). Vendor keys are the app's own: the page never sends an API key except Mapbox's public access token.",
       "events": {
+        "error": {
+          "payload": {
+            "code": {
+              "type": "enum",
+              "values": [
+                "token_invalid",
+                "map_failed"
+              ]
+            }
+          },
+          "type": "error"
+        },
         "mapTap": {
           "payload": {
             "lat": {
@@ -735,13 +1490,73 @@
         "above"
       ],
       "limits": {
+        "circles": 100,
         "markers": 500,
         "perDocument": 4,
         "points": 10000,
         "pointsPerPolyline": 2000,
+        "polygons": 50,
         "polylines": 50
       },
-      "methods": {},
+      "methods": {
+        "animateCamera": {
+          "args": {
+            "bearing": "number?",
+            "duration": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "description": "Moves the camera to a place in an animation: lat and lng, then a zoom or both spans, with bearing and tilt (the ranges of the camera option). duration in seconds, 0 to 10, default 0.5 (0 moves at once). Answers the camera it came to rest at. An early call waits for the map's size and, on Mapbox, its token; not_ready when they do not come within 5 s.",
+          "result": {
+            "bearing": "number",
+            "lat": "number",
+            "lng": "number",
+            "tilt": "number",
+            "zoom": "number"
+          }
+        },
+        "fitBounds": {
+          "args": {
+            "duration": "number?",
+            "padding": "number?",
+            "points": "array"
+          },
+          "description": "Moves the camera so that every point shows: points is 1 to 10000 {lat, lng}, padding the free edge in CSS pixels (0 to 400, default 0), duration as animateCamera. Answers the camera it came to rest at.",
+          "result": {
+            "bearing": "number",
+            "lat": "number",
+            "lng": "number",
+            "tilt": "number",
+            "zoom": "number"
+          }
+        },
+        "lookAround": {
+          "args": {
+            "lat": "number",
+            "lng": "number"
+          },
+          "description": "Apple Look Around at a place ({lat, lng}), full screen over the app with a Done button. maps.apple and maps.view on iOS; the other vendors answer unavailable. not_found where Apple has no Look Around imagery.",
+          "result": {
+            "shown": "bool"
+          }
+        },
+        "streetView": {
+          "args": {
+            "lat": "number",
+            "lng": "number"
+          },
+          "description": "Google Street View at the nearest panorama within about 50 m of a place ({lat, lng}), full screen over the app with a close button. maps.google, and maps.view on Android; the other vendors answer unavailable. not_found where Google has no panorama. Answers where the panorama is.",
+          "result": {
+            "lat": "number",
+            "lng": "number",
+            "shown": "bool"
+          }
+        }
+      },
       "network": null,
       "platforms": [
         "ios",
@@ -753,7 +1568,11 @@
         "limit_reached",
         "permission_denied",
         "permission_required",
-        "unavailable_platform"
+        "unsupported_platform",
+        "not_configured",
+        "unavailable",
+        "not_ready",
+        "not_found"
       ],
       "sizing": "fill",
       "slots": {
@@ -769,6 +1588,10 @@
     "maps.view": {
       "a11y": "page",
       "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
         "camera": {
           "description": "Where the map looks: centre lat and lng, then either zoom or both spans. It is applied when the slot mounts and again whenever the object changes; an update that leaves it as it was does not move the map the user has panned. `region` is the same object under another name; `camera` wins when both are given. Fields: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. zoom (0 to 21, default 12): Web-mercator zoom (0 the world, 21 a building). Used when the camera does not give both spans. bearing (0 to 360, default 0): Degrees clockwise from north. Wrapped into 0..360 (450 is 90, -90 is 270), never refused for being outside. tilt (0 to 60, default 0): Degrees away from straight down. Clamped. A provider that cannot tilt (satellite imagery on some providers) ignores it. latSpan (0.0001 to 180): With lngSpan, the map fits the region of this height (degrees of latitude) around the centre and the zoom is ignored. lngSpan (0.0001 to 360): With latSpan, the map fits the region of this width (degrees of longitude) around the centre.",
           "shape": {
@@ -782,6 +1605,26 @@
           },
           "type": "object"
         },
+        "circles": {
+          "description": "Circles on the ground. At most 100. Fields of one: lat (-90 to 90) and lng (-180 to 180): the centre, clamped. radius (1 to 10000000): metres on the ground, clamped. id (1 to 64 characters): unique among the circles; default c<index>. strokeColor (default \"#2F6BFF\"), fillColor (default \"#2F6BFF40\"), strokeWidth (0.5 to 32, default 2). Mapbox draws a circle as its 64-point ring.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "fillColor": "string?",
+            "id": "string?",
+            "lat": "number",
+            "lng": "number",
+            "radius": "number",
+            "strokeColor": "string?",
+            "strokeWidth": "number?"
+          },
+          "type": "array"
+        },
+        "cluster": {
+          "default": false,
+          "description": "Group markers that are close together into one cluster mark that opens into them when tapped. Apple Maps only: maps.google and maps.mapbox refuse true with unavailable (Google's clustering is a separate utility library; Mapbox annotations are not clustered).",
+          "type": "bool"
+        },
         "gestures": {
           "description": "Which map gestures are on. The map takes pans while pan is on and the slot host passes the rest to the page scroll. Fields: pan (default true): One-finger pan. Off, a vertical drag on the map scrolls the page. zoom (default true). rotate (default true). tilt (default true).",
           "shape": {
@@ -791,6 +1634,10 @@
             "zoom": "bool?"
           },
           "type": "object"
+        },
+        "mapStyle": {
+          "description": "The vendor's own style, 1 to 100000 characters. maps.google: a Google Maps style document (the JSON array of the styling wizard); one Google cannot read is bad_options. maps.mapbox: a style URL, mapbox:// or https://. maps.apple (and maps.view on iOS) refuses it with unavailable: MapKit has map types, not style documents.",
+          "type": "string"
         },
         "mapType": {
           "default": "standard",
@@ -804,16 +1651,31 @@
           ]
         },
         "markers": {
-          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour.",
+          "description": "Pins. More than 500, a duplicate id or a string over its length is refused with bad_options, never cut. At most 500. Fields of one: lat (-90 to 90): Degrees north. A finite number outside the range is clamped; a value that is not a finite number is refused with bad_options. lng (-180 to 180): Degrees east. Clamped to the range like lat. id (1 to 64 characters): The id markerTap reports. Unique among the markers; default m<index>. title (0 to 200 characters). subtitle (0 to 400 characters). color: #RRGGBB or #RRGGBBAA (CSS order). Default: the provider's marker colour. icon (22 to 200000 characters): a PNG or JPEG data URL (data:image/png;base64,...) drawn instead of the pin, centred on the place, at half its pixel size (an @2x image); all icons of a page at most 2000000 characters.",
           "key": "id",
           "of": "object",
           "shape": {
             "color": "string?",
+            "icon": "string?",
             "id": "string?",
             "lat": "number",
             "lng": "number",
             "subtitle": "string?",
             "title": "string?"
+          },
+          "type": "array"
+        },
+        "polygons": {
+          "description": "Filled areas. At most 50. Fields of one: points: the outer ring, 3 to 2000 {lat, lng} (closed by the map; counted with the polylines into 10000 points in all). id (1 to 64 characters): unique among the polygons; default g<index>. holes: at most 10 rings cut out of it, each 3 to 2000 points. strokeColor (default \"#2F6BFF\") and fillColor (default \"#2F6BFF40\"): #RRGGBB or #RRGGBBAA. strokeWidth (0.5 to 32, default 2): CSS pixels.",
+          "key": "id",
+          "of": "object",
+          "shape": {
+            "fillColor": "string?",
+            "holes": "array?",
+            "id": "string?",
+            "points": "array",
+            "strokeColor": "string?",
+            "strokeWidth": "number?"
           },
           "type": "array"
         },
@@ -841,6 +1703,11 @@
             "zoom": "number?"
           },
           "type": "object"
+        },
+        "traffic": {
+          "default": false,
+          "description": "Draw live traffic on the roads (Apple: standard and hybrid maps; Google: every map type). maps.mapbox refuses true with unavailable: Mapbox traffic is a tileset a style adds (use mapStyle).",
+          "type": "bool"
         },
         "userLocation": {
           "default": false,
@@ -900,13 +1767,73 @@
         "above"
       ],
       "limits": {
+        "circles": 100,
         "markers": 500,
         "perDocument": 4,
         "points": 10000,
         "pointsPerPolyline": 2000,
+        "polygons": 50,
         "polylines": 50
       },
-      "methods": {},
+      "methods": {
+        "animateCamera": {
+          "args": {
+            "bearing": "number?",
+            "duration": "number?",
+            "lat": "number",
+            "latSpan": "number?",
+            "lng": "number",
+            "lngSpan": "number?",
+            "tilt": "number?",
+            "zoom": "number?"
+          },
+          "description": "Moves the camera to a place in an animation: lat and lng, then a zoom or both spans, with bearing and tilt (the ranges of the camera option). duration in seconds, 0 to 10, default 0.5 (0 moves at once). Answers the camera it came to rest at. An early call waits for the map's size and, on Mapbox, its token; not_ready when they do not come within 5 s.",
+          "result": {
+            "bearing": "number",
+            "lat": "number",
+            "lng": "number",
+            "tilt": "number",
+            "zoom": "number"
+          }
+        },
+        "fitBounds": {
+          "args": {
+            "duration": "number?",
+            "padding": "number?",
+            "points": "array"
+          },
+          "description": "Moves the camera so that every point shows: points is 1 to 10000 {lat, lng}, padding the free edge in CSS pixels (0 to 400, default 0), duration as animateCamera. Answers the camera it came to rest at.",
+          "result": {
+            "bearing": "number",
+            "lat": "number",
+            "lng": "number",
+            "tilt": "number",
+            "zoom": "number"
+          }
+        },
+        "lookAround": {
+          "args": {
+            "lat": "number",
+            "lng": "number"
+          },
+          "description": "Apple Look Around at a place ({lat, lng}), full screen over the app with a Done button. maps.apple and maps.view on iOS; the other vendors answer unavailable. not_found where Apple has no Look Around imagery.",
+          "result": {
+            "shown": "bool"
+          }
+        },
+        "streetView": {
+          "args": {
+            "lat": "number",
+            "lng": "number"
+          },
+          "description": "Google Street View at the nearest panorama within about 50 m of a place ({lat, lng}), full screen over the app with a close button. maps.google, and maps.view on Android; the other vendors answer unavailable. not_found where Google has no panorama. Answers where the panorama is.",
+          "result": {
+            "lat": "number",
+            "lng": "number",
+            "shown": "bool"
+          }
+        }
+      },
       "network": null,
       "platforms": [
         "ios",
@@ -918,7 +1845,11 @@
         "limit_reached",
         "permission_denied",
         "permission_required",
-        "unavailable_platform"
+        "unsupported_platform",
+        "not_configured",
+        "unavailable",
+        "not_ready",
+        "not_found"
       ],
       "sizing": "fill",
       "slots": {
@@ -929,6 +1860,2990 @@
       "state": {},
       "systemWhen": null,
       "tag": "despia-maps-view",
+      "web": null
+    },
+    "pay.apple.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "default": "",
+          "description": "Replaces the button's own accessibility label when not empty.",
+          "type": "string"
+        },
+        "buttonTheme": {
+          "default": "auto",
+          "description": "dark: a black button, for light pages. light: a white button, for dark pages. auto follows the system appearance. Changes in place.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "dark",
+            "light"
+          ]
+        },
+        "buttonType": {
+          "default": "buy",
+          "description": "The wording of the system button. Changes in place.",
+          "type": "enum",
+          "values": [
+            "buy",
+            "plain",
+            "book",
+            "checkout",
+            "donate",
+            "order",
+            "subscribe"
+          ]
+        },
+        "session": {
+          "description": "The client secret of a PaymentIntent your server created (pi_..._secret_...). A property only, never an attribute.",
+          "role": "secret",
+          "type": "string"
+        },
+        "sheet": {
+          "default": "",
+          "description": "JSON that makes the full sheet: {contact:[name,email,phone,address], shipping:{countries?, methods:[{id,label,detail?,amount}]}, recurring:{label,managementUrl,amount,interval:day|week|month|year,intervalCount?,agreement?} or deferred:{label,managementUrl,amount,date:yyyy-MM-ddTHH:mm:ssZ,agreement?}}. Amounts are minor units and only shown; the total is always the PaymentIntent's, which must include the first shipping method. A recurring or deferred sheet carries at most one method. Anything else is error bad_options.",
+          "type": "string"
+        },
+        "update": {
+          "default": "",
+          "description": "The page's answer to shippingaddress or shippingmethod: {token, methods?, error?}. Update the PaymentIntent on your server first, then set this; the button reads the new total from the intent. With no answer in 20 seconds the sheet shows an error for that choice.",
+          "type": "string"
+        }
+      },
+      "available": {
+        "ios": "16.6"
+      },
+      "description": "The Apple Pay button (PKPaymentButton). Refused with unsupported_platform on Android. A tap confirms the PaymentIntent whose client secret is the session property. Test mode only: nothing here takes real money.",
+      "events": {
+        "cancel": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "cancel"
+        },
+        "click": {
+          "payload": {},
+          "type": "click"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:session_missing,session_invalid,not_configured,live_key_refused,wallet_unavailable,unsupported_currency,intent_not_payable,payment_failed,load_failed,busy,bad_options",
+            "intent": "string?"
+          },
+          "type": "error"
+        },
+        "pending": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "pending"
+        },
+        "ready": {
+          "payload": {},
+          "type": "ready"
+        },
+        "shippingaddress": {
+          "payload": {
+            "country": "string",
+            "locality": "string",
+            "postalCode": "string",
+            "region": "string",
+            "token": "string"
+          },
+          "type": "shippingaddress"
+        },
+        "shippingmethod": {
+          "payload": {
+            "id": "string",
+            "token": "string"
+          },
+          "type": "shippingmethod"
+        },
+        "success": {
+          "payload": {
+            "contactEmail": "string?",
+            "contactName": "string?",
+            "contactPhone": "string?",
+            "country": "string?",
+            "intent": "string",
+            "locality": "string?",
+            "postalCode": "string?",
+            "region": "string?",
+            "shippingMethod": "string?",
+            "street": "string?"
+          },
+          "type": "success"
+        },
+        "unavailable": {
+          "payload": {},
+          "type": "unavailable"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform",
+        "not_configured",
+        "live_key_refused",
+        "wallet_unavailable"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "available": {
+          "default": false,
+          "description": "The device can pay with this wallet.",
+          "type": "bool"
+        },
+        "errorMessage": {
+          "default": "",
+          "description": "The last error, as fixed text that holds no payment data.",
+          "type": "string"
+        },
+        "wallet": {
+          "default": "none",
+          "description": "The wallet the button pays with.",
+          "type": "enum",
+          "values": [
+            "apple",
+            "google",
+            "none"
+          ]
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-pay-apple-button",
+      "web": null
+    },
+    "pay.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "default": "",
+          "description": "Replaces the button's own accessibility label when not empty.",
+          "type": "string"
+        },
+        "buttonTheme": {
+          "default": "auto",
+          "description": "dark: a black button, for light pages. light: a white button, for dark pages. auto follows the system appearance. Changes in place.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "dark",
+            "light"
+          ]
+        },
+        "buttonType": {
+          "default": "buy",
+          "description": "The wording of the system button. Changes in place.",
+          "type": "enum",
+          "values": [
+            "buy",
+            "plain",
+            "book",
+            "checkout",
+            "donate",
+            "order",
+            "subscribe"
+          ]
+        },
+        "session": {
+          "description": "The client secret of a PaymentIntent your server created (pi_..._secret_...). A property only, never an attribute.",
+          "role": "secret",
+          "type": "string"
+        },
+        "sheet": {
+          "default": "",
+          "description": "JSON that makes the full sheet: {contact:[name,email,phone,address], shipping:{countries?, methods:[{id,label,detail?,amount}]}, recurring:{label,managementUrl,amount,interval:day|week|month|year,intervalCount?,agreement?} or deferred:{label,managementUrl,amount,date:yyyy-MM-ddTHH:mm:ssZ,agreement?}}. Amounts are minor units and only shown; the total is always the PaymentIntent's, which must include the first shipping method. A recurring or deferred sheet carries at most one method. Anything else is error bad_options.",
+          "type": "string"
+        },
+        "update": {
+          "default": "",
+          "description": "The page's answer to shippingaddress or shippingmethod: {token, methods?, error?}. Update the PaymentIntent on your server first, then set this; the button reads the new total from the intent. With no answer in 20 seconds the sheet shows an error for that choice.",
+          "type": "string"
+        },
+        "wallet": {
+          "default": "auto",
+          "description": "auto: the platform's wallet. Naming the other platform's wallet is refused with wallet_unavailable. Changing it remounts the button.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "apple",
+            "google"
+          ]
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "The platform's own pay button: Apple Pay on iOS, Google Pay on Android. A tap confirms the PaymentIntent whose client secret is the session property. Test mode only: nothing here takes real money.",
+      "events": {
+        "cancel": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "cancel"
+        },
+        "click": {
+          "payload": {},
+          "type": "click"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:session_missing,session_invalid,not_configured,live_key_refused,wallet_unavailable,unsupported_currency,intent_not_payable,payment_failed,load_failed,busy,bad_options",
+            "intent": "string?"
+          },
+          "type": "error"
+        },
+        "pending": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "pending"
+        },
+        "ready": {
+          "payload": {},
+          "type": "ready"
+        },
+        "shippingaddress": {
+          "payload": {
+            "country": "string",
+            "locality": "string",
+            "postalCode": "string",
+            "region": "string",
+            "token": "string"
+          },
+          "type": "shippingaddress"
+        },
+        "shippingmethod": {
+          "payload": {
+            "id": "string",
+            "token": "string"
+          },
+          "type": "shippingmethod"
+        },
+        "success": {
+          "payload": {
+            "contactEmail": "string?",
+            "contactName": "string?",
+            "contactPhone": "string?",
+            "country": "string?",
+            "intent": "string",
+            "locality": "string?",
+            "postalCode": "string?",
+            "region": "string?",
+            "shippingMethod": "string?",
+            "street": "string?"
+          },
+          "type": "success"
+        },
+        "unavailable": {
+          "payload": {},
+          "type": "unavailable"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform",
+        "not_configured",
+        "live_key_refused",
+        "wallet_unavailable"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "available": {
+          "default": false,
+          "description": "The device can pay with this wallet.",
+          "type": "bool"
+        },
+        "errorMessage": {
+          "default": "",
+          "description": "The last error, as fixed text that holds no payment data.",
+          "type": "string"
+        },
+        "wallet": {
+          "default": "none",
+          "description": "The wallet the button pays with.",
+          "type": "enum",
+          "values": [
+            "apple",
+            "google",
+            "none"
+          ]
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-pay-button",
+      "web": null
+    },
+    "pay.element": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
+        "session": {
+          "description": "The client secret of a PaymentIntent your server created (pi_..._secret_...). A property only, never an attribute. The amount, currency, setup_future_usage, capture_method and payment_method_types are read from that PaymentIntent, never from the page. After your server changes the PaymentIntent, set another value and then the same session again.",
+          "role": "secret",
+          "type": "string"
+        },
+        "theme": {
+          "default": "auto",
+          "description": "The appearance of the element. auto follows the system. Changing it remounts the element.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "dark",
+            "light"
+          ]
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "Stripe's embedded Payment Element, inline in the page: the payment methods of the PaymentIntent whose client secret is the session property. The page shows its own pay button and calls confirm(). Test mode only: nothing here takes real money.",
+      "events": {
+        "cancel": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "cancel"
+        },
+        "change": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "change"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:session_invalid,live_key_refused,intent_not_payable,load_failed,payment_failed,intent_unsupported",
+            "field": "string?",
+            "intent": "string?"
+          },
+          "type": "error"
+        },
+        "pending": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "pending"
+        },
+        "ready": {
+          "payload": {},
+          "type": "ready"
+        },
+        "success": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "success"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {
+        "confirm": {
+          "description": "Pays with the chosen method. The status comes from the retrieved PaymentIntent; pending is not final (see the pending event). Like every element method it needs the native_ui package.",
+          "result": {
+            "status": "enum:completed,canceled,failed,pending"
+          }
+        }
+      },
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform",
+        "not_configured",
+        "live_key_refused",
+        "not_ready",
+        "busy"
+      ],
+      "sizing": "intrinsic",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "complete": {
+          "default": false,
+          "description": "A payment method is chosen and filled in, so confirm() can pay.",
+          "type": "bool"
+        },
+        "errorMessage": {
+          "default": "",
+          "description": "The last error, as fixed text that holds no payment data.",
+          "type": "string"
+        },
+        "method": {
+          "default": "",
+          "description": "The chosen method's type, such as card; empty when none. Never card data.",
+          "type": "string"
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-pay-element",
+      "web": null
+    },
+    "pay.google.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "default": "",
+          "description": "Replaces the button's own accessibility label when not empty.",
+          "type": "string"
+        },
+        "buttonTheme": {
+          "default": "auto",
+          "description": "dark: a black button, for light pages. light: a white button, for dark pages. auto follows the system appearance. Changes in place.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "dark",
+            "light"
+          ]
+        },
+        "buttonType": {
+          "default": "buy",
+          "description": "The wording of the system button. Changes in place.",
+          "type": "enum",
+          "values": [
+            "buy",
+            "plain",
+            "book",
+            "checkout",
+            "donate",
+            "order",
+            "subscribe"
+          ]
+        },
+        "session": {
+          "description": "The client secret of a PaymentIntent your server created (pi_..._secret_...). A property only, never an attribute.",
+          "role": "secret",
+          "type": "string"
+        },
+        "sheet": {
+          "default": "",
+          "description": "JSON that makes the full sheet: {contact:[name,email,phone,address], shipping:{countries?, methods:[{id,label,detail?,amount}]}, recurring:{label,managementUrl,amount,interval:day|week|month|year,intervalCount?,agreement?} or deferred:{label,managementUrl,amount,date:yyyy-MM-ddTHH:mm:ssZ,agreement?}}. Amounts are minor units and only shown; the total is always the PaymentIntent's, which must include the first shipping method. A recurring or deferred sheet carries at most one method. Anything else is error bad_options.",
+          "type": "string"
+        },
+        "update": {
+          "default": "",
+          "description": "The page's answer to shippingaddress or shippingmethod: {token, methods?, error?}. Update the PaymentIntent on your server first, then set this; the button reads the new total from the intent. With no answer in 20 seconds the sheet shows an error for that choice.",
+          "type": "string"
+        }
+      },
+      "available": {
+        "android": "24"
+      },
+      "description": "The Google Pay button (Google's PayButton). Refused with unsupported_platform on iOS. A tap confirms the PaymentIntent whose client secret is the session property. Test mode only: nothing here takes real money.",
+      "events": {
+        "cancel": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "cancel"
+        },
+        "click": {
+          "payload": {},
+          "type": "click"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:session_missing,session_invalid,not_configured,live_key_refused,wallet_unavailable,unsupported_currency,intent_not_payable,payment_failed,load_failed,busy,bad_options",
+            "intent": "string?"
+          },
+          "type": "error"
+        },
+        "pending": {
+          "payload": {
+            "intent": "string"
+          },
+          "type": "pending"
+        },
+        "ready": {
+          "payload": {},
+          "type": "ready"
+        },
+        "shippingaddress": {
+          "payload": {
+            "country": "string",
+            "locality": "string",
+            "postalCode": "string",
+            "region": "string",
+            "token": "string"
+          },
+          "type": "shippingaddress"
+        },
+        "shippingmethod": {
+          "payload": {
+            "id": "string",
+            "token": "string"
+          },
+          "type": "shippingmethod"
+        },
+        "success": {
+          "payload": {
+            "contactEmail": "string?",
+            "contactName": "string?",
+            "contactPhone": "string?",
+            "country": "string?",
+            "intent": "string",
+            "locality": "string?",
+            "postalCode": "string?",
+            "region": "string?",
+            "shippingMethod": "string?",
+            "street": "string?"
+          },
+          "type": "success"
+        },
+        "unavailable": {
+          "payload": {},
+          "type": "unavailable"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform",
+        "not_configured",
+        "live_key_refused",
+        "wallet_unavailable"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "available": {
+          "default": false,
+          "description": "The device can pay with this wallet.",
+          "type": "bool"
+        },
+        "errorMessage": {
+          "default": "",
+          "description": "The last error, as fixed text that holds no payment data.",
+          "type": "string"
+        },
+        "wallet": {
+          "default": "none",
+          "description": "The wallet the button pays with.",
+          "type": "enum",
+          "values": [
+            "apple",
+            "google",
+            "none"
+          ]
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-pay-google-button",
+      "web": null
+    },
+    "revenuecat.paywall": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the paywall, read at its place in the page by a screen reader. Without it the surface is named from its kind.",
+          "type": "string"
+        },
+        "offeringId": {
+          "default": "",
+          "description": "The offering whose paywall is shown. Empty: the placement's offering, else the current offering. Changing it loads the paywall again.",
+          "type": "string"
+        },
+        "placementId": {
+          "default": "",
+          "description": "A RevenueCat placement: its offering is shown when offeringId is empty; a placement with no offering of its own shows the current offering. Changing it loads the paywall again.",
+          "type": "string"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "15.0"
+      },
+      "description": "A RevenueCat paywall inline in the page: the offering's paywall from the RevenueCat dashboard, rendered by RevenueCatUI where the element sits, with no close button. The user buys and restores in place; the page hears each step as an event. Purchases are completed by RevenueCat; the store sheet is the store's own.",
+      "events": {
+        "error": {
+          "payload": {
+            "code": "enum:not_configured,not_found,load_failed"
+          },
+          "type": "error"
+        },
+        "purchaseCancelled": {
+          "payload": {},
+          "type": "purchasecancelled"
+        },
+        "purchaseCompleted": {
+          "payload": {
+            "entitlements": "string",
+            "productId": "string"
+          },
+          "type": "purchasecompleted"
+        },
+        "purchaseFailed": {
+          "payload": {
+            "code": "string",
+            "message": "string"
+          },
+          "type": "purchasefailed"
+        },
+        "purchaseStarted": {
+          "payload": {
+            "packageId": "string",
+            "productId": "string"
+          },
+          "type": "purchasestarted"
+        },
+        "ready": {
+          "payload": {
+            "offering": "string"
+          },
+          "type": "ready"
+        },
+        "restoreCompleted": {
+          "payload": {
+            "entitlements": "string"
+          },
+          "type": "restorecompleted"
+        },
+        "restoreFailed": {
+          "payload": {
+            "code": "string",
+            "message": "string"
+          },
+          "type": "restorefailed"
+        },
+        "restoreStarted": {
+          "payload": {},
+          "type": "restorestarted"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform",
+        "not_configured"
+      ],
+      "sizing": "fixed",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "offering": {
+          "default": "",
+          "description": "The identifier of the offering on screen; empty until it is loaded.",
+          "type": "string"
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-revenuecat-paywall",
+      "web": null
+    },
+    "rtc.preview": {
+      "a11y": "page",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
+        "fit": {
+          "default": "fill",
+          "description": "fill crops the picture to the box, fit shows all of it. Changes in place.",
+          "type": "enum",
+          "values": [
+            "fill",
+            "fit"
+          ]
+        },
+        "layer": {
+          "default": "above",
+          "description": "above is in the page. below is a full-bleed background under the page (the page is drawn transparent while it is mounted); a host with no layer under the page refuses with unsupported_platform.",
+          "type": "enum",
+          "values": [
+            "above",
+            "below"
+          ]
+        },
+        "mirror": {
+          "default": false,
+          "description": "Flip the picture left to right, as a selfie view does. Changes in place.",
+          "type": "bool"
+        },
+        "track": {
+          "default": "camera",
+          "description": "Which video track. Changes in place.",
+          "type": "enum",
+          "values": [
+            "camera",
+            "screen"
+          ]
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "The local camera of the call, drawn by the platform inside the slot box (a selfie view). It shows the video the rtc package's call session publishes for this device and never opens a camera of its own.",
+      "events": {
+        "error": {
+          "payload": {
+            "code": {
+              "type": "enum",
+              "values": [
+                "source_failed"
+              ]
+            }
+          },
+          "type": "error"
+        },
+        "ready": {
+          "payload": {
+            "height": {
+              "min": 0,
+              "type": "number"
+            },
+            "width": {
+              "min": 0,
+              "type": "number"
+            }
+          },
+          "type": "ready"
+        },
+        "state": {
+          "payload": {
+            "code": {
+              "description": "Only with state ended or failed.",
+              "type": "enum",
+              "values": [
+                "track_ended",
+                "source_failed"
+              ]
+            },
+            "state": {
+              "type": "enum",
+              "values": [
+                "waiting",
+                "playing",
+                "ended",
+                "failed"
+              ]
+            }
+          },
+          "type": "state"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above",
+        "below"
+      ],
+      "limits": {
+        "perDocument": 1
+      },
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "height": {
+          "min": 0,
+          "type": "number"
+        },
+        "playing": {
+          "type": "bool"
+        },
+        "width": {
+          "min": 0,
+          "type": "number"
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-rtc-preview",
+      "web": null
+    },
+    "rtc.video": {
+      "a11y": "page",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment, Map, Media, Content).",
+          "type": "string"
+        },
+        "fit": {
+          "default": "fill",
+          "description": "fill crops the picture to the box, fit shows all of it. Changes in place.",
+          "type": "enum",
+          "values": [
+            "fill",
+            "fit"
+          ]
+        },
+        "mirror": {
+          "default": false,
+          "description": "Flip the picture left to right, as a selfie view does. Changes in place.",
+          "type": "bool"
+        },
+        "muted": {
+          "default": false,
+          "description": "Do not play this participant's audio while the view is mounted (the call package owns the audio). Changes in place.",
+          "type": "bool"
+        },
+        "participant": {
+          "default": "",
+          "description": "The participant whose video this is: an identity the call package published, or local for this device. Empty is the first remote participant of the call. Changes in place.",
+          "type": "string"
+        },
+        "track": {
+          "default": "camera",
+          "description": "Which video track. Changes in place.",
+          "type": "enum",
+          "values": [
+            "camera",
+            "screen"
+          ]
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A participant's video track of the call, drawn by the platform inside the slot box. The view shows the video the rtc package's call session publishes; one session, many views.",
+      "events": {
+        "error": {
+          "payload": {
+            "code": {
+              "type": "enum",
+              "values": [
+                "source_failed"
+              ]
+            }
+          },
+          "type": "error"
+        },
+        "ready": {
+          "payload": {
+            "height": {
+              "min": 0,
+              "type": "number"
+            },
+            "width": {
+              "min": 0,
+              "type": "number"
+            }
+          },
+          "type": "ready"
+        },
+        "state": {
+          "payload": {
+            "code": {
+              "description": "Only with state ended or failed.",
+              "type": "enum",
+              "values": [
+                "track_ended",
+                "source_failed"
+              ]
+            },
+            "state": {
+              "type": "enum",
+              "values": [
+                "waiting",
+                "playing",
+                "ended",
+                "failed"
+              ]
+            }
+          },
+          "type": "state"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {
+        "perDocument": 8
+      },
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "height": {
+          "min": 0,
+          "type": "number"
+        },
+        "playing": {
+          "type": "bool"
+        },
+        "width": {
+          "min": 0,
+          "type": "number"
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-rtc-video",
+      "web": null
+    },
+    "stripe.embedded": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the element, read at its place in the page by a screen reader. Without it the surface is named from its kind (Payment).",
+          "type": "string"
+        },
+        "accentColor": {
+          "description": "Color of the primary accent: #RGB, #RRGGBB or #RRGGBBAA. An invalid value is ignored.",
+          "type": "color"
+        },
+        "backgroundColor": {
+          "description": "Color of the surface: #RGB, #RRGGBB or #RRGGBBAA. An invalid value is ignored.",
+          "type": "color"
+        },
+        "billingAttached": {
+          "default": false,
+          "description": "Attach the billing* defaults to the payment method even when the form does not ask for them.",
+          "type": "bool"
+        },
+        "billingCity": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "billingCountry": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "billingEmail": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "billingLine1": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "billingLine2": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "billingName": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "billingPhone": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "billingPostalCode": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "billingState": {
+          "description": "Billing detail pre-filled in the form (Stripe's default billing details).",
+          "type": "string"
+        },
+        "borderWidth": {
+          "description": "Border width in points (dp) of the inputs.",
+          "max": 10,
+          "min": 0,
+          "type": "number"
+        },
+        "buttonColor": {
+          "description": "Color of the form sheet's button; absent, the accent: #RGB, #RRGGBB or #RRGGBBAA. An invalid value is ignored.",
+          "type": "color"
+        },
+        "buttonLabel": {
+          "description": "The label of the form sheet's button, when a payment method opens one.",
+          "type": "string"
+        },
+        "collectAddress": {
+          "default": "automatic",
+          "description": "full asks for the whole billing address; automatic only what the method needs.",
+          "type": "enum",
+          "values": [
+            "automatic",
+            "never",
+            "full"
+          ]
+        },
+        "collectEmail": {
+          "default": "automatic",
+          "description": "Whether the form asks for the email.",
+          "type": "enum",
+          "values": [
+            "automatic",
+            "never",
+            "always"
+          ]
+        },
+        "collectName": {
+          "default": "automatic",
+          "description": "Whether the form asks for the name (Stripe's billing details collection).",
+          "type": "enum",
+          "values": [
+            "automatic",
+            "never",
+            "always"
+          ]
+        },
+        "collectPhone": {
+          "default": "automatic",
+          "description": "Whether the form asks for the phone number.",
+          "type": "enum",
+          "values": [
+            "automatic",
+            "never",
+            "always"
+          ]
+        },
+        "cornerRadius": {
+          "description": "Corner radius in points (dp) of inputs, buttons and rows.",
+          "max": 100,
+          "min": 0,
+          "type": "number"
+        },
+        "currency": {
+          "description": "Three-letter currency code. Used with a SetupIntent (nothing is charged); a PaymentIntent brings its own.",
+          "type": "string"
+        },
+        "customerId": {
+          "description": "The Stripe customer id (cus_...); goes with the ephemeralKey property.",
+          "type": "string"
+        },
+        "dangerColor": {
+          "description": "Color of error text and icons: #RGB, #RRGGBB or #RRGGBBAA. An invalid value is ignored.",
+          "type": "color"
+        },
+        "delayedMethods": {
+          "default": false,
+          "description": "Also offer payment methods that settle later, such as bank debits.",
+          "type": "bool"
+        },
+        "ephemeralKey": {
+          "description": "The ephemeral key secret of the customer; goes with customerId and shows that customer's saved payment methods. A property only, never an attribute.",
+          "role": "secret",
+          "type": "string"
+        },
+        "fontScale": {
+          "description": "Scale of every font of the element (Stripe's sizeScaleFactor).",
+          "max": 3,
+          "min": 0,
+          "type": "number"
+        },
+        "mandate": {
+          "default": true,
+          "description": "Show the legal text under the selected method; set false when your page shows it itself, from mandateText.",
+          "type": "bool"
+        },
+        "merchantName": {
+          "description": "The business name Stripe shows in mandates. Absent: the app's name.",
+          "type": "string"
+        },
+        "publishableKey": {
+          "description": "Your Stripe publishable key, pk_test_... or pk_live_.... A secret or restricted key (sk_, rk_) is refused. Changing it remounts the element.",
+          "type": "string"
+        },
+        "session": {
+          "description": "The client secret of a PaymentIntent (pi_..._secret_...) or a SetupIntent (seti_..._secret_...) your server created. A property only, never an attribute. The amount and currency of a PaymentIntent are read from it, never from the page.",
+          "role": "secret",
+          "type": "string"
+        },
+        "textColor": {
+          "description": "Color of the text on the surface: #RGB, #RRGGBB or #RRGGBBAA. An invalid value is ignored.",
+          "type": "color"
+        },
+        "theme": {
+          "default": "auto",
+          "description": "The appearance of the element. auto follows the system.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "dark",
+            "light"
+          ]
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "Stripe's Embedded Payment Element, inline in the page: the payment methods of a PaymentIntent or SetupIntent whose client secret is the session property, with your own publishable key, billing details and appearance. The page shows its own pay button and calls confirm(). Needs the stripe package.",
+      "events": {
+        "cancel": {
+          "payload": {},
+          "type": "cancel"
+        },
+        "change": {
+          "payload": {
+            "label": "string",
+            "mandateText": "string",
+            "value": "string"
+          },
+          "type": "change"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:key_invalid,session_invalid,load_failed,payment_failed,outcome_unknown"
+          },
+          "type": "error"
+        },
+        "ready": {
+          "payload": {},
+          "type": "ready"
+        },
+        "resize": {
+          "payload": {
+            "height": "number"
+          },
+          "type": "resize"
+        },
+        "success": {
+          "payload": {},
+          "type": "success"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {
+        "clear": {
+          "description": "Forget the chosen payment method, so the user picks again.",
+          "result": {
+            "cleared": "bool"
+          }
+        },
+        "confirm": {
+          "description": "Pays or saves with the chosen method, running any authentication (3DS, redirects). Only completed means paid; your server checks the intent. unknown: Stripe gave no clear answer, so check the intent before you charge again. Like every element method it needs the native_ui package.",
+          "result": {
+            "status": "enum:completed,canceled,failed,unknown"
+          }
+        }
+      },
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform",
+        "not_configured",
+        "not_ready",
+        "busy"
+      ],
+      "sizing": "intrinsic",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "complete": {
+          "default": false,
+          "description": "A payment method is chosen and filled in, so confirm() can pay.",
+          "type": "bool"
+        },
+        "errorMessage": {
+          "default": "",
+          "description": "The last error, as fixed text that holds no payment data.",
+          "type": "string"
+        },
+        "height": {
+          "default": 0,
+          "description": "The element's current height in points (dp).",
+          "type": "number"
+        },
+        "label": {
+          "default": "",
+          "description": "The chosen method's name as Stripe shows it, such as Visa 4242; empty when none.",
+          "type": "string"
+        },
+        "mandateText": {
+          "default": "",
+          "description": "Stripe's legal text for the chosen method, in full, as plain text without its links; empty when there is none. With mandate false, show it near your pay button.",
+          "type": "string"
+        },
+        "method": {
+          "default": "",
+          "description": "The chosen method's type, such as card; empty when none. Never card data.",
+          "type": "string"
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-stripe-embedded",
+      "web": null
+    },
+    "superwall.paywall": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The spoken name of the paywall, read at its place in the page by a screen reader. Without it the surface is named from its kind.",
+          "type": "string"
+        },
+        "params": {
+          "default": "",
+          "description": "Placement parameters for the campaign's audience filters, as the text of a JSON object. Changing it loads the paywall again.",
+          "type": "string"
+        },
+        "placement": {
+          "default": "",
+          "description": "The Superwall placement whose campaign picks the paywall. Required. Changing it loads the paywall again.",
+          "type": "string"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "15.0"
+      },
+      "description": "A Superwall paywall inline in the page: the one your campaign picks for the placement, rendered by the Superwall SDK where the element sits. The person buys and restores in it; the page hears the result as an event. Purchases are completed by the same owner as every other Superwall paywall.",
+      "events": {
+        "error": {
+          "payload": {
+            "code": "enum:bad_options,not_configured,load_failed,replaced"
+          },
+          "type": "error"
+        },
+        "finished": {
+          "payload": {
+            "close": "bool",
+            "productId": "string",
+            "result": "enum:purchased,restored,declined"
+          },
+          "type": "finished"
+        },
+        "ready": {
+          "payload": {
+            "paywall": "string"
+          },
+          "type": "ready"
+        },
+        "skipped": {
+          "payload": {
+            "reason": "enum:holdout,unmatched,missing"
+          },
+          "type": "skipped"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform",
+        "not_configured"
+      ],
+      "sizing": "fixed",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-superwall-paywall",
+      "web": null
+    },
+    "ui.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "icon": {
+          "description": "An icon: any Despia universal icon name or alias (heart, house.fill, bell.badge, home; see the icon catalogue), drawn as an SF Symbol on iOS and a Material Symbol on Android. The 13 older names check, plus, minus, close, chevron-right, chevron-left, arrow-forward, star, heart, share, trash, info and search keep their own glyphs and translated names. Any other name draws nothing.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The text on the control, cut at 200 characters.",
+          "type": "string"
+        },
+        "systemImage": {
+          "description": "iOS only: an SF Symbol name, used when icon is not set. Android ignores it.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "variant": {
+          "default": "filled",
+          "description": "filled and tonal are the emphasised and the soft look; outlined and text have no fill.",
+          "type": "enum",
+          "values": [
+            "filled",
+            "tonal",
+            "outlined",
+            "text"
+          ]
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A button: Liquid Glass on iOS 26 and later, a UIKit capsule before; a Material 3 button on Android. Design for a slot 48 px high.",
+      "events": {
+        "click": {
+          "payload": {},
+          "type": "click"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-button",
+      "web": null
+    },
+    "ui.drop": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label. Activating the zone opens the file picker, so a screen-reader user needs no drag.",
+          "type": "string"
+        },
+        "accept": {
+          "description": "A comma list of MIME types the zone takes (image/*, application/pdf), at most 16. Empty takes any file.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The zone shows disabled and takes no drop.",
+          "type": "bool"
+        },
+        "label": {
+          "description": "The text in the zone, cut at 200 characters. Without it the zone says Drop files here in the device language.",
+          "type": "string"
+        },
+        "multiple": {
+          "default": true,
+          "description": "More than one file at a time, up to 32. False takes the first only.",
+          "type": "bool"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A drop zone: files dragged in from another app (UIDropInteraction on iOS, View drag and drop on Android) or chosen with the system document picker on activation. Each file reaches the page as a file reference, never bytes or a path.",
+      "events": {
+        "close": {
+          "payload": {},
+          "type": "close"
+        },
+        "dismiss": {
+          "payload": {},
+          "type": "dismiss"
+        },
+        "drop": {
+          "payload": {
+            "files": "array",
+            "source": "enum:drop,picker"
+          },
+          "type": "drop"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:files_unavailable,view_failed,permission_denied",
+            "message": "string?"
+          },
+          "type": "error"
+        },
+        "hover": {
+          "payload": {
+            "over": "bool"
+          },
+          "type": "hover"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed",
+        "files_unavailable"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-drop",
+      "web": null
+    },
+    "ui.glass.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "icon": {
+          "description": "An icon: any Despia universal icon name or alias (heart, house.fill, bell.badge, home; see the icon catalogue), drawn as an SF Symbol on iOS and a Material Symbol on Android. The 13 older names check, plus, minus, close, chevron-right, chevron-left, arrow-forward, star, heart, share, trash, info and search keep their own glyphs and translated names. Any other name draws nothing.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The text on the control, cut at 200 characters.",
+          "type": "string"
+        },
+        "systemImage": {
+          "description": "iOS only: an SF Symbol name, used when icon is not set. Android ignores it.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "variant": {
+          "default": "glass",
+          "description": "glass is the clear glass, prominent the tinted prominent glass.",
+          "type": "enum",
+          "values": [
+            "glass",
+            "prominent"
+          ]
+        }
+      },
+      "available": {
+        "ios": "26.0"
+      },
+      "description": "A Liquid Glass button, iOS 26 and later only; it samples the page behind it. List ui.button after it as the fallback.",
+      "events": {
+        "click": {
+          "payload": {},
+          "type": "click"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-glass-button",
+      "web": null
+    },
+    "ui.glass.segmented": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback choosing a segment plays (a selection tick on iOS, SEGMENT_TICK on Android). \"off\" turns it off.",
+          "type": "string"
+        },
+        "items": {
+          "description": "1 to 12 segments {id, label?, disabled?} with unique ids; anything else is bad_options.",
+          "required": true,
+          "type": "array"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "The id of the chosen segment. Unset or unknown picks the first.",
+          "twoWay": true,
+          "type": "string"
+        }
+      },
+      "available": {
+        "ios": "26.0"
+      },
+      "description": "A segmented control in the system's Liquid Glass, iOS 26 and later only. List ui.segmented after it as the fallback.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-glass-segmented",
+      "web": null
+    },
+    "ui.glass.slider": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback each step plays when step is set (a selection tick on iOS, CLOCK_TICK on Android). \"off\" turns it off.",
+          "type": "string"
+        },
+        "max": {
+          "default": 1,
+          "description": "The highest value; not above min it becomes min + 1.",
+          "type": "number"
+        },
+        "min": {
+          "default": 0,
+          "description": "The lowest value, within plus or minus 1000000.",
+          "type": "number"
+        },
+        "step": {
+          "default": 0,
+          "description": "A positive step gives a grid of at most 10000 steps. 0 or unset is continuous.",
+          "type": "number"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "The current value, snapped to the step grid and clamped to min..max.",
+          "twoWay": true,
+          "type": "number"
+        }
+      },
+      "available": {
+        "ios": "26.0"
+      },
+      "description": "A slider in the system's Liquid Glass, iOS 26 and later only. List ui.slider after it as the fallback.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "number"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "number"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-glass-slider",
+      "web": null
+    },
+    "ui.glass.switch": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback a flip plays: Android TOGGLE_ON / TOGGLE_OFF; on iOS UISwitch plays its own. \"off\" turns the feedback Despia adds off.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The text on the control, cut at 200 characters.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "default": false,
+          "description": "On or off.",
+          "twoWay": true,
+          "type": "bool"
+        }
+      },
+      "available": {
+        "ios": "26.0"
+      },
+      "description": "A switch in the system's Liquid Glass, iOS 26 and later only. List ui.switch after it as the fallback.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "bool"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "bool"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-glass-switch",
+      "web": null
+    },
+    "ui.material.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "icon": {
+          "description": "An icon: any Despia universal icon name or alias (heart, house.fill, bell.badge, home; see the icon catalogue), drawn as an SF Symbol on iOS and a Material Symbol on Android. The 13 older names check, plus, minus, close, chevron-right, chevron-left, arrow-forward, star, heart, share, trash, info and search keep their own glyphs and translated names. Any other name draws nothing.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The text on the control, cut at 200 characters.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "variant": {
+          "default": "filled",
+          "description": "The Material 3 button style.",
+          "type": "enum",
+          "values": [
+            "filled",
+            "tonal",
+            "outlined",
+            "text",
+            "elevated"
+          ]
+        }
+      },
+      "available": {
+        "android": "24"
+      },
+      "description": "A Material 3 button, Android only. List ui.button after it as the fallback.",
+      "events": {
+        "click": {
+          "payload": {},
+          "type": "click"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-material-button",
+      "web": null
+    },
+    "ui.material.segmented": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback choosing a segment plays (a selection tick on iOS, SEGMENT_TICK on Android). \"off\" turns it off.",
+          "type": "string"
+        },
+        "items": {
+          "description": "1 to 12 segments {id, label?, disabled?} with unique ids; anything else is bad_options.",
+          "required": true,
+          "type": "array"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "The id of the chosen segment. Unset or unknown picks the first.",
+          "twoWay": true,
+          "type": "string"
+        }
+      },
+      "available": {
+        "android": "24"
+      },
+      "description": "A Material 3 segmented control, Android only. List ui.segmented after it as the fallback.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-material-segmented",
+      "web": null
+    },
+    "ui.material.slider": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback each step plays when step is set (a selection tick on iOS, CLOCK_TICK on Android). \"off\" turns it off.",
+          "type": "string"
+        },
+        "max": {
+          "default": 1,
+          "description": "The highest value; not above min it becomes min + 1.",
+          "type": "number"
+        },
+        "min": {
+          "default": 0,
+          "description": "The lowest value, within plus or minus 1000000.",
+          "type": "number"
+        },
+        "step": {
+          "default": 0,
+          "description": "A positive step gives a grid of at most 10000 steps. 0 or unset is continuous.",
+          "type": "number"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "The current value, snapped to the step grid and clamped to min..max.",
+          "twoWay": true,
+          "type": "number"
+        }
+      },
+      "available": {
+        "android": "24"
+      },
+      "description": "A Material 3 slider, Android only. List ui.slider after it as the fallback.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "number"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "number"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-material-slider",
+      "web": null
+    },
+    "ui.material.switch": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback a flip plays: Android TOGGLE_ON / TOGGLE_OFF; on iOS UISwitch plays its own. \"off\" turns the feedback Despia adds off.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The text on the control, cut at 200 characters.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "default": false,
+          "description": "On or off.",
+          "twoWay": true,
+          "type": "bool"
+        }
+      },
+      "available": {
+        "android": "24"
+      },
+      "description": "A Material 3 switch, Android only. List ui.switch after it as the fallback.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "bool"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "bool"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-material-switch",
+      "web": null
+    },
+    "ui.menu": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback choosing an item plays (Android CONFIRM; on iOS UIMenu plays its own). \"off\" turns the feedback Despia adds off.",
+          "type": "string"
+        },
+        "icon": {
+          "description": "An icon: any Despia universal icon name or alias (heart, house.fill, bell.badge, home; see the icon catalogue), drawn as an SF Symbol on iOS and a Material Symbol on Android. The 13 older names check, plus, minus, close, chevron-right, chevron-left, arrow-forward, star, heart, share, trash, info and search keep their own glyphs and translated names. Any other name draws nothing.",
+          "type": "string"
+        },
+        "items": {
+          "description": "1 to 64 entries {id, label?, disabled?, destructive?, items?} with one level of submenus.",
+          "required": true,
+          "type": "array"
+        },
+        "label": {
+          "description": "The text on the control, cut at 200 characters.",
+          "type": "string"
+        },
+        "systemImage": {
+          "description": "iOS only: an SF Symbol name, used when icon is not set. Android ignores it.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A button that opens a context menu: UIMenu on iOS, a popup menu on Android.",
+      "events": {
+        "close": {
+          "payload": {},
+          "type": "close"
+        },
+        "dismiss": {
+          "payload": {},
+          "type": "dismiss"
+        },
+        "select": {
+          "payload": {
+            "id": "string"
+          },
+          "type": "select"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-menu",
+      "web": null
+    },
+    "ui.picker.color": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback taking a choice plays (Android CONFIRM; on iOS the stock picker plays its own). \"off\" turns the feedback Despia adds off.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The text on the control, cut at 200 characters.",
+          "type": "string"
+        },
+        "palette": {
+          "description": "Up to 24 #RRGGBB colours; invalid entries are dropped.",
+          "type": "array"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "#RRGGBB. Anything else shows the first palette colour, else #2196F3.",
+          "twoWay": true,
+          "type": "color"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A button showing a colour: the system colour picker on iOS (a swatch menu with a palette), a swatch dialog on Android.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "color"
+          },
+          "type": "change"
+        },
+        "close": {
+          "payload": {},
+          "type": "close"
+        },
+        "dismiss": {
+          "payload": {},
+          "type": "dismiss"
+        },
+        "input": {
+          "payload": {
+            "value": "color"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-picker-color",
+      "web": null
+    },
+    "ui.picker.date": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback taking a choice plays (Android CONFIRM; on iOS the stock picker plays its own). \"off\" turns the feedback Despia adds off.",
+          "type": "string"
+        },
+        "max": {
+          "description": "The latest day, yyyy-MM-dd.",
+          "type": "string"
+        },
+        "min": {
+          "description": "The earliest day, yyyy-MM-dd. min and max are ignored together when min is after max.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "yyyy-MM-dd. Unset or not a real day shows today.",
+          "twoWay": true,
+          "type": "string"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A date field: the compact UIDatePicker on iOS, a field that opens the Material date picker on Android.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "change"
+        },
+        "close": {
+          "payload": {},
+          "type": "close"
+        },
+        "dismiss": {
+          "payload": {},
+          "type": "dismiss"
+        },
+        "input": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-picker-date",
+      "web": null
+    },
+    "ui.picker.time": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback taking a choice plays (Android CONFIRM; on iOS the stock picker plays its own). \"off\" turns the feedback Despia adds off.",
+          "type": "string"
+        },
+        "hour24": {
+          "description": "true a 24-hour clock, false 12-hour, unset the device setting.",
+          "type": "bool"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "HH:mm, 00:00 to 23:59. Unset or anything else shows 09:00.",
+          "twoWay": true,
+          "type": "string"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A time field: the compact UIDatePicker on iOS, a field that opens the Material time picker on Android.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "change"
+        },
+        "close": {
+          "payload": {},
+          "type": "close"
+        },
+        "dismiss": {
+          "payload": {},
+          "type": "dismiss"
+        },
+        "input": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-picker-time",
+      "web": null
+    },
+    "ui.segmented": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback choosing a segment plays (a selection tick on iOS, SEGMENT_TICK on Android). \"off\" turns it off.",
+          "type": "string"
+        },
+        "items": {
+          "description": "1 to 12 segments {id, label?, disabled?} with unique ids; anything else is bad_options.",
+          "required": true,
+          "type": "array"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "The id of the chosen segment. Unset or unknown picks the first.",
+          "twoWay": true,
+          "type": "string"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "An exclusive choice: UISegmentedControl on iOS, a Material 3 toggle group on Android.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "string"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-segmented",
+      "web": null
+    },
+    "ui.slider": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback each step plays when step is set (a selection tick on iOS, CLOCK_TICK on Android). \"off\" turns it off.",
+          "type": "string"
+        },
+        "max": {
+          "default": 1,
+          "description": "The highest value; not above min it becomes min + 1.",
+          "type": "number"
+        },
+        "min": {
+          "default": 0,
+          "description": "The lowest value, within plus or minus 1000000.",
+          "type": "number"
+        },
+        "step": {
+          "default": 0,
+          "description": "A positive step gives a grid of at most 10000 steps. 0 or unset is continuous.",
+          "type": "number"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "description": "The current value, snapped to the step grid and clamped to min..max.",
+          "twoWay": true,
+          "type": "number"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "A slider: UISlider on iOS, a Material 3 slider on Android.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "number"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "number"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-slider",
+      "web": null
+    },
+    "ui.switch": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "description": "The accessibility label, at most 200 characters. Defaults to label.",
+          "type": "string"
+        },
+        "disabled": {
+          "default": false,
+          "description": "The control shows disabled and takes no input.",
+          "type": "bool"
+        },
+        "haptics": {
+          "default": "on",
+          "description": "Row NUX1. The feedback a flip plays: Android TOGGLE_ON / TOGGLE_OFF; on iOS UISwitch plays its own. \"off\" turns the feedback Despia adds off.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The text on the control, cut at 200 characters.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The control's accent colour (#RGB, #RRGGBB or #RRGGBBAA), over the CSS accent-color and the app accent; a colour below 4.5:1 against its background is drawn in the closest shade that passes. An invalid value is ignored.",
+          "type": "color"
+        },
+        "value": {
+          "default": false,
+          "description": "On or off.",
+          "twoWay": true,
+          "type": "bool"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "16.6"
+      },
+      "description": "An on/off switch with a text: UISwitch on iOS, MaterialSwitch on Android.",
+      "events": {
+        "change": {
+          "payload": {
+            "value": "bool"
+          },
+          "type": "change"
+        },
+        "input": {
+          "payload": {
+            "value": "bool"
+          },
+          "type": "input"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "view_failed"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {},
+      "systemWhen": null,
+      "tag": "despia-ui-switch",
+      "web": null
+    },
+    "vision_ocr.live_text": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "default": "",
+          "description": "The spoken name of the picture. Without it the picture is read as a picture with selectable text.",
+          "type": "string"
+        },
+        "fit": {
+          "default": "contain",
+          "description": "contain shows the whole picture, cover crops it to the box. Changes in place.",
+          "type": "enum",
+          "values": [
+            "contain",
+            "cover"
+          ]
+        },
+        "image": {
+          "default": "",
+          "description": "The picture: the url of a file ref the page holds (a picked file, a scan, a processed result). Changes in place.",
+          "type": "string"
+        },
+        "interaction": {
+          "default": "automatic",
+          "description": "What a touch does: automatic (all of them, as Photos), text (select text), data (phone numbers, links, addresses), subject (lift the subject, iOS 17) or lookup (Visual Look Up, iOS 17). Changes in place.",
+          "type": "enum",
+          "values": [
+            "automatic",
+            "text",
+            "data",
+            "subject",
+            "lookup"
+          ]
+        },
+        "supplementary": {
+          "default": true,
+          "description": "Show the Live Text button in the corner of the picture. Changes in place.",
+          "type": "bool"
+        }
+      },
+      "available": {
+        "ios": "16.6"
+      },
+      "description": "A picture the page holds, shown with Live Text (VisionKit ImageAnalysisInteraction): the user selects and copies its text, taps phone numbers, addresses and links, lifts its subject and looks it up, as in Photos. iOS only: Android has no Live Text and refuses it with unsupported_platform.",
+      "events": {
+        "analyzed": {
+          "payload": {
+            "readable": "bool",
+            "text": "string"
+          },
+          "type": "analyzed"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:image_unreadable,analysis_failed"
+          },
+          "type": "error"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform",
+        "unsupported_device"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "readable": {
+          "default": false,
+          "description": "The picture has text Live Text can select.",
+          "type": "bool"
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-vision_ocr-live_text",
+      "web": null
+    },
+    "wallet.button": {
+      "a11y": "native",
+      "attributes": {
+        "a11yLabel": {
+          "default": "",
+          "description": "Replaces the button's own accessibility label when not empty. Keep the words on the button in it: people who use voice control say what they read.",
+          "type": "string"
+        },
+        "buttonTheme": {
+          "default": "auto",
+          "description": "iOS: dark is the black button, for light pages; light the outlined button, for dark pages; auto follows the system appearance. Changes in place. No effect on Android: Google's button only comes in black.",
+          "type": "enum",
+          "values": [
+            "auto",
+            "dark",
+            "light"
+          ]
+        },
+        "jwt": {
+          "description": "Android: the signed Save to Google Wallet token (JWT) of the pass. A property only, never an attribute. Ignored on iOS.",
+          "role": "secret",
+          "type": "string"
+        },
+        "url": {
+          "default": "",
+          "description": "iOS: the https address of the .pkpass the button adds, on the page's own origin (fetched with the page's cookies). Empty: the tap only sends click. Ignored on Android.",
+          "origin": "same",
+          "type": "url"
+        }
+      },
+      "available": {
+        "android": "24",
+        "ios": "15.0"
+      },
+      "description": "The platform's own add-to-wallet button: Apple's Add to Apple Wallet button (PKAddPassButton) on iOS, the Add to Google Wallet button on Android. iOS: a tap downloads the pass at url and shows Apple's Add Passes sheet. Android: a tap opens Google Wallet's save page for the jwt property your server signed. The app holds no key.",
+      "events": {
+        "added": {
+          "payload": {
+            "count": "number"
+          },
+          "type": "added"
+        },
+        "click": {
+          "payload": {},
+          "type": "click"
+        },
+        "dismissed": {
+          "payload": {},
+          "type": "dismissed"
+        },
+        "error": {
+          "payload": {
+            "code": "enum:bad_request,busy,download_failed,invalid_pass,redirect_refused,no_wallet_app,no_window,jwt_missing,save_failed"
+          },
+          "type": "error"
+        },
+        "ready": {
+          "payload": {},
+          "type": "ready"
+        },
+        "unavailable": {
+          "payload": {},
+          "type": "unavailable"
+        }
+      },
+      "input": "native",
+      "knobs": {},
+      "layers": [
+        "above"
+      ],
+      "limits": {},
+      "methods": {},
+      "network": null,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "presentation": "inline",
+      "refusals": [
+        "bad_options",
+        "unsupported_platform"
+      ],
+      "sizing": "fill",
+      "slots": {
+        "default": {
+          "kind": "fallback"
+        }
+      },
+      "state": {
+        "available": {
+          "default": false,
+          "description": "This device can add passes to its wallet.",
+          "type": "bool"
+        },
+        "wallet": {
+          "default": "none",
+          "description": "The wallet the button adds to.",
+          "type": "enum",
+          "values": [
+            "apple",
+            "google",
+            "none"
+          ]
+        }
+      },
+      "systemWhen": null,
+      "tag": "despia-wallet-button",
       "web": null
     }
   },
