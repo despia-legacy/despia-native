@@ -112,3 +112,12 @@ export async function checkNative(): Promise<void> {
   const bad: 'windows' = despia.platform;
   void bad;
 }
+
+// The host's colour: any CSS colour string; without it the document's own colour is followed.
+export async function checkBackground(): Promise<void> {
+  const explicit = await despia.surface.open({ host: 'sheet', background: '#0b1220' });
+  const derived = await despia.surface.open({ host: 'drawer', edge: 'start' });
+  void [explicit, derived];
+  // @ts-expect-error background is a CSS colour string
+  await despia.surface.open({ host: 'sheet', background: 0x0b1220 });
+}

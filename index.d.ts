@@ -154,6 +154,12 @@ export interface DespiaSurfaceOptions {
    * of `<html>` such as Tailwind's `class="dark"`. Pass `false` to start with an unstyled document.
    */
   styles?: boolean;
+  /**
+   * The host's colour, edge to edge (grabber or drag handle band, side strips, bottom band): any CSS colour. Without it the host
+   * takes the surface document's own background (body, else html, else a matching `theme-color`) and follows it live, light and
+   * dark included. `'transparent'` keeps the platform default. Anything that is not a CSS colour rejects with `bad_options`.
+   */
+  background?: string;
 }
 
 export interface DespiaSurface extends EventTarget {
