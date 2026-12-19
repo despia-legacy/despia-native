@@ -99,10 +99,49 @@ type DespiaCommand =
  */
 export type DespiaSurfaceHost = 'sheet' | 'drawer' | 'slot';
 
+/**
+ * A height a sheet rests at: `'half'`, `'full'`, or a number, the share of the sheet's largest height
+ * (`0 < n <= 1`).
+ */
+export type DespiaSheetDetent = 'half' | 'full' | number;
+
+/** Why a surface closed: the person (`user`), the page (`page`), its parent closing (`parent`), or the app (`app`). */
+export type DespiaSurfaceCloseReason = 'user' | 'page' | 'parent' | 'app';
+
+/** The `close` event of a surface. Fires once. */
+export interface DespiaSurfaceCloseEvent extends Event {
+  readonly reason: DespiaSurfaceCloseReason;
+}
+
+/** The `detentchange` event of a sheet: it settled at another detent. */
+export interface DespiaSurfaceDetentChangeEvent extends Event {
+  readonly detent: DespiaSheetDetent;
+  /** `user` when the person dragged the sheet, `page` after {@link DespiaSurface.setDetent}. */
+  readonly by: 'user' | 'page';
+}
+
 export interface DespiaSurfaceOptions {
   host: DespiaSurfaceHost;
   /** Used by the sheet: its height. */
   detent?: 'half' | 'full';
+  /**
+   * Sheet only: the heights the sheet can rest at, 1 to 3 distinct entries (checked when the surface opens;
+   * a wrong count or a duplicate rejects with `bad_options`). Not together with `detent`.
+   */
+  detents?: DespiaSheetDetent[];
+  /** Sheet only: the detent the sheet opens at. Default: the smallest of `detents`. */
+  selectedDetent?: DespiaSheetDetent;
+  /** Sheet, iOS only: the largest detent that leaves the page behind undimmed (`largestUndimmedDetentIdentifier`). Ignored on Android, where a Material 3 modal bottom sheet always has its scrim. */
+  undimmedDetent?: DespiaSheetDetent;
+  /** Sheet, iOS only: whether scrolling the sheet's content expands it (default `true`). Ignored on Android. */
+  expandOnScroll?: boolean;
+  /** Whether the person can close the surface by gesture or scrim tap (default `true`). `false`: only the page closes it. */
+  dismissible?: boolean;
+  /**
+   * An open sheet or drawer (or its id) this surface opens from. Closing the parent closes this surface first,
+   * children before parents, with reason `parent`. Without `layer` the surface takes the parent's layer.
+   */
+  parent?: DespiaSurface | string;
   /** Used by the drawer: the side it comes from. The app's default is `'end'`. */
   edge?: 'start' | 'end';
   /** Slot only, and required there: the mounted despia element that hosts the surface. */
@@ -115,6 +154,12 @@ export interface DespiaSurfaceOptions {
    * of `<html>` such as Tailwind's `class="dark"`. Pass `false` to start with an unstyled document.
    */
   styles?: boolean;
+  /**
+   * The host's colour, edge to edge (grabber or drag handle band, side strips, bottom band): any CSS colour. Without it the host
+   * takes the surface document's own background (body, else html, else a matching `theme-color`) and follows it live, light and
+   * dark included. `'transparent'` keeps the platform default. Anything that is not a CSS colour rejects with `bad_options`.
+   */
+  background?: string;
 }
 
 export interface DespiaSurface extends EventTarget {
@@ -123,8 +168,35 @@ export interface DespiaSurface extends EventTarget {
   readonly window: Window;
   /** The surface's own document. It starts with the page's styles (unless `styles: false`); the page draws into it. */
   readonly document: Document;
+  /** The sheet's current detent; `null` for a drawer or a slot. */
+  readonly detent: DespiaSheetDetent | null;
+  /**
+   * Move the sheet to one of its detents. Rejects with a {@link DespiaSurfaceError} of code `bad_options`
+   * for a value that is not among the sheet's detents, or on a surface that is not a sheet.
+   */
+  setDetent(detent: DespiaSheetDetent): Promise<void>;
+  /** Open a surface with this one as its parent: `despia.surface.open({ ...options, parent: this })`. */
+  open(options: DespiaSurfaceOptions): Promise<DespiaSurface>;
   /** Fires `close` once. A close by the native host fires the same event. */
   close(): void;
+
+  addEventListener(
+    type: 'close',
+    listener: ((this: DespiaSurface, event: DespiaSurfaceCloseEvent) => any) | { handleEvent(event: DespiaSurfaceCloseEvent): void } | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: 'detentchange',
+    listener: ((this: DespiaSurface, event: DespiaSurfaceDetentChangeEvent) => any) | { handleEvent(event: DespiaSurfaceDetentChangeEvent): void } | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener(
+    type: 'close' | 'detentchange',
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | EventListenerOptions): void;
 }
 
 export type DespiaSurfaceErrorCode =
