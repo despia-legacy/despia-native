@@ -177,6 +177,13 @@ export interface DespiaSurface extends EventTarget {
   setDetent(detent: DespiaSheetDetent): Promise<void>;
   /** Open a surface with this one as its parent: `despia.surface.open({ ...options, parent: this })`. */
   open(options: DespiaSurfaceOptions): Promise<DespiaSurface>;
+  /** Prepare a surface with this one as its parent: `despia.surface.prepare({ ...options, parent: this })`. Show this one first. */
+  prepare(options: DespiaSurfaceOptions): Promise<DespiaSurface>;
+  /**
+   * Show a prepared sheet or drawer; resolves once it is on screen, already drawn. On a surface from `open` it is the same
+   * promise as its own presentation. Rejects with a {@link DespiaSurfaceError} of code `claim_failed` after `close()`.
+   */
+  show(): Promise<void>;
   /** Fires `close` once. A close by the native host fires the same event. */
   close(): void;
 
@@ -239,6 +246,19 @@ export interface DespiaSurfaceApi {
    * ```
    */
   open(options: DespiaSurfaceOptions): Promise<DespiaSurface>;
+  /**
+   * Prepare a surface ahead of time: it is laid out at its final size and painted, hidden, so `surface.show()` brings
+   * it up at once with its content already drawn. Draw into `surface.document` whenever you like before showing it.
+   * A prepared surface counts toward the limit of six; one never shown is released after 60 seconds (`close`, reason `app`).
+   *
+   * @example
+   * ```typescript
+   * const cart = await despia.surface.prepare({ host: 'sheet', detents: ['half', 'full'] });
+   * renderCart(cart.document, await loadCart());
+   * button.onclick = () => cart.show();
+   * ```
+   */
+  prepare(options: DespiaSurfaceOptions): Promise<DespiaSurface>;
 }
 
 /**
