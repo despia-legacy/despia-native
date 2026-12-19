@@ -4,9 +4,9 @@
 
 > ### Part of Despia Convert
 >
-> This repository supports **Despia Convert** and Despia V4 WebView applications. Despia Convert is the fastest way to turn an existing web application into an iOS or Android app while keeping the existing web codebase.
+> This repository supports **Despia Convert** and Despia V4 apps. They run on **DespiaView**: native in HTML, HTML in native, infinitely. Despia Convert is the fastest way to turn an existing web application into an iOS or Android app while keeping the existing web codebase.
 >
-> This project is actively supported for Convert and WebView-based applications.
+> This project is actively supported for Convert and DespiaView applications.
 >
 > For projects that require fully native UI and native rendering, use **DSX Native**, Despia's native-first platform (SwiftUI on iOS, Jetpack Compose on Android). Convert applications can migrate to DSX Native later if deeper native UI or performance is required. Despia does not charge a migration fee.
 >
@@ -436,7 +436,7 @@ const { value: sessionToken } = await despia.vault.read({ key: 'sessionToken' })
 
 ### OAuth Authentication
 
-Opens a secure browser session (`ASWebAuthenticationSession` / Chrome Custom Tabs). A deeplink with the `oauth/` prefix closes the session and returns to your WebView.
+Opens a secure browser session (`ASWebAuthenticationSession` / Chrome Custom Tabs). A deeplink with the `oauth/` prefix closes the session and returns to your page.
 
 ```js
 const redirectUri = isDespia

@@ -165,7 +165,7 @@
           "type": "string"
         },
         "layer": {
-          "description": "Where the view sits. above (when the attribute is absent) is in the page with live masks. below puts it under the Hyperview, in a transparent hole: the page background, and every ancestor's, must be transparent where it shows (else the warning opaque_hole). Changing it remounts the view.",
+          "description": "Where the view sits. above (when the attribute is absent) is in the page with live masks. below puts it under the DespiaView, in a transparent hole: the page background, and every ancestor's, must be transparent where it shows (else the warning opaque_hole). Changing it remounts the view.",
           "type": "enum",
           "values": [
             "above",
@@ -351,7 +351,7 @@
           ]
         },
         "layer": {
-          "description": "Where the view sits. above (when the attribute is absent) is in the page with live masks. below puts it under the Hyperview, in a transparent hole: the page background, and every ancestor's, must be transparent where it shows (else the warning opaque_hole). Changing it remounts the view.",
+          "description": "Where the view sits. above (when the attribute is absent) is in the page with live masks. below puts it under the DespiaView, in a transparent hole: the page background, and every ancestor's, must be transparent where it shows (else the warning opaque_hole). Changing it remounts the view.",
           "type": "enum",
           "values": [
             "above",
